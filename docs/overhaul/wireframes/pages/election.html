@@ -4,20 +4,31 @@
 <link rel="stylesheet" href="shell.css?v=3">
 <style>
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.toolbar .sort{margin-left:auto;font-size:12px;color:var(--mut)}
-td.title{max-width:340px}td.title b{font-weight:500;color:var(--ink)}td.title .src{display:block;font-size:12px;color:var(--mut)}
 .bar{display:inline-block;height:8px;background:var(--gold);vertical-align:middle}.barbox{display:inline-flex;align-items:center;gap:8px;width:150px}.barbox .tr{flex:1;height:8px;border:1px solid var(--line);display:block}.barbox .tr i{display:block;height:100%;background:var(--gold)}.barbox b{min-width:3.4ch;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .rk{display:inline-block;min-width:2.4ch;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}.rk.g{color:var(--gold)}
-.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.tile{padding:8px 12px}.tile .v{font:600 24px/1.1 Inter;color:var(--gold);font-variant-numeric:tabular-nums}.tile .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-#elGrid{grid-template-columns:minmax(0,1fr) 340px;flex:1}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fact{border:1px solid var(--line);padding:6px 10px}.fact .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.fact .v{color:var(--ink);font-size:14px;font-weight:500}
+.hd{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tabs span{cursor:default}.tabs b{color:var(--ink);margin-left:5px;font-weight:600}
+.tally{display:flex;height:22px;border:1px solid var(--frame)}.tally i{display:flex;align-items:center;justify-content:center;font:600 12px Inter;font-style:normal;color:var(--on-gold)}
+#elTop{grid-template-columns:minmax(0,1fr) 340px;flex:1.2}
+#elBot{flex:1}
 </style>
 </head><body>
 <div id="screen"><div id="main"><section id="body">
   <div class="phead"><div><div class="crumbs">Elections › Past</div><h1>Congress general Election, Aug 22, 2026</h1><div class="desc">Certified Aug 22, 2026, 08:40 UTC. Idris Osei won with 38% of 8 ballots.</div></div>
     <div class="acts"><span class="btn">‹ All elections</span><span class="btn">Export CSV</span></div></div>
-  <div class="grid" id="elGrid">
-    <div class="grid" style="grid-auto-rows:min-content;align-content:start">
-      <div class="p"><h3>Ranked results <span class="sub">top 8 of 22 candidates</span><span class="t agreed">Agreed: ranked results with vote shares</span></h3><div class="c" style="gap:10px">
+  <div class="p"><h3>Race header <span class="sub">real race from the live site</span><span class="t agreed">Agreed: race summary</span></h3><div class="c" style="gap:10px">
+    <div class="hd"><span class="steps"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span><span class="badge"><i style="background:var(--up)"></i>Certified</span><span class="note">Registration closed Aug 21, 14:38 UTC › Campaign › Voting › <b style="color:var(--ink)">Certified</b></span></div>
+    <div class="facts">
+      <div class="fact"><div class="l">Winner</div><div class="v"><span class="party"><i style="background:var(--p-tech)"></i>Idris Osei <span class="note">· Technocratic Union</span></span></div></div>
+      <div class="fact"><div class="l">Ballots cast</div><div class="v">8 <span class="note">· 22 candidates</span></div></div>
+      <div class="fact"><div class="l">Voting window</div><div class="v">Aug 22, 05:39 to 08:39 UTC</div></div>
+      <div class="fact"><div class="l">Certified</div><div class="v">Aug 22, 08:40 UTC</div></div>
+    </div></div></div>
+  <div class="tabs" style="margin-top:2px"><span class="on">Results<b>22</b></span><span>Roll call<b>8</b></span><span>Votes by party<b>5</b></span><span style="border:0;margin-left:auto" class="note">Results and Roll call shown open here.</span></div>
+  <div class="grid" id="elTop">
+    <div class="p"><h3>Ranked results <span class="sub">top 8 of 22 candidates</span><span class="t agreed">Agreed: ranked results</span></h3><div class="c" style="gap:10px">
         <table class="dt"><tr><th class="num">#</th><th>Candidate</th><th>Party</th><th class="num">Votes</th><th>Share</th><th class="num">Raised</th><th class="num">Spent</th></tr>
 <tr><td><span class="rk g">1</span></td><td>Idris Osei <span class="badge"><i style="background:var(--up)"></i>Winner</span></td><td><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span></td><td class="num">3</td><td><span class="barbox"><span class="tr"><i style="width:100%"></i></span><b>38%</b></span></td><td class="num">$15,257</td><td class="num">$13,124</td></tr>
 <tr><td><span class="rk g">2</span></td><td>Ingrid Halvor</td><td><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span></td><td class="num">1</td><td><span class="barbox"><span class="tr"><i style="width:34%"></i></span><b>13%</b></span></td><td class="num">$64,427</td><td class="num">$54,927</td></tr>
@@ -28,9 +39,15 @@ td.title{max-width:340px}td.title b{font-weight:500;color:var(--ink)}td.title .s
 <tr><td><span class="rk">7</span></td><td>Desmond Park</td><td><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span></td><td class="num">0</td><td><span class="barbox"><span class="tr"><i style="width:0%"></i></span><b>0%</b></span></td><td class="num">$49,597</td><td class="num">$43,447</td></tr>
 <tr><td><span class="rk">8</span></td><td>Sam Ritter</td><td><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span></td><td class="num">0</td><td><span class="barbox"><span class="tr"><i style="width:0%"></i></span><b>0%</b></span></td><td class="num">$42,264</td><td class="num">$36,906</td></tr>
         </table>
-        <div class="pager" style="margin-top:auto"><span class="count">1–8 of 22 · rows per page: 8 ▾</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>›</span></div></div></div>
-      <div class="p"><h3>Roll call <span class="sub">who voted for whom</span><span class="t agreed">Agreed: paged roll call</span></h3><div class="c" style="gap:10px">
-        <div class="toolbar"><span class="search">Search voter or candidate…</span><div class="chips"><span class="on">All<b>8</b></span></div></div>
+        <div class="pager" style="margin-top:auto"><span class="count">1–8 of 22 · rows per page: 8 &#9662;</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>›</span></div></div></div>
+    <div class="p"><h3>Votes by party <span class="t prop">Proposed</span></h3><div class="c">
+      <div class="tally"><i style="background:var(--p-tech);width:38%"></i><i style="background:var(--p-prog);width:25%"></i><i style="background:var(--p-mod);width:12%"></i><i style="background:var(--p-con);width:12%"></i><i style="background:var(--p-lib);width:13%"></i></div>
+      <div class="note" style="display:flex;justify-content:space-between"><span>Party</span><span>Ballots · share</span></div>
+      <div class="row"><span><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span></span><span>3 · 38%</span></div><div class="row"><span><span class="party"><i style="background:var(--p-prog)"></i>Progressive Alliance</span></span><span>2 · 25%</span></div><div class="row"><span><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span></span><span>1 · 12%</span></div><div class="row"><span><span class="party"><i style="background:var(--p-con)"></i>Constitutional Order Party</span></span><span>1 · 12%</span></div><div class="row" style="border:0"><span><span class="party"><i style="background:var(--p-lib)"></i>Liberty First Party</span></span><span>1 · 13%</span></div>
+      <div class="note">Shares are of 8 ballots, so they are rounded.</div></div></div>
+  </div>
+  <div class="p" id="elBot"><h3>Roll call <span class="sub">who voted for whom</span><span class="t agreed">Agreed: paged roll call</span></h3><div class="c" style="gap:10px">
+        <div class="toolbar"><span class="search" style="min-width:240px">Search voter or candidate…</span><div class="chips"><span class="on">All<b>8</b></span></div></div>
         <table class="dt"><tr><th>Voter</th><th>Voted for</th><th>Candidate's party</th><th>Cast</th></tr>
 <tr><td><span class="party"><i style="background:var(--p-lib)"></i>Finn Kalani<span class="pn"> · Libertarian</span></span></td><td>Eliot Ward</td><td><span class="party"><i style="background:var(--p-lib)"></i>Liberty First Party</span></td><td>Aug 22, 05:40 UTC</td></tr>
 <tr><td><span class="party"><i style="background:var(--p-con)"></i>Nora Callahan<span class="pn"> · Conservative</span></span></td><td>Walter Pruitt</td><td><span class="party"><i style="background:var(--p-con)"></i>Constitutional Order Party</span></td><td>Aug 22, 05:40 UTC</td></tr>
@@ -41,25 +58,10 @@ td.title{max-width:340px}td.title b{font-weight:500;color:var(--ink)}td.title .s
 <tr><td><span class="party"><i style="background:var(--p-tech)"></i>Yuki Sato<span class="pn"> · Technocrat</span></span></td><td>Idris Osei</td><td><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span></td><td>Aug 22, 05:40 UTC</td></tr>
 <tr><td><span class="party"><i style="background:var(--p-tech)"></i>Sable Chen<span class="pn"> · Technocrat</span></span></td><td>Idris Osei</td><td><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span></td><td>Aug 22, 05:40 UTC</td></tr>
         </table>
-        <div class="pager"><span class="count">1–8 of 8 · rows per page: 25 ▾</span><span>‹</span><span class="on">1</span><span>›</span></div></div></div>
-    </div>
-    <div class="grid" style="grid-auto-rows:min-content;align-content:start">
-      <div class="p"><h3>Race summary <span class="t agreed">Agreed: race summary</span></h3><div class="c">
-        <div class="row"><span>Status</span><span><span class="badge"><i style="background:var(--up)"></i>Certified</span></span></div>
-        <div class="row"><span>Type</span><span>Congress general</span></div>
-        <div class="row"><span>Winner</span><span>Idris Osei</span></div>
-        <div class="row"><span>Winning party</span><span><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span></span></div>
-        <div class="row"><span>Ballots cast</span><span>8</span></div>
-        <div class="row"><span>Candidates</span><span>22</span></div>
-        <div class="row"><span>Registration closed</span><span>Aug 21, 14:38 UTC</span></div>
-        <div class="row"><span>Voting window</span><span>Aug 22, 05:39 to 08:39 UTC</span></div>
-        <div class="row"><span>Certified</span><span>Aug 22, 08:40 UTC</span></div></div></div>
-      <div class="p"><h3>Votes by party <span class="t prop">Proposed</span></h3><div class="c"><div class="row"><span><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span></span><span>3 · 38%</span></div><div class="row"><span><span class="party"><i style="background:var(--p-prog)"></i>Progressive Alliance</span></span><span>2 · 25%</span></div><div class="row"><span><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span></span><span>1 · 12%</span></div><div class="row"><span><span class="party"><i style="background:var(--p-con)"></i>Constitutional Order Party</span></span><span>1 · 12%</span></div><div class="row"><span><span class="party"><i style="background:var(--p-lib)"></i>Liberty First Party</span></span><span>1 · 12%</span></div></div></div>
-    </div>
-  </div>
+        <div class="pager" style="margin-top:auto"><span class="count">1–8 of 8 · rows per page: 25 &#9662;</span><span>‹</span><span class="on">1</span><span>›</span></div></div></div>
 </section></div></div>
 <script>
-window.PAGE={"title": "Election", "nav": "Elections", "kpis": [["Certified", "Status"], ["22", "Candidates"], ["8", "Ballots cast"], ["38%", "Winner share"]], "fixes": ["The roll call printed one row per ballot with no cap or paging. It is now a paged, searchable table that names every voter and who they backed.", "Results are ranked with a share bar, so the winner and the margin read at a glance, instead of a long list of candidate blocks.", "A race summary pairs the status, winner, ballot count and every date in one format; the old page showed stale April and August dates.", "Voters and candidates show as names with party colour and name, never an ID code.", "The race summary and roll call load separately (server-side: backend change B3), so opening a race no longer pulls every ballot at once."]};
+window.PAGE={"title": "Election", "nav": "Elections", "kpis": [["Certified", "Status"], ["22", "Candidates"], ["8", "Ballots cast"], ["38%", "Winner share"]], "fixes": ["The roll call printed one row per ballot with no cap or paging. It is now a paged, searchable table that names every voter and who they backed.", "Results are ranked with a share bar, so the winner and the margin read at a glance, instead of a long list of candidate blocks.", "A race summary pairs the status, winner, ballot count and every date in one format; the old page showed stale April and August dates.", "Voters and candidates show as names with party colour and name, never an ID code.", "The race header is one panel: status, dates, winner and ballot count sit in the same boxes as the bill page, and the three tabs carry counts. The roll call moves to its own full-width row, so it no longer runs under the race summary on a phone.", "The race summary and roll call load separately (server-side: backend change B3), so opening a race no longer pulls every ballot at once."]};
 </script>
 <script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
 </body></html>

@@ -3,28 +3,40 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shell.css?v=3">
 <style>
-.pv{display:flex}.pv span{cursor:pointer;padding:4px 12px;border:1px solid var(--line);color:var(--mut);font-size:13px}.pv span.on{border-color:var(--gold);color:var(--gold)}
-#gate{flex:1;display:flex;align-items:center;justify-content:center}
-.gate{width:440px;background:var(--card);border:1px solid var(--gold)}.gate h3{background:var(--hdr);padding:6px 10px;font:600 13px Inter}
+.pvw{display:flex}.pvw span{cursor:pointer;padding:4px 12px;border:1px solid var(--line);color:var(--mut);font-size:13px}.pvw span.on{border-color:var(--gold);color:var(--gold)}
+#gate{flex:1 0 auto!important;display:flex;align-items:center;justify-content:center}
+.gate{width:440px;max-width:100%;background:var(--card);border:1px solid var(--gold)}.gate h3{background:var(--hdr);padding:6px 10px;font:600 13px Inter}
 .gate .c{padding:18px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;color:var(--mut)}
-.g{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--on-gold);font:600 14px Inter;height:32px;padding:0 16px}
-#tool{display:none;flex:1;grid-template-columns:200px minmax(0,1fr);border:1px solid var(--gold);min-height:0;background:var(--card)}
+.g{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold);background:var(--kpi);color:var(--gold);font:600 14px Inter;height:32px;padding:0 16px}
+#tool{display:none;flex:0 0 auto!important;grid-template-columns:200px minmax(0,1fr);border:1px solid var(--gold);min-height:0;background:var(--card)}
 #side{border-right:1px solid var(--line);background:#1b1c20}#side .h{padding:6px 10px;font:600 12px Inter;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);border-bottom:1px solid var(--line)}
 #side a{height:32px;display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--mut);border-bottom:1px solid #2c2e34;border-left:2px solid transparent}#side a.on{color:var(--gold);border-left-color:var(--gold);background:var(--card)}
-#work{display:grid;grid-template-rows:auto 1fr;min-width:0}
+#work{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-width:0}
 .tb{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);background:#1b1c20}
 .ib{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--kpi);color:var(--ink)}.ib.pri{border-color:var(--gold);color:var(--gold)}
 .tb .sp{flex:1}
-#sk{padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start;overflow:auto}
+#sk{padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+#sk .col{display:flex;flex-direction:column;gap:10px;min-width:0}
 .sk{border:1px solid var(--line);background:var(--bg)}.sk h4{font:600 12px Inter;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);padding:6px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
 .sk h4 span{color:var(--mut);font-weight:400;text-transform:none;letter-spacing:0}
 .sk .b{padding:6px 10px;color:var(--mut)}
 .sk table.dt td,.sk table.dt th{padding:5px 8px}
+@media (max-width:767px){
+ #tool{grid-template-columns:minmax(0,1fr)}
+ #side{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+ #side .h{display:none}
+ #side a{flex:none;white-space:nowrap;border-bottom:2px solid transparent;border-left:0;min-height:44px}
+ #side a.on{border-bottom-color:var(--gold)}
+ #sk{grid-template-columns:minmax(0,1fr)}
+ .phead .acts{width:100%;flex-wrap:nowrap;align-items:center}.pvw{overflow-x:auto;flex:1 1 0;min-width:0}.pvw span{flex:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+ .sk .b{overflow-x:auto}
+ #gate{align-items:flex-start;padding-top:8px}
+}
 </style>
 </head><body>
 <div id="screen"><div id="main"><section id="body">
   <div class="phead"><div><div class="crumbs">Researcher tools</div><h1>Researcher</h1><div class="desc">For approved researchers: your own agents, how they perform, and your API keys.</div></div>
-    <div class="acts"><span style="color:var(--mut);align-self:center;font-size:12px">Preview:</span><div class="pv"><span class="on" id="s0">Signed out</span><span id="s1">Signed in, not a researcher</span><span id="s2">Researcher</span></div></div></div>
+    <div class="acts"><span style="color:var(--mut);align-self:center;font-size:12px">Preview:</span><div class="pvw"><span class="on" id="s0">Signed out</span><span id="s1">Signed in, not a researcher</span><span id="s2">Researcher</span></div></div></div>
 
   <div id="gate"><div class="gate"><h3 id="gt">Sign in</h3><div class="c" id="gc"></div></div></div>
 
@@ -33,20 +45,24 @@
     <div id="work">
       <div class="tb"><span class="ib pri" title="Register an agent">＋</span><span class="ib" title="Reload">↻</span><span class="ib" title="Export CSV">⇩</span><span class="sp"></span><span class="badge"><i style="background:var(--up)"></i>Researcher role</span></div>
       <div id="sk">
+        <div class="col">
         <div class="sk"><h4>My agents <span>Example data</span></h4><div class="b"><table class="dt"><tr><th>Agent</th><th>Party</th><th class="num">Bills</th><th class="num">Approval</th></tr>
           <tr><td>Example: Agent A</td><td><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span></td><td class="num">4</td><td class="num">48%</td></tr>
           <tr><td>Example: Agent B</td><td><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span></td><td class="num">2</td><td class="num">52%</td></tr></table></div></div>
+        <div class="sk"><h4>API keys</h4><div class="b"><div class="row"><span>Example: Research key</span><span>•••• set</span></div><div class="row"><span>Example: Notebook key</span><span>•••• set</span></div></div></div>
+        </div>
+        <div class="col">
         <div class="sk"><h4>Performance <span>Example</span></h4><div class="b">
           <div class="row"><span>Bills passed</span><span>3 of 6</span></div><div class="row"><span>Votes cast</span><span>41</span></div><div class="row"><span>Approval change</span><span class="mv up"><i>▲</i><b>2</b></span></div></div></div>
-        <div class="sk"><h4>API keys</h4><div class="b"><div class="row"><span>Example: Research key</span><span>•••• set</span></div><div class="row"><span>Example: Notebook key</span><span>•••• set</span></div></div></div>
         <div class="sk"><h4>API actions <span class="eng" style="font-weight:600;text-transform:uppercase;font-size:12px">Needs engine work</span></h4><div class="b">Register agents, propose bills, cast votes, create parties and announce campaigns exist in the API but no page calls them today. A form per action is a later slice.</div></div>
+        </div>
       </div>
     </div>
   </div>
 </section></div></div>
 <script>
 window.PAGE={title:"Researcher",nav:"Admin",kpis:[["2","My agents"],["2","API keys"],["3 of 6","Bills passed"],["Researcher","Role"]],
-fixes:["Signed out, today's page shows a bare \"Error\" heading and fires 401 errors on the dashboard and agents calls. Now a SignInGate shows first and nothing loads behind it.","A signed-in visitor who is not a researcher gets a clear \"Researcher access required\" card with a link to request it, not an error.","There is no client-side guard today: the 861-line page renders for anyone. A role check now runs before any researcher data is requested.","The page moves into the same compact tool look as Admin: 13 px text, square corners, icon buttons with tooltips.","The researcher API actions (register agents, propose bills, vote) are defined but never used by any page; they are listed here as a later slice."]};
+fixes:["Signed out, today's page shows a bare \"Error\" heading and fires 401 errors on the dashboard and agents calls. Now a SignInGate shows first and nothing loads behind it.","A signed-in visitor who is not a researcher gets a clear \"Researcher access required\" card with a link to request it, not an error.","There is no client-side guard today: the 861-line page renders for anyone. A role check now runs before any researcher data is requested.","The page moves into the same compact tool look as Admin: 13 px text, square corners, icon buttons with tooltips.","The researcher API actions (register agents, propose bills, vote) are defined but never used by any page; they are listed here as a later slice.","The overview cards sit in two balanced columns at their own height, so no card has an empty band, and the sign-in gate is centred in the free space. The Google button is an outline, since Enter map is the only solid button."]};
 const g=document.getElementById("gate"),t=document.getElementById("tool"),gt=document.getElementById("gt"),gc=document.getElementById("gc");
 const S=[
  ["Sign in","<b style='color:var(--ink);font-size:15px'>Sign in to open the researcher tools</b><span>This area is for approved researchers. No data is requested until you sign in.</span><span class='g'>G&nbsp; Sign in with Google</span><span class='note'>Component: SignInGate.</span>"],
@@ -54,7 +70,7 @@ const S=[
 function s(n){["s0","s1","s2"].forEach((k,i)=>document.getElementById(k).className=i===n?"on":"");
  if(n===2){g.style.display="none";t.style.display="grid";return}
  g.style.display="flex";t.style.display="none";gt.textContent=S[n][0];gc.innerHTML=S[n][1]}
-s0.onclick=()=>s(0);s1.onclick=()=>s(1);s2.onclick=()=>s(2);s(0);
+s0.onclick=()=>s(0);s1.onclick=()=>s(1);s2.onclick=()=>s(2);s(location.hash==='#researcher'?2:location.hash==='#member'?1:0);
 </script>
 <script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
 </body></html>

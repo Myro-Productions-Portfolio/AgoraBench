@@ -6,7 +6,7 @@
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .toolbar .sort{margin-left:auto;font-size:12px;color:var(--mut)}
 .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink)}
-.prose{width:8.5in;max-width:100%;margin:0 auto;padding:1in .75in;box-sizing:border-box;font-size:calc(14px * var(--tz,1));line-height:1.6;color:var(--mut)}
+.prose{width:9in;max-width:100%;margin:0 auto;padding:1in .75in;box-sizing:border-box;font-size:calc(14px * var(--tz,1));line-height:1.6;color:var(--mut)}
 .prose>h2:first-child,.prose>p:first-child{margin-top:0}
 .magrow{display:none}
 .mag{display:flex;align-items:stretch;border:1px solid var(--gold);background:#1F2024;height:26px;margin-right:6px;flex:none}
@@ -25,6 +25,7 @@
 .chg{border-left:2px solid var(--prop);padding-left:10px;margin:0 0 8px}
 .chg .tg{display:inline-block;font:600 calc(12px * var(--tz,1)) Inter;text-transform:uppercase;letter-spacing:.05em;color:var(--prop);margin-bottom:4px}
 .prose a{color:var(--gold)}
+@media (max-width:767px){.prose{padding:.5in 14px}.grid:has(#priv){flex:none!important}.grid:has(#priv)>.p:first-child{min-height:480px!important}}
 </style>
 </head><body>
 <div id="screen"><div id="main"><section id="body">
@@ -79,7 +80,7 @@ window.addEventListener('hashchange',fromHash);fromHash();
 </script>
 </section></div></div>
 <script>
-window.PAGE={siteKpis:true,"title": "Privacy and terms", "nav": "", "kpis": [["Jul 3, 2026", "Last updated"], ["5", "Privacy sections"], ["0", "Ads"], ["0", "Data sold"]], "fixes": ["Privacy and Terms become one page with Privacy and Terms tabs, instead of two separate pages with their own layout.", "The prose sits in one readable column of about 72 characters, with a section list beside it.", "The accounts section stops naming Clerk as a data processor and names Google sign-in through Better Auth, tagged as changing with the auth swap.", "The page uses the same dark frame, panels and gold borders as the rest of the site, and its text is at least 13 px.", "The cookie settings link stays, and the legal links get a fixed footer line."]};
+window.PAGE={siteKpis:true,"title": "Privacy and terms", "nav": "", "kpis": [["Jul 3, 2026", "Last updated"], ["5", "Privacy sections"], ["0", "Ads"], ["0", "Data sold"]], "fixes": ["Privacy and Terms become one page with Privacy and Terms tabs, instead of two separate pages with their own layout.", "The text sits in one centred Narrow column, 7.5 in (720 px) wide, with a section list beside it. The text panel scrolls inside itself (the magnifier rule) while its bottom bar stays pinned.", "The accounts section stops naming Clerk as a data processor and names Google sign-in through Better Auth, tagged as changing with the auth swap.", "The page uses the same dark frame, panels and gold borders as the rest of the site, and its text is at least 13 px.", "The cookie settings link stays, and the legal links get a fixed footer line."]};
 </script>
 <script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
 <script>

@@ -8,17 +8,29 @@
 #side .h{padding:6px 10px;font:600 12px Inter;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);border-bottom:1px solid var(--line)}
 #side a{display:flex;flex-direction:column;padding:6px 10px;color:var(--mut);border-bottom:1px solid #2c2e34;border-left:2px solid transparent;font-size:13px}
 #side a b{color:var(--ink);font-weight:500}#side a.on{border-left-color:var(--gold);background:var(--card)}#side a.on b{color:var(--gold)}
-#work{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0}
+#work{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0}
 .tb{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);background:#1b1c20;flex-wrap:wrap}
 .ib{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--kpi);color:var(--ink)}
 .tb .search{min-width:230px;height:30px;padding:0 10px;display:flex;align-items:center}
 .tb .chips span{height:30px;display:inline-flex;align-items:center}
 .tb .sp{flex:1}
-#tw{overflow:auto;min-height:0}
+#tp{border:0;min-height:0}#tw{padding:0 10px 6px;gap:0}
+#tw .pager{padding-top:6px;border-top:1px solid var(--line)}
+#tool{flex:1 0 auto!important}
 table.dt td.num{font-family:"JetBrains Mono",monospace}
 .src{display:block;font-size:12px;color:var(--mut);margin-left:15px}
 table.dt td{padding:5px 8px}
-#pg{padding:6px 10px;border-top:1px solid var(--line);background:#1b1c20}
+@media (max-width:767px){
+ #tool{grid-template-columns:minmax(0,1fr)}
+ #side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+ #side .h,#side .note,#side div[style]{display:none}
+ #side a{flex:none;white-space:nowrap;border-bottom:0;border-left:0;border-bottom:2px solid transparent;min-height:44px;justify-content:center}
+ #side a.on{border-bottom-color:var(--gold)}
+ .tb .search{flex:1 1 100%;min-width:0}
+ .tb .chips{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto}.tb .chips span{flex:none;white-space:nowrap}
+ .tb .chips.st{flex:1 1 0;min-width:0}
+ .tb .sp{display:none}
+}
 </style>
 </head><body>
 <div id="screen"><div id="main"><section id="body">
@@ -30,13 +42,13 @@ table.dt td{padding:5px 8px}
       <a><b>Tick 03:00 UTC</b><span>ran 19 min</span></a>
       <a><b>Tick 02:30 UTC</b><span>ran 14 min</span></a>
       <a><b>Tick 02:00 UTC</b><span>ran 17 min</span></a>
-      <div style="flex:1"></div><div class="note" style="padding:8px 10px">Ticks from /api/ticks. Picking one filters the table to that tick.</div></nav>
+      <div style="flex:1"></div><div class="note" style="padding:8px 10px">Ticks from /api/ticks. Picking one filters the table to that tick. Counts cover the latest 200 decisions.</div></nav>
     <div id="work">
       <div class="tb"><span class="search" title="Search by agent name">⌕&nbsp; Search by agent…</span>
-        <div class="chips"><span class="on">All phases<b>200</b></span><span>bill_voting<b>54</b></span><span>campaigning<b>32</b></span><span>whip_signal<b>30</b></span><span>bill_proposal<b>30</b></span><span>committee_review<b>16</b></span></div>
-        <div class="chips"><span>OK<b>169</b></span><span>Failed<b>31</b></span></div>
+        <div class="chips"><span class="on">All phases<b>200</b></span><span>bill_voting<b>54</b></span><span>campaigning<b>32</b></span><span title="whip_signal 30, bill_proposal 30, committee_review 16 and the rest">More phases ▾</span></div>
+        <div class="chips st"><span>OK<b>169</b></span><span>Failed<b>31</b></span></div>
         <span class="sp"></span><span class="ib" title="Reload">↻</span><span class="ib" title="Export this page as CSV">⇩</span></div>
-      <div id="tw"><table class="dt"><tr><th>Time (UTC)</th><th>Agent</th><th>Phase</th><th>Action</th><th class="num">Latency</th><th>Result</th></tr>
+      <div class="p" id="tp"><div class="c" id="tw"><table class="dt"><tr><th>Time (UTC)</th><th>Agent</th><th>Phase</th><th>Action</th><th class="num">Latency</th><th>Result</th></tr>
 <tr><td>03:34:02</td><td><span class="party"><i style="background:var(--p-prog)"></i>John Edwards</span><span class="src">Progressive Alliance</span></td><td>bill_voting</td><td>idle</td><td class="num">0.1 s</td><td><span class="badge"><i style="background:var(--down)"></i>Failed: no action</span></td></tr>
 <tr><td>03:33:58</td><td><span class="party"><i style="background:var(--p-mod)"></i>Priya Raman</span><span class="src">Moderate Coalition</span></td><td>propose_amendment</td><td>idle</td><td class="num">64.6 s</td><td><span class="badge"><i style="background:var(--down)"></i>Failed: no action</span></td></tr>
 <tr><td>03:33:58</td><td><span class="party"><i style="background:var(--p-prog)"></i>Nicholas</span><span class="src">Progressive Alliance</span></td><td>propose_amendment</td><td>propose_amendment</td><td class="num">63.7 s</td><td><span class="badge"><i style="background:var(--up)"></i>OK</span></td></tr>
@@ -51,14 +63,14 @@ table.dt td{padding:5px 8px}
 <tr><td>03:15:29</td><td><span class="party"><i style="background:var(--p-prog)"></i>Vera Okonkwo</span><span class="src">Progressive Alliance</span></td><td>public_statement</td><td>public_statement</td><td class="num">49.6 s</td><td><span class="badge"><i style="background:var(--up)"></i>OK</span></td></tr>
 <tr><td>03:14:37</td><td><span class="party"><i style="background:var(--p-lib)"></i>Zara Moss</span><span class="src">Liberty First Party</span></td><td>bill_proposal</td><td>propose</td><td class="num">98.1 s</td><td><span class="badge"><i style="background:var(--up)"></i>OK</span></td></tr>
 <tr><td>03:14:36</td><td><span class="party"><i style="background:var(--p-tech)"></i>Idris Osei</span><span class="src">Technocratic Union</span></td><td>bill_proposal</td><td>idle</td><td class="num">97.3 s</td><td><span class="badge"><i style="background:var(--down)"></i>Failed: no action</span></td></tr>
-      </table></div>
-      <div id="pg"><div class="pager"><span class="count">1–25 of 200 · counts from the latest 200 decisions · rows per page: 25 ▾</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span style="border:0">…</span><span>8</span><span>›</span></div></div>
+      </table>
+      <div class="pager"><span class="count">1–25 of 200</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span style="border:0">…</span><span>8</span><span>›</span></div></div></div>
     </div>
   </div>
 </section></div></div>
 <script>
 window.PAGE={title:"Observe",nav:"Activity",kpis:[["169","OK, last 200"],["31","Failed, last 200"],["3","Recent ticks"],["~17 min","Tick run time"]],
-fixes:["The page sits outside the site frame with its own shell and styling. Now it uses the tool frame with the same rail and header as every page.","Today's page is a cramped 55/45 two-pane split that is hard to use on a phone. Now it is one filterable, paged table, with the tick list beside it.","Filter chips show counts and map onto the public decisions endpoint (phase, success, tick, agent), so the table pages instead of growing.","Agents show as names with a party colour and party name, never an ID code. Failed decisions are a labelled badge, not colour alone.","The page re-polls many endpoints (bills, laws, relationships) just to draw a log. Now it needs only decisions and ticks.","Search, filter and page live in the address, so a link reopens the same view."]};
+fixes:["The page sits outside the site frame with its own shell and styling. Now it uses the tool frame with the same rail and header as every page.","Today's page is a cramped 55/45 two-pane split that is hard to use on a phone. Now it is one filterable, paged table, with the tick list beside it.","Phase filters are grouped (the top three plus a More phases menu) so the toolbar stays on one line; filter chips show counts and map onto the public decisions endpoint (phase, success, tick, agent), so the table pages instead of growing.","Agents show as names with a party colour and party name, never an ID code. Failed decisions are a labelled badge, not colour alone.","The page re-polls many endpoints (bills, laws, relationships) just to draw a log. Now it needs only decisions and ticks.","Search, filter and page live in the address, so a link reopens the same view.","The table now shows only the rows that fit and pages the rest (page size adapts to the screen) instead of scrolling inside its own box; the pager stays at the foot of the table."]};
 </script>
 <script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
 </body></html>

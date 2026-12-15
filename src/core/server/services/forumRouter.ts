@@ -52,6 +52,8 @@ export interface ReplyContext {
   threadCategory: string;
   recentPosts: Array<{ id: string; authorName: string; body: string; authorId: string }>;
   firstPostId: string | null;
+  mentionPostId: string | null;
+  omittedCount: number;
   isMentioned: boolean;
   mentionerName: string | null;
   postCount: number;
@@ -61,6 +63,27 @@ export interface ReplyContext {
     voteAlignment: number;
   }>;
   otherActiveThreadTitles: string[];
+}
+
+export interface ThreadPost {
+  id: string;
+  parentId: string | null;
+  authorId: string;
+  authorName: string;
+  type: string;
+  body: string;
+  createdAt: Date;
+}
+
+export interface PendingMention {
+  threadId: string;
+  mentionerName: string | null;
+  createdAt: Date;
+}
+
+export interface RoutingResult {
+  decisions: Map<string, RoutingDecision>;
+  exhaustedMentions: Array<{ agentId: string; threadId: string }>;
 }
 
 export type RoutingDecision =
@@ -116,12 +139,27 @@ function softmaxSample(
 
 export function formatReplyThreadContext(
   recentPosts: Array<{ authorName: string; body: string }>,
+  omittedCount = 0,
 ): string {
-  return recentPosts.map((p, i) => `[${i + 1}] ${p.authorName}: ${p.body}`).join('\n');
+  const lines = recentPosts.map((p, i) => `[${i + 1}] ${p.authorName}: ${p.body}`);
+  if (omittedCount > 0 && lines.length > 1) {
+    lines.splice(1, 0, `  (… ${omittedCount} earlier replies in this chain omitted)`);
+  }
+  return lines.join('\n');
+}
+
+export function mentionTriggerLine(
+  ctx: Pick<ReplyContext, 'isMentioned' | 'mentionerName' | 'mentionPostId' | 'recentPosts'>,
+): string {
+  if (!ctx.isMentioned) return '';
+  const idx = ctx.recentPosts.findIndex(p => p.id === ctx.mentionPostId);
+  return idx >= 0
+    ? `${ctx.mentionerName} mentioned you in post [${idx + 1}] — respond to it directly. `
+    : `${ctx.mentionerName} mentioned you in this thread — respond to them directly. `;
 }
 
 export function resolveReplyParentId(
-  ctx: Pick<ReplyContext, 'recentPosts' | 'firstPostId'>,
+  ctx: Pick<ReplyContext, 'recentPosts' | 'firstPostId' | 'mentionPostId'>,
   raw: unknown,
 ): string | null {
   const { recentPosts } = ctx;
@@ -140,47 +178,162 @@ export function resolveReplyParentId(
       if (nums && nums.length === 1) resolved = byIndex(Number(nums[0]));
     }
   }
-  return resolved ?? ctx.firstPostId;
+  return resolved ?? ctx.mentionPostId ?? ctx.firstPostId;
+}
+
+// ---------------------------------------------------------------------------
+// Mentions
+// ---------------------------------------------------------------------------
+
+const isWordChar = (c: string) => /\w/.test(c);
+const isLetterOrDigit = (c: string) => /[\p{L}\p{N}]/u.test(c);
+
+export function extractMentionedAgents(
+  body: string,
+  candidates: Array<{ id: string; displayName: string }>,
+  selfId: string,
+  llmNames: unknown = [],
+): Array<{ id: string; displayName: string }> {
+  const byLength = [...candidates].sort((a, b) => b.displayName.length - a.displayName.length);
+  const found: Array<{ id: string; displayName: string }> = [];
+  const add = (c: { id: string; displayName: string }) => {
+    if (c.id !== selfId && !found.some(f => f.id === c.id)) found.push(c);
+  };
+
+  for (let i = 0; i < body.length; i++) {
+    if (body[i] !== '@' || (i > 0 && isWordChar(body[i - 1]))) continue;
+    for (const c of byLength) {
+      const end = i + 1 + c.displayName.length;
+      if (body.slice(i + 1, end).toLowerCase() !== c.displayName.toLowerCase()) continue;
+      if (end < body.length && isLetterOrDigit(body[end])) continue;
+      add(c);
+      i = end - 1;
+      break;
+    }
+  }
+
+  if (Array.isArray(llmNames)) {
+    for (const raw of llmNames) {
+      if (typeof raw !== 'string') continue;
+      const name = raw.trim().replace(/^@/, '').trim().toLowerCase();
+      const match = candidates.find(c => c.displayName.toLowerCase() === name);
+      if (match) add(match);
+    }
+  }
+  return found;
+}
+
+// ---------------------------------------------------------------------------
+// Reply chain
+// ---------------------------------------------------------------------------
+
+type ChainPost = { id: string; parentId: string | null; createdAt: Date };
+
+export function buildReplyChain<T extends ChainPost>(
+  posts: T[],
+  targetId: string | null,
+  limit: number,
+): { chain: T[]; full: T[]; omittedCount: number } {
+  const sorted = [...posts].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  const op = sorted[0];
+  if (!op) return { chain: [], full: [], omittedCount: 0 };
+
+  const byId = new Map(posts.map(p => [p.id, p]));
+  const path: T[] = [];
+  const seen = new Set<string>();
+  let cur = targetId ? byId.get(targetId) : undefined;
+  while (cur && !seen.has(cur.id)) {
+    seen.add(cur.id);
+    path.push(cur);
+    cur = cur.parentId ? byId.get(cur.parentId) : undefined;
+  }
+  path.reverse();
+
+  const full = [op, ...path.filter(p => p.id !== op.id)];
+  if (full.length <= limit) return { chain: full, full, omittedCount: 0 };
+  const tail = limit > 1 ? full.slice(-(limit - 1)) : [];
+  return { chain: [op, ...tail], full, omittedCount: full.length - 1 - tail.length };
+}
+
+export function pickReplyTargetId(
+  posts: ThreadPost[],
+  mention: PendingMention | null,
+): string | null {
+  const byTime = [...posts].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  if (mention) {
+    const triggering = byTime
+      .filter(p => p.authorName === mention.mentionerName && p.createdAt.getTime() <= mention.createdAt.getTime())
+      .pop();
+    if (triggering) return triggering.id;
+  }
+  return byTime[byTime.length - 1]?.id ?? null;
+}
+
+export function pairExchangeDepth(
+  chain: Array<{ authorId: string; type: string }>,
+  agentA: string,
+  agentB: string,
+): number {
+  const inPair = (id: string) => id === agentA || id === agentB;
+  let depth = 0;
+  for (let i = chain.length - 1; i >= 1; i--) {
+    const post = chain[i];
+    const parent = chain[i - 1];
+    if (post.type !== 'forum_reply' || !inPair(post.authorId)) break;
+    if (!inPair(parent.authorId) || post.authorId === parent.authorId) break;
+    depth++;
+  }
+  return depth;
+}
+
+async function loadThreadPosts(threadId: string): Promise<ThreadPost[]> {
+  const rows = await db
+    .select({
+      id: agentMessages.id,
+      parentId: agentMessages.parentId,
+      authorId: agentMessages.fromAgentId,
+      type: agentMessages.type,
+      body: agentMessages.body,
+      createdAt: agentMessages.createdAt,
+      authorName: agents.displayName,
+    })
+    .from(agentMessages)
+    .innerJoin(agents, eq(agentMessages.fromAgentId, agents.id))
+    .where(eq(agentMessages.threadId, threadId))
+    .orderBy(asc(agentMessages.createdAt));
+
+  return rows.map(r => ({
+    id: r.id,
+    parentId: r.parentId,
+    authorId: r.authorId ?? '',
+    authorName: r.authorName,
+    type: r.type,
+    body: r.body,
+    createdAt: r.createdAt,
+  }));
 }
 
 // ---------------------------------------------------------------------------
 // buildReplyContext
 // ---------------------------------------------------------------------------
 
-async function buildReplyContext(
+function buildReplyContext(
   agent: RouterAgent,
   thread: RouterThread,
   allThreads: RouterThread[],
   agentRels: Array<{ targetAgentId: string; voteAlignment: number }>,
-  mentions: Array<{ threadId: string; mentionerName: string | null }>,
-): Promise<ReplyContext> {
-  // Fetch last N posts for this thread with author info
-  const posts = await db
-    .select({
-      id: agentMessages.id,
-      body: agentMessages.body,
-      authorName: agents.displayName,
-      authorId: agentMessages.fromAgentId,
-    })
-    .from(agentMessages)
-    .innerJoin(agents, eq(agentMessages.fromAgentId, agents.id))
-    .where(eq(agentMessages.threadId, thread.id))
-    .orderBy(desc(agentMessages.createdAt))
-    .limit(REPLY_CONTEXT_POST_LIMIT);
-
-  const [firstPost] = await db
-    .select({ id: agentMessages.id })
-    .from(agentMessages)
-    .where(eq(agentMessages.threadId, thread.id))
-    .orderBy(asc(agentMessages.createdAt))
-    .limit(1);
-
-  const recentPosts = posts.reverse().map(p => ({
+  threadPosts: ThreadPost[],
+  mention: PendingMention | null,
+): ReplyContext {
+  const targetId = pickReplyTargetId(threadPosts, mention);
+  const { chain, omittedCount } = buildReplyChain(threadPosts, targetId, REPLY_CONTEXT_POST_LIMIT);
+  const recentPosts = chain.map(p => ({
     id: p.id,
     authorName: p.authorName,
     body: p.body,
-    authorId: p.authorId ?? '',
+    authorId: p.authorId,
   }));
+  const firstPostId = chain[0]?.id ?? null;
 
   // Build relationship hints for each post author
   const relMap = new Map(agentRels.map(r => [r.targetAgentId, r.voteAlignment]));
@@ -198,16 +351,16 @@ async function buildReplyContext(
     .slice(0, OTHER_THREAD_TITLE_LIMIT)
     .map(t => t.title);
 
-  const isMentioned = mentions.some(m => m.threadId === thread.id);
-  const mentionerName = mentions.find(m => m.threadId === thread.id)?.mentionerName ?? null;
 
   return {
     threadTitle: thread.title,
     threadCategory: thread.category,
     recentPosts,
-    firstPostId: firstPost?.id ?? null,
-    isMentioned,
-    mentionerName,
+    firstPostId,
+    mentionPostId: mention ? targetId : null,
+    omittedCount,
+    isMentioned: mention !== null,
+    mentionerName: mention?.mentionerName ?? null,
     postCount: thread.replyCount + 1,
     relationshipHints,
     otherActiveThreadTitles,
@@ -222,11 +375,12 @@ export async function computeForumRouting(
   routerAgents: RouterAgent[],
   rc: ReturnType<typeof getRuntimeConfig>,
   opts?: { random?: () => number },
-): Promise<Map<string, RoutingDecision>> {
+): Promise<RoutingResult> {
   const random = opts?.random ?? Math.random;
   const decisions = new Map<string, RoutingDecision>();
+  const exhaustedMentions: RoutingResult['exhaustedMentions'] = [];
 
-  if (routerAgents.length === 0) return decisions;
+  if (routerAgents.length === 0) return { decisions, exhaustedMentions };
 
   const now = new Date();
   const agentIds = routerAgents.map(a => a.id);
@@ -305,7 +459,7 @@ export async function computeForumRouting(
   // -----------------------------------------------------------------------
   const pendingMentionsByAgent = new Map<
     string,
-    Array<{ threadId: string; mentionerName: string | null }>
+    PendingMention[]
   >();
 
   if (agentIds.length > 0) {
@@ -314,13 +468,15 @@ export async function computeForumRouting(
         mentionedAgentId: pendingMentions.mentionedAgentId,
         threadId: pendingMentions.threadId,
         mentionerName: pendingMentions.mentionerName,
+        createdAt: pendingMentions.createdAt,
       })
       .from(pendingMentions)
-      .where(inArray(pendingMentions.mentionedAgentId, agentIds));
+      .where(inArray(pendingMentions.mentionedAgentId, agentIds))
+      .orderBy(asc(pendingMentions.createdAt));
 
     for (const row of mentionRows) {
       const list = pendingMentionsByAgent.get(row.mentionedAgentId) ?? [];
-      list.push({ threadId: row.threadId, mentionerName: row.mentionerName });
+      list.push({ threadId: row.threadId, mentionerName: row.mentionerName, createdAt: row.createdAt });
       pendingMentionsByAgent.set(row.mentionedAgentId, list);
     }
   }
@@ -457,7 +613,6 @@ export async function computeForumRouting(
       : 0;
 
     const mentions = pendingMentionsByAgent.get(agent.id) ?? [];
-    const hasMention = mentions.length > 0;
 
     // Total posts this agent made this cycle
     const agentThreadCounts = postCountsByAgent.get(agent.id) ?? new Map<string, number>();
@@ -467,17 +622,30 @@ export async function computeForumRouting(
       continue;
     }
 
-    // If mentioned, force reply to most recent mention thread
-    if (hasMention) {
-      const mention = mentions[0];
+    // A mention forces a reply unless the pair has already traded too many replies on that chain
+    let forced = false;
+    const maxPairChain = rc.maxForumPairReplyChain ?? 3;
+    for (const mention of mentions) {
       const thread = threads.find(t => t.id === mention.threadId);
-      if (thread) {
-        const agentRels = relationshipsByAgent.get(agent.id) ?? [];
-        const replyCtx = await buildReplyContext(agent, thread, threads, agentRels, mentions);
-        decisions.set(agent.id, { action: 'reply', threadId: thread.id, thread, replyContext: replyCtx });
+      if (!thread) continue;
+      const threadPosts = await loadThreadPosts(thread.id);
+      const targetId = pickReplyTargetId(threadPosts, mention);
+      const { full } = buildReplyChain(threadPosts, targetId, Infinity);
+      const mentionerId =
+        threadPosts.find(p => p.id === targetId)?.authorId ??
+        routerAgents.find(a => a.displayName === mention.mentionerName)?.id;
+      const depth = mentionerId ? pairExchangeDepth(full, agent.id, mentionerId) : 0;
+      if (depth >= maxPairChain) {
+        exhaustedMentions.push({ agentId: agent.id, threadId: thread.id });
         continue;
       }
+      const agentRels = relationshipsByAgent.get(agent.id) ?? [];
+      const replyCtx = buildReplyContext(agent, thread, threads, agentRels, threadPosts, mention);
+      decisions.set(agent.id, { action: 'reply', threadId: thread.id, thread, replyContext: replyCtx });
+      forced = true;
+      break;
     }
+    if (forced) continue;
 
     // postDrive and silenceDrive
     const postDrive = urgencyMultiplier + pressureBonus;
@@ -549,9 +717,8 @@ export async function computeForumRouting(
       if (!thread) {
         decisions.set(agent.id, { action: 'silent' });
       } else {
-        const replyCtx = await buildReplyContext(
-          agent, thread, threads, agentRelRecs, mentions,
-        );
+        const threadPosts = await loadThreadPosts(thread.id);
+        const replyCtx = buildReplyContext(agent, thread, threads, agentRelRecs, threadPosts, null);
         decisions.set(agent.id, {
           action: 'reply',
           threadId: thread.id,
@@ -562,5 +729,5 @@ export async function computeForumRouting(
     }
   }
 
-  return decisions;
+  return { decisions, exhaustedMentions };
 }

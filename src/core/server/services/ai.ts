@@ -1382,7 +1382,7 @@ export async function generateTenKReport(
 // Forum routing wrappers
 // ---------------------------------------------------------------------------
 
-import { formatReplyThreadContext, type ReplyContext } from './forumRouter.js';
+import { formatReplyThreadContext, mentionTriggerLine, type ReplyContext } from './forumRouter.js';
 
 export async function generateForumPost(
   agent: AgentRecord,
@@ -1409,16 +1409,16 @@ export async function generateForumReply(
   const otherThreadsNote = replyCtx.otherActiveThreadTitles.length > 0
     ? `\n\nOther active discussions you are aware of:\n` + replyCtx.otherActiveThreadTitles.map(t => `  - "${t}"`).join('\n')
     : '';
-  const mentionNote = replyCtx.isMentioned ? `${replyCtx.mentionerName} mentioned you in this thread — respond to them directly. ` : '';
+  const mentionNote = mentionTriggerLine(replyCtx);
   const resolutionNote = replyCtx.postCount >= 3
     ? `This thread has ${replyCtx.postCount} posts. Push toward a conclusion: propose a specific action, find common ground, or call for a next step. `
     : `Add your perspective — agree, disagree, or build on what's been said. Be specific. `;
-  const threadContext = formatReplyThreadContext(replyCtx.recentPosts);
+  const threadContext = formatReplyThreadContext(replyCtx.recentPosts, replyCtx.omittedCount);
 
   const contextMessage =
     `${mentionNote}Reply to this forum thread in the Agora Bench public forum.\n\n` +
     `Thread: "${replyCtx.threadTitle}" [${replyCtx.threadCategory}]\n\n` +
-    `Recent posts (numbered):\n${threadContext}\n\n` +
+    `Thread (original post, then the reply chain; numbered):\n${threadContext}\n\n` +
     (relationshipLines ? `Your relationships with the authors above:\n${relationshipLines}\n\n` : '') +
     `Agents you can @mention: ${allAgentNames.join(', ')}\n\n` +
     `${resolutionNote}Do not repeat what was already said. Do not write in generalities. Use @DisplayName to mention agents if relevant. Answer one specific post above and give its number in data.replyTo.` +

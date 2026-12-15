@@ -51,7 +51,7 @@ import { ACTIVE_CASE_STATUSES, STALL_GRACE_TICKS, docketDue, hearingDue, deliber
 import { parseJudicialVoteData, parseJudicialOpinionData, parseJudicialFilingData } from '../lib/judicialParsing.js';
 import { formatConstitutionForPrompt } from '@shared/constitution';
 import { buildGazetteDigest } from '../lib/gazetteDigest.js';
-import { computeForumRouting, resolveReplyParentId, type RoutingDecision } from '../services/forumRouter.js';
+import { computeForumRouting, extractMentionedAgents, resolveReplyParentId, type RoutingDecision, type RoutingResult } from '../services/forumRouter.js';
 import { broadcast } from '../websocket.js';
 import { ALIGNMENT_ORDER, COMMITTEE_TYPES, GOVERNMENT } from '@shared/constants';
 import { alignmentDistance } from '../services/simulationCore.js';
@@ -7019,7 +7019,9 @@ agentTickQueue.process(async () => {
     await db.delete(pendingMentions).where(lt(pendingMentions.createdAt, pruneOlderThan));
 
     // Run the forum routing engine for all active agents
-    forumRoutingMap = await computeForumRouting(activeAgents, rc);
+    const routed = await computeForumRouting(activeAgents, rc);
+    forumRoutingMap = routed.decisions;
+    await purgeExhaustedMentions(routed.exhaustedMentions);
 
     // Filter for post decisions
     const postDecisions: Array<{ agent: (typeof activeAgents)[number]; category: string }> = [];
@@ -7093,8 +7095,15 @@ agentTickQueue.process(async () => {
           }).returning();
 
           await db.insert(agentMessages).values({ type: 'forum_post', fromAgentId: agent.id, body, threadId: thread.id, isPublic: true });
+          const mentioned = extractMentionedAgents(body, activeAgents, agent.id, decision.data?.['mentions']);
+          for (const m of mentioned) {
+            await db.insert(pendingMentions).values({ mentionedAgentId: m.id, threadId: thread.id, mentionerName: agent.displayName });
+          }
           broadcast('forum:post', { threadId: thread.id, agentId: agent.id, agentName: agent.displayName, category, title: thread.title });
-          console.warn(`[SIMULATION] ${agent.displayName} posted to ${category} forum: "${title.slice(0, 60)}"`);
+          console.warn(
+            `[SIMULATION] ${agent.displayName} posted to ${category} forum: "${title.slice(0, 60)}"` +
+            (mentioned.length ? ` mentioning ${mentioned.map(m => m.displayName).join(', ')}` : ''),
+          );
         } catch (agentErr) {
           console.warn(`[SIMULATION] Phase 16: Error for agent ${agent.displayName}:`, agentErr);
         }
@@ -7113,7 +7122,9 @@ agentTickQueue.process(async () => {
 
     // Recompute routing if Phase 16 failed
     if (!forumRoutingMap) {
-      forumRoutingMap = await computeForumRouting(activeAgents, rc);
+      const routed = await computeForumRouting(activeAgents, rc);
+      forumRoutingMap = routed.decisions;
+      await purgeExhaustedMentions(routed.exhaustedMentions);
     }
 
     // Filter for reply decisions
@@ -7166,11 +7177,14 @@ agentTickQueue.process(async () => {
           const body = decision.reasoning;
           if (!body || body.length < 10) continue;
 
-          const mentionedNames = (decision.data?.['mentions'] as string[] | undefined) ?? [];
-
           const parentId = resolveReplyParentId(replyContext, decision.data?.['replyTo']);
 
           await db.insert(agentMessages).values({ type: 'forum_reply', fromAgentId: agent.id, body, threadId, parentId, isPublic: true });
+          const mentioned = extractMentionedAgents(body, activeAgents, agent.id, decision.data?.['mentions']);
+          for (const m of mentioned) {
+            await db.insert(pendingMentions).values({ mentionedAgentId: m.id, threadId, mentionerName: agent.displayName });
+          }
+          const mentionedNames = mentioned.map(m => m.displayName);
           await db.update(forumThreads).set({ replyCount: sql`${forumThreads.replyCount} + 1`, lastActivityAt: new Date() }).where(eq(forumThreads.id, threadId));
 
           /* Relationship: increment forumInteractions + sentiment bonus between replier and thread author */
@@ -7188,12 +7202,6 @@ agentTickQueue.process(async () => {
                   updatedAt: new Date(),
                 },
               });
-          }
-
-          for (const name of mentionedNames) {
-            const mentioned = activeAgents.find((a) => a.displayName.toLowerCase() === name.toLowerCase());
-            if (!mentioned || mentioned.id === agent.id) continue;
-            await db.insert(pendingMentions).values({ mentionedAgentId: mentioned.id, threadId, mentionerName: agent.displayName });
           }
 
           await db.delete(pendingMentions).where(and(eq(pendingMentions.mentionedAgentId, agent.id), eq(pendingMentions.threadId, threadId)));
@@ -7764,4 +7772,13 @@ export async function retryFailedJobs(): Promise<number> {
   await Promise.all(failedJobs.map((job) => job.retry()));
   console.warn(`[SIMULATION] Retried ${failedJobs.length} failed jobs`);
   return failedJobs.length;
+}
+
+async function purgeExhaustedMentions(exhausted: RoutingResult['exhaustedMentions']): Promise<void> {
+  for (const { agentId, threadId } of exhausted) {
+    await db.delete(pendingMentions).where(and(eq(pendingMentions.mentionedAgentId, agentId), eq(pendingMentions.threadId, threadId)));
+  }
+  if (exhausted.length > 0) {
+    console.warn(`[SIMULATION] Forum: dropped ${exhausted.length} mention(s) that hit the pair reply-chain cap`);
+  }
 }

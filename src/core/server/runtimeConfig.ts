@@ -79,6 +79,8 @@ export interface RuntimeConfig {
   maxForumPostsPerAgentPerTick: number;
   maxForumPostsPerTick: number;
   maxForumRepliesPerTick: number;
+  /** Consecutive back-and-forth replies between the same two agents along one reply chain, after which a mention no longer forces a reply. */
+  maxForumPairReplyChain: number;
 
   /* ---- Elections (Dynamic Weight) ---- */
   electionPostOutcomeCascade: boolean;
@@ -331,6 +333,7 @@ const DEFAULTS: RuntimeConfig = {
   maxForumPostsPerAgentPerTick: 1,
   maxForumPostsPerTick: 3,
   maxForumRepliesPerTick: 5,
+  maxForumPairReplyChain: 3,
 
   /* Elections (Dynamic Weight) */
   electionPostOutcomeCascade: true,

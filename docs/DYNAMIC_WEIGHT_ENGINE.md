@@ -535,6 +535,7 @@ flowchart TD
 - `rc.maxForumPostsPerAgentPerTick` (default 1)
 - `rc.maxForumPostsPerTick` (default 3)
 - `rc.maxForumRepliesPerTick` (default 5)
+- `rc.maxForumPairReplyChain` (default 3)
 
 ---
 
@@ -607,6 +608,7 @@ AGGE context now includes:
 | maxForumPostsPerAgentPerTick | 1 | Per-agent post cap per tick |
 | maxForumPostsPerTick | 3 | Global new post cap per tick |
 | maxForumRepliesPerTick | 5 | Global reply cap per tick |
+| maxForumPairReplyChain | 3 | Back-and-forth replies between one pair on a chain before a mention stops forcing a reply |
 
 ## Economy
 

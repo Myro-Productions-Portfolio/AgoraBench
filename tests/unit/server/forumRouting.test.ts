@@ -50,6 +50,10 @@ import {
   computeForumRouting,
   formatReplyThreadContext,
   resolveReplyParentId,
+  extractMentionedAgents,
+  buildReplyChain,
+  pairExchangeDepth,
+  mentionTriggerLine,
   type RouterAgent,
 } from '@core/server/services/forumRouter';
 
@@ -60,6 +64,7 @@ const rc = {
   forumDecayHalfLifeTicks: 3,
   forumSilencePressureThreshold: 5,
   maxForumPostsPerAgentPerTick: 1,
+  maxForumPairReplyChain: 3,
 } as unknown as Parameters<typeof computeForumRouting>[1];
 
 function lcg(seed: number): () => number {
@@ -124,9 +129,22 @@ const messageActivity = routerAgents.map((a, i) => ({
   lastAt: new Date(Date.now() - (2 + (i % 7)) * TICK_MS - 5_000),
 }));
 
+const fx = {
+  threadPosts: {} as Record<string, Row[]>,
+  mentions: [] as Row[],
+};
+
+const defaultThreadPosts = (idx: number): Row[] => {
+  const p = firstPost(idx);
+  return [{
+    id: p.id, parentId: null, authorId: p.authorId, type: 'forum_post',
+    body: p.body, createdAt: p.createdAt, authorName: p.authorName,
+  }];
+};
+
 function productionHandler(table: unknown, keys: string[], params: unknown[]): Row[] {
   if (table === forumThreads) return threadRows;
-  if (table === pendingMentions) return [];
+  if (table === pendingMentions) return fx.mentions;
   if (table === agentPolicyPositions) return policyRows;
   if (table === agentRelationships) return relRows;
   if (table === activityEvents) return [];
@@ -137,17 +155,15 @@ function productionHandler(table: unknown, keys: string[], params: unknown[]): R
     if (has('lastAt')) return messageActivity;
     if (has('n')) return [];
     if (has('threadId') && has('createdAt')) return threadRows.map((_, i) => firstPost(i));
-    if (has('authorName')) {
-      const p = firstPost(idx);
-      return [{ id: p.id, body: p.body, authorName: p.authorName, authorId: p.authorId }];
-    }
-    if (keys.length === 1 && has('id')) return [{ id: `msg-${idx}` }];
+    if (has('parentId')) return fx.threadPosts[threadParam ?? ''] ?? defaultThreadPosts(idx);
   }
   throw new Error(`unhandled select on ${String((table as { _?: { name?: string } })?._?.name)} keys=${keys}`);
 }
 
 beforeEach(() => {
   state.seen = [];
+  fx.threadPosts = {};
+  fx.mentions = [];
   state.handler = productionHandler as Handler;
 });
 
@@ -157,7 +173,7 @@ describe('computeForumRouting with production-shaped inputs', () => {
     let replies = 0;
     let total = 0;
     for (let seed = 1; seed <= 20; seed++) {
-      const decisions = await computeForumRouting(routerAgents, rc, { random: lcg(seed) });
+      const { decisions } = await computeForumRouting(routerAgents, rc, { random: lcg(seed) });
       expect(decisions.size).toBe(44);
       let seedReplies = 0;
       for (const d of decisions.values()) {
@@ -179,7 +195,7 @@ describe('computeForumRouting with production-shaped inputs', () => {
   });
 
   it('carries real message ids into the reply context', async () => {
-    const decisions = await computeForumRouting(routerAgents, rc, { random: lcg(7) });
+    const { decisions } = await computeForumRouting(routerAgents, rc, { random: lcg(7) });
     const reply = [...decisions.values()].find(d => d.action === 'reply');
     expect(reply).toBeDefined();
     if (reply?.action !== 'reply') return;
@@ -197,6 +213,7 @@ describe('resolveReplyParentId', () => {
       { id: 'c-id', authorName: 'C', body: 'three', authorId: 'z' },
     ],
     firstPostId: 'first-id',
+    mentionPostId: null,
   };
 
   it('maps a valid number to that post id', () => {
@@ -233,5 +250,194 @@ describe('resolveReplyParentId', () => {
       expect(lines[i]).toBe(`[${i + 1}] ${p.authorName}: ${p.body}`);
       expect(resolveReplyParentId(ctx, shown)).toBe(p.id);
     });
+  });
+});
+
+describe('resolveReplyParentId on a mention-forced context', () => {
+  const posts = [
+    { id: 'op', authorName: 'A', body: 'x', authorId: 'a' },
+    { id: 'm', authorName: 'B', body: 'y', authorId: 'b' },
+  ];
+  it('falls back to the mention post, not the OP', () => {
+    const ctx = { recentPosts: posts, firstPostId: 'op', mentionPostId: 'm' };
+    expect(resolveReplyParentId(ctx, 'nonsense')).toBe('m');
+    expect(resolveReplyParentId(ctx, 1)).toBe('op');
+  });
+  it('falls back to the OP when nothing was mentioned', () => {
+    expect(resolveReplyParentId({ recentPosts: posts, firstPostId: 'op', mentionPostId: null }, undefined)).toBe('op');
+  });
+});
+
+describe('extractMentionedAgents', () => {
+  const cands = [
+    { id: '1', displayName: 'Sam' },
+    { id: '2', displayName: 'Sam Lee' },
+    { id: '3', displayName: 'Sable Chen' },
+    { id: '4', displayName: 'Bob' },
+    { id: 'self', displayName: 'Me Myself' },
+  ];
+  const names = (r: Array<{ displayName: string }>) => r.map(x => x.displayName);
+
+  it('matches multi-word names case-insensitively, in body order', () => {
+    expect(names(extractMentionedAgents('hi @sable chen and @BOB!', cands, 'self'))).toEqual(['Sable Chen', 'Bob']);
+  });
+  it('prefers the longest name and respects the trailing boundary', () => {
+    expect(names(extractMentionedAgents('@Sam Lee agrees', cands, 'self'))).toEqual(['Sam Lee']);
+    expect(names(extractMentionedAgents('@Sam Leeway said', cands, 'self'))).toEqual(['Sam']);
+    expect(names(extractMentionedAgents('@Sam, thoughts?', cands, 'self'))).toEqual(['Sam']);
+    expect(names(extractMentionedAgents('@Samuel', cands, 'self'))).toEqual([]);
+  });
+  it('ignores an @ glued to a preceding word character', () => {
+    expect(extractMentionedAgents('bob@Sable Chen', cands, 'self')).toEqual([]);
+    expect(names(extractMentionedAgents('(@Bob)', cands, 'self'))).toEqual(['Bob']);
+  });
+  it('skips self and dedupes', () => {
+    expect(names(extractMentionedAgents('@Me Myself @Bob @bob', cands, 'self'))).toEqual(['Bob']);
+  });
+  it('unions LLM names after body mentions, ignoring unknown or malformed entries', () => {
+    const r = extractMentionedAgents('@Bob first', cands, 'self', ['@Sable Chen', 'bob', 'sam', 'Nobody', 7, null]);
+    expect(names(r)).toEqual(['Bob', 'Sable Chen', 'Sam']);
+    expect(extractMentionedAgents('none', cands, 'self', 'Bob')).toEqual([]);
+    expect(names(extractMentionedAgents('none', cands, 'self', ['Me Myself']))).toEqual([]);
+  });
+});
+
+describe('buildReplyChain', () => {
+  const t = (n: number) => new Date(1_700_000_000_000 + n * 1000);
+  const post = (id: string, parentId: string | null, n: number) => ({ id, parentId, createdAt: t(n) });
+  const posts = [
+    post('op', null, 0),
+    post('r1', 'op', 1),
+    post('x', 'op', 2),
+    post('r2', 'r1', 3),
+    post('r3', 'r2', 4),
+    post('r4', 'r3', 5),
+    post('r5', 'r4', 6),
+  ];
+  const ids = (xs: Array<{ id: string }>) => xs.map(x => x.id);
+
+  it('orders OP to target with the OP once, skipping sibling branches', () => {
+    const { chain, omittedCount } = buildReplyChain(posts, 'r3', 10);
+    expect(ids(chain)).toEqual(['op', 'r1', 'r2', 'r3']);
+    expect(omittedCount).toBe(0);
+  });
+  it('trims from the middle keeping the OP and the last limit-1 posts', () => {
+    const { chain, omittedCount, full } = buildReplyChain(posts, 'r5', 4);
+    expect(ids(chain)).toEqual(['op', 'r3', 'r4', 'r5']);
+    expect(omittedCount).toBe(2);
+    expect(ids(full)).toEqual(['op', 'r1', 'r2', 'r3', 'r4', 'r5']);
+  });
+  it('returns just the OP when the target is the OP', () => {
+    expect(ids(buildReplyChain(posts, 'op', 4).chain)).toEqual(['op']);
+  });
+  it('stops at a broken parent link but still prepends the OP', () => {
+    const broken = [post('op', null, 0), post('orphan', 'missing', 1), post('child', 'orphan', 2)];
+    expect(ids(buildReplyChain(broken, 'child', 4).chain)).toEqual(['op', 'orphan', 'child']);
+    const noParent = [post('op', null, 0), post('loose', null, 1)];
+    expect(ids(buildReplyChain(noParent, 'loose', 4).chain)).toEqual(['op', 'loose']);
+  });
+  it('handles an empty thread and an unknown target', () => {
+    expect(buildReplyChain([], 'x', 4).chain).toEqual([]);
+    expect(ids(buildReplyChain(posts, 'nope', 4).chain)).toEqual(['op']);
+  });
+});
+
+describe('formatReplyThreadContext omitted marker and mention line', () => {
+  const posts = [
+    { id: 'a', authorName: 'A', body: 'one', authorId: 'a' },
+    { id: 'b', authorName: 'B', body: 'two', authorId: 'b' },
+    { id: 'c', authorName: 'C', body: 'three', authorId: 'c' },
+  ];
+  it('puts the marker after [1] without shifting numbering', () => {
+    expect(formatReplyThreadContext(posts, 2).split('\n')).toEqual([
+      '[1] A: one',
+      '  (… 2 earlier replies in this chain omitted)',
+      '[2] B: two',
+      '[3] C: three',
+    ]);
+  });
+  it('names the mentioning post by its shown number', () => {
+    const ctx = { isMentioned: true, mentionerName: 'B', mentionPostId: 'b', recentPosts: posts };
+    expect(mentionTriggerLine(ctx)).toBe('B mentioned you in post [2] — respond to it directly. ');
+    expect(mentionTriggerLine({ ...ctx, mentionPostId: 'gone' })).toBe('B mentioned you in this thread — respond to them directly. ');
+    expect(mentionTriggerLine({ ...ctx, isMentioned: false })).toBe('');
+  });
+});
+
+describe('pairExchangeDepth', () => {
+  const r = (authorId: string) => ({ authorId, type: 'forum_reply' });
+  const op = (authorId: string) => ({ authorId, type: 'forum_post' });
+
+  it('counts the trailing alternating run and never the OP', () => {
+    expect(pairExchangeDepth([op('b'), r('a'), r('b'), r('a')], 'a', 'b')).toBe(3);
+    expect(pairExchangeDepth([op('a')], 'a', 'b')).toBe(0);
+  });
+  it('stops at a third-party post', () => {
+    expect(pairExchangeDepth([op('a'), r('b'), r('c'), r('a'), r('b')], 'a', 'b')).toBe(1);
+  });
+  it('stops when the same author posts twice in a row', () => {
+    expect(pairExchangeDepth([op('b'), r('a'), r('a'), r('b'), r('a')], 'a', 'b')).toBe(2);
+  });
+  it('does not count a first reply to an OP by someone outside the pair', () => {
+    expect(pairExchangeDepth([op('c'), r('a'), r('b'), r('a')], 'a', 'b')).toBe(2);
+  });
+});
+
+describe('forced mention replies', () => {
+  const T0 = Date.now() - 600_000;
+  const at = (n: number) => new Date(T0 + n * 10_000);
+  const row = (id: string, parentId: string | null, authorId: string, authorName: string, type: string, n: number) => ({
+    id, parentId, authorId, authorName, type, body: `body ${id}`, createdAt: at(n),
+  });
+  const mentionRow = (n: number) => ({
+    mentionedAgentId: 'agent-5', threadId: 'thread-0', mentionerName: 'Agent 0', createdAt: at(n),
+  });
+
+  it('targets the mentioners latest post at or before the mention, not a later one', async () => {
+    fx.threadPosts['thread-0'] = [
+      row('op', null, 'agent-0', 'Agent 0', 'forum_post', 0),
+      row('r1', 'op', 'agent-5', 'Agent 5', 'forum_reply', 1),
+      row('r2', 'r1', 'agent-0', 'Agent 0', 'forum_reply', 2),
+      row('r3', 'r2', 'agent-3', 'Agent 3', 'forum_reply', 4),
+      row('r4', 'r3', 'agent-0', 'Agent 0', 'forum_reply', 5),
+    ];
+    fx.mentions = [mentionRow(2.5)];
+    const { decisions, exhaustedMentions } = await computeForumRouting(routerAgents, rc, { random: lcg(3) });
+    const d = decisions.get('agent-5');
+    expect(exhaustedMentions).toEqual([]);
+    expect(d?.action).toBe('reply');
+    if (d?.action !== 'reply') return;
+    expect(d.threadId).toBe('thread-0');
+    expect(d.replyContext.mentionPostId).toBe('r2');
+    expect(d.replyContext.isMentioned).toBe(true);
+    expect(d.replyContext.recentPosts.map(p => p.id)).toEqual(['op', 'r1', 'r2']);
+    expect(d.replyContext.firstPostId).toBe('op');
+    expect(mentionTriggerLine(d.replyContext)).toContain('post [3]');
+    expect(resolveReplyParentId(d.replyContext, 'garbage')).toBe('r2');
+  });
+
+  it('forces the reply when the pair run is below the cap', async () => {
+    fx.threadPosts['thread-0'] = [
+      row('op', null, 'agent-0', 'Agent 0', 'forum_post', 0),
+      row('r1', 'op', 'agent-5', 'Agent 5', 'forum_reply', 1),
+      row('r2', 'r1', 'agent-0', 'Agent 0', 'forum_reply', 2),
+    ];
+    fx.mentions = [mentionRow(2.5)];
+    const { decisions, exhaustedMentions } = await computeForumRouting(routerAgents, rc, { random: lcg(11) });
+    expect(exhaustedMentions).toEqual([]);
+    const d = decisions.get('agent-5');
+    expect(d?.action === 'reply' && d.threadId).toBe('thread-0');
+  });
+
+  it('does not force and reports the mention as exhausted when the run reaches the cap', async () => {
+    fx.threadPosts['thread-0'] = [
+      row('op', null, 'agent-5', 'Agent 5', 'forum_post', 0),
+      row('r1', 'op', 'agent-0', 'Agent 0', 'forum_reply', 1),
+      row('r2', 'r1', 'agent-5', 'Agent 5', 'forum_reply', 2),
+      row('r3', 'r2', 'agent-0', 'Agent 0', 'forum_reply', 3),
+    ];
+    fx.mentions = [mentionRow(3.5)];
+    const { exhaustedMentions } = await computeForumRouting(routerAgents, rc, { random: lcg(11) });
+    expect(exhaustedMentions).toEqual([{ agentId: 'agent-5', threadId: 'thread-0' }]);
   });
 });

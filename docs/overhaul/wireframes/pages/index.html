@@ -4,11 +4,12 @@
 :root{--bg:#141518;--card:#24262B;--ink:#F7F5F1;--mut:#CDD0D6;--gold:#E6C48E;--line:#747882;--hdr:#4B3F2A;--up:#8FD68F;--soon:#E0A85A}
 *{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif;padding:24px 32px}
 h1{font:700 26px "Playfair Display",Georgia,serif;color:var(--gold);letter-spacing:.08em}.sub{color:var(--mut);margin:4px 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:12px}
 .p{background:var(--card);border:1px solid var(--gold)}.p h3{background:var(--hdr);font:600 13px Inter;padding:6px 10px}
 table{width:100%;border-collapse:collapse}td{padding:6px 10px;border-bottom:1px solid var(--line)}td.r{font:12px "JetBrains Mono",monospace;color:var(--mut)}
 a{color:var(--ink);text-decoration:none}a:hover{color:var(--gold)}
 .st{font-size:12px;font-weight:600;white-space:nowrap}.st.ok{color:var(--up)}.st.wait{color:var(--soon)}
+@media (max-width:767px){body{padding:16px 12px}}
 </style></head><body>
 <h1>AGORA BENCH · page wireframes</h1><div class="sub">Every page of the site in the new frame, each carrying its audit fixes. This list updates itself as pages are finished.</div>
 <div class="sub" style="margin-top:-8px">Design sheets: <a href="../system.html" style="color:var(--gold)">Visual system</a> · <a href="../motion.html" style="color:var(--gold)">Motion</a> · <a href="../home-layout-v1.html" style="color:var(--gold)">Home layout</a></div><div class="grid" id="g"></div>

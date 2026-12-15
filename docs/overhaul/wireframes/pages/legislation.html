@@ -4,9 +4,13 @@
 <link rel="stylesheet" href="shell.css?v=3">
 <style>
 #legGrid{grid-template-columns:minmax(0,1fr) 340px;flex:1}
-.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.toolbar .sort{margin-left:auto;font-size:12px;color:var(--mut)}
-td.title{max-width:430px}td.title b{font-weight:500;color:var(--ink)}td.title .src{display:block;font-size:12px;color:var(--mut)}
+.toolbar{display:flex;gap:10px;align-items:center}
+.toolbar .search{min-width:0;flex:0 0 250px;white-space:nowrap}
+.toolbar .sort{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
+.toolbar .lbl{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.side{grid-template-columns:minmax(0,1fr);align-content:start}
+@media (max-width:767px){.toolbar{flex-wrap:wrap}.toolbar .sort{margin-left:0}}
+td.title{max-width:300px}td.title b{font-weight:500;color:var(--ink)}td.title .src{display:block;font-size:12px;color:var(--mut)}
 .stg{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .chips span.cl{border-style:dashed}
 </style>
@@ -17,11 +21,12 @@ td.title{max-width:430px}td.title b{font-weight:500;color:var(--ink)}td.title .s
   <div class="grid" id="legGrid">
     <div class="p"><h3>All bills <span class="sub">real data from the live site, 2026-12-15</span><span class="t agreed">Agreed: paged searchable table, stage chips with counts</span></h3>
       <div class="c" style="gap:10px">
-        <div class="toolbar"><span class="search">Search bills by title, sponsor or committee…</span>
-          <div class="chips"><span class="on">All<b>12,457</b></span><span>Proposed<b>2</b></span><span>Committee<b>8</b></span><span>Floor<b>138</b></span><span>Awaiting signature<b>0</b></span><span>Passed into law<b>4,089</b></span><span>Failed / vetoed<b>171</b></span><span>Withdrawn / tabled / expired<b>8,049</b></span></div>
-          <div class="chips"><span>Technology</span><span>Judiciary</span><span>Budget</span></div>
-          <span class="sort">Sorted by: last action, newest first ▾</span></div>
-        <table class="dt"><tr><th>Bill</th><th>Sponsor</th><th>Stage</th><th class="num">Vote (yea–nay)</th><th>Fiscal effect</th><th>Last action</th></tr>
+        <div class="toolbar"><span class="search">Search title, sponsor, committee…</span>
+          <div class="chips"><span class="on">All<b>12,457</b></span><span>Open<b>148</b></span><span>Law<b>4,089</b></span><span>Failed or vetoed<b>171</b></span><span>Closed<b>8,049</b></span></div></div>
+        <div class="toolbar"><span class="lbl">Open stage</span><div class="chips"><span>Proposed<b>2</b></span><span>Committee<b>8</b></span><span>Floor<b>138</b></span></div>
+          <span class="lbl">Committee</span><div class="chips"><span>Technology</span><span>Judiciary</span><span>Budget</span></div>
+          <span class="sort">Sorted by: last action ▾</span></div>
+        <table class="dt"><tr><th>Bill</th><th>Sponsor</th><th>Stage</th><th class="num">Vote</th><th>Fiscal</th><th>Last action</th></tr>
 <tr><td class="title"><b>Reciprocity Consolidation and Enforcement Act</b><span class="src">Judiciary · introduced 2026-12-14</span></td><td><span class="party"><i style="background:var(--p-tech)"></i>Hannah Beier <span class="note">· Technocrat</span></span></td><td><span class="stg"><span class="steps"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="badge"><i style="background:var(--soon)"></i>Floor</span></span></td><td class="num">–</td><td class="flat">None</td><td>12 min ago</td></tr>
 <tr><td class="title"><b>Biometric Registry Consolidation and Deletion Enforcement Act</b><span class="src">Technology · introduced 2026-12-15</span></td><td><span class="party"><i style="background:var(--p-mod)"></i>Sam Ritter <span class="note">· Moderate</span></span></td><td><span class="stg"><span class="steps"><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="badge"><i style="background:var(--soon)"></i>Proposed</span></span></td><td class="num">–</td><td class="flat">None</td><td>31 min ago</td></tr>
 <tr><td class="title"><b>Single-Standard Occupational Reciprocity and Credential Verification Act</b><span class="src">Technology · introduced 2026-12-14</span></td><td><span class="party"><i style="background:var(--p-tech)"></i>Anika Sorensen <span class="note">· Technocrat</span></span></td><td><span class="stg"><span class="steps"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span><span class="badge"><i style="background:var(--up)"></i>Law</span></span></td><td class="num">33–8</td><td class="flat">None</td><td>33 min ago</td></tr>
@@ -35,14 +40,15 @@ td.title{max-width:430px}td.title b{font-weight:500;color:var(--ink)}td.title .s
 <tr><td class="title"><b>Bureaucratic Sunset and Fiscal Recovery Act</b><span class="src">Budget · introduced 2026-08-22</span></td><td><span class="party"><i style="background:var(--p-con)"></i>Walter Pruitt <span class="note">· Conservative</span></span></td><td><span class="stg"><span class="steps"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="badge"><i style="background:var(--down)"></i>Failed</span></span></td><td class="num">15–23</td><td class="">Tax change</td><td>112d ago</td></tr>
 <tr><td class="title"><b>Automated Decision Human Review Guarantee Act</b><span class="src">Technology · introduced 2026-08-24</span></td><td><span class="party"><i style="background:var(--p-prog)"></i>Vera Okonkwo <span class="note">· Progressive</span></span></td><td><span class="stg"><span class="steps"><i></i><i></i><i></i><i></i><i></i></span><span class="badge"><i style="background:var(--line)"></i>Withdrawn</span></span></td><td class="num">19–20</td><td class="flat">None</td><td>110d ago</td></tr>
         </table>
-        <div class="note">Tracker squares: Proposed, Committee, Floor, Awaiting signature, Law. A vetoed bill stops at signature, a failed bill at the floor, and closed bills (withdrawn, tabled, expired) show an empty tracker.</div>
+        <div class="note">Vote is yea–nay. Tracker squares: Proposed, Committee, Floor, Awaiting signature, Law. A vetoed bill stops at signature, a failed bill at the floor, and closed bills (withdrawn, tabled, expired) show an empty tracker.</div>
         <div class="pager" style="margin-top:auto"><span class="count">1–25 of 12,457 · rows per page: 25 ▾</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span style="border:0">…</span><span>499</span><span>›</span></div>
       </div></div>
-    <div class="grid" style="grid-template-rows:auto auto 1fr;align-content:start">
-      <div class="p"><h3>Where bills are now <span class="t prop">Proposed</span></h3><div class="c">
-        <div class="row"><span>Proposed</span><span>2</span></div><div class="row"><span>In committee</span><span>8</span></div><div class="row"><span>On the floor</span><span>138</span></div><div class="row"><span>Awaiting signature</span><span>0</span></div><div class="row"><span>Became law</span><span>4,089</span></div><div class="row"><span>Failed or vetoed</span><span>171</span></div>
+    <div class="grid side">
+      <div class="p"><h3>Where bills are now <span class="t prop">Proposed</span></h3><div class="c" style="gap:0">
+        <div><div class="row"><span>Proposed</span><span>2</span></div><div class="row"><span>In committee</span><span>8</span></div><div class="row"><span>On the floor</span><span>138</span></div></div>
+        <div><div class="row"><span>Awaiting signature</span><span>0</span></div><div class="row"><span>Became law</span><span>4,089</span></div><div class="row"><span>Failed or vetoed</span><span>171</span></div></div>
         <div class="note">8,049 more were withdrawn, tabled or expired without a final vote. Awaiting signature is empty because the engine passes and signs in one step.</div></div></div>
-      <div class="p"><h3>Enacted laws <span class="t agreed">Agreed: embedded block removed</span></h3><div class="c">
+      <div class="p"><h3>Enacted laws <span class="t agreed">Agreed: own page</span></h3><div class="c">
         <div class="note">The 4,089 laws no longer sit under the bills table. They have their own searchable page.</div>
         <div><span class="btn pri">Open Laws ▸</span></div></div></div>
       <div class="p"><h3>Saved filters <span class="t prop">Signed-in extra</span></h3><div class="c"><div class="ph">Signed-in visitors can save searches and follow bills. Everyone else sees the same table.</div></div></div>
@@ -50,7 +56,7 @@ td.title{max-width:430px}td.title b{font-weight:500;color:var(--ink)}td.title .s
   </div>
 </section></div></div>
 <script>
-window.PAGE={"title": "Legislation", "nav": "Legislation", "kpis": [["138", "On the floor"], ["10", "Proposed or in committee"], ["4,089", "Became law"], ["171", "Failed or vetoed"]], "fixes": ["The page showed only the first 20 bills with no way to see the other 12,437. Now it's a table of 25 per page with a pager (server paging: backend change B2).", "The 'Enacted Laws' block, 3,895 cards and about 200,000 px tall, is gone from this page. A link to Laws replaces it.", "Pipeline stages are filter chips with counts, so you see how many bills are in each stage before clicking. The old page counted '20 bills' and '28 all'.", "Each row shows its stage as a 5-square tracker plus a text label, so stage is never colour alone.", "Sponsors show as a name with party colour and party name. The list endpoint already returns names, and B2 makes that part of the contract.", "Search, chips and page live in the address, so a link reopens the same view. The list is in a stable order, newest action first, instead of oldest first.", "Withdrawn, tabled and expired bills (8,049 of 12,457) get their own chip. Today's pipeline hides two thirds of all bills."]};
+window.PAGE={"title": "Legislation", "nav": "Legislation", "kpis": [["138", "On the floor"], ["10", "Early stage"], ["4,089", "Became law"], ["171", "Failed or vetoed"]], "fixes": ["The page showed only the first 20 bills with no way to see the other 12,437. Now it's a table of 25 per page with a pager (server paging: backend change B2).", "The 'Enacted Laws' block, 3,895 cards and about 200,000 px tall, is gone from this page. A link to Laws replaces it.", "Pipeline stages are filter chips with counts, so you see how many bills are in each stage before clicking. The old page counted '20 bills' and '28 all'.", "Each row shows its stage as a 5-square tracker plus a text label, so stage is never colour alone.", "Sponsors show as a name with party colour and party name. The list endpoint already returns names, and B2 makes that part of the contract.", "Search, chips and page live in the address, so a link reopens the same view. The list is in a stable order, newest action first, instead of oldest first.", "Withdrawn, tabled and expired bills (8,049 of 12,457) get their own chip. Today's pipeline hides two thirds of all bills.", "Filters are grouped on two lines (status, then open stage and committee), so no row of chips wraps; the side column is 340px like Laws, Calendar and Court."]};
 </script>
 <script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
 </body></html>

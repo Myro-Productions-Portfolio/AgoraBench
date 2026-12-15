@@ -3,10 +3,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shell.css?v=3">
 <style>
-#lawsGrid{grid-template-columns:minmax(0,1fr) 360px;flex:1}
-.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.toolbar .sort{margin-left:auto;font-size:12px;color:var(--mut)}
-td.title{max-width:520px}td.title b{font-weight:500;color:var(--ink)}td.title .src{display:block;font-size:12px;color:var(--mut)}
+#lawsGrid{grid-template-columns:minmax(0,1fr) 340px;flex:1}
+.toolbar{display:flex;gap:10px;align-items:center}
+.toolbar .search{min-width:0;flex:0 0 250px;white-space:nowrap}
+.toolbar .lbl{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.toolbar .sort{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
+.side{grid-template-columns:minmax(0,1fr);align-content:start}
+@media (max-width:767px){.toolbar{flex-wrap:wrap}.toolbar .sort{margin-left:0}}
+td.title{max-width:380px}td.title b{font-weight:500;color:var(--ink)}td.title .src{display:block;font-size:12px;color:var(--mut)}
 </style>
 </head><body>
 <div id="screen"><div id="main"><section id="body">
@@ -15,9 +19,9 @@ td.title{max-width:520px}td.title b{font-weight:500;color:var(--ink)}td.title .s
   <div class="grid" id="lawsGrid">
     <div class="p"><h3>All laws <span class="sub">real data from the live site, 2026-12-14</span><span class="t agreed">Agreed: paged searchable table</span></h3>
       <div class="c" style="gap:10px">
-        <div class="toolbar"><span class="search">Search laws by title, sponsor or number…</span>
-          <div class="chips"><span class="on">All<b>3,927</b></span><span>In force<b>3,642</b></span><span>Expired<b>285</b></span></div>
-          <div class="chips"><span>Budget<b>2,362</b></span><span>Technology<b>1,493</b></span><span>Judiciary<b>72</b></span></div>
+        <div class="toolbar"><span class="search">Search title, sponsor, number…</span>
+          <div class="chips"><span class="on">All<b>3,927</b></span><span>In force<b>3,642</b></span><span>Expired<b>285</b></span></div></div>
+        <div class="toolbar"><span class="lbl">Committee</span><div class="chips"><span>Budget<b>2,362</b></span><span>Technology<b>1,493</b></span><span>Judiciary<b>72</b></span></div>
           <span class="sort">Sorted by: enacted, newest first ▾</span></div>
         <table class="dt"><tr><th>Law</th><th>Enacted</th><th>Committee</th><th>Sponsor</th><th>Fiscal effect</th><th>Court</th><th>Status</th></tr>
           <tr><td class="title"><b>Single-Standard Occupational Reciprocity and Credential Verification Act</b><span class="src">from bill · Technology</span></td><td>2h ago</td><td>Technology</td><td><span class="party"><i style="background:var(--p-tech)"></i>Anika Sorensen<span class="pn"> · Technocrat</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
@@ -34,7 +38,7 @@ td.title{max-width:520px}td.title b{font-weight:500;color:var(--ink)}td.title .s
         </table>
         <div class="pager" style="margin-top:auto"><span class="count">1–25 of 3,927 · rows per page: 25 ▾</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span style="border:0">…</span><span>158</span><span>›</span></div>
       </div></div>
-    <div class="grid" style="grid-template-rows:auto auto 1fr">
+    <div class="grid side">
       <div class="p"><h3>Before the court</h3><div class="c">
         <div class="row"><span>Deliberating</span><span>6</span></div><div class="row"><span>Pending review</span><span>2</span></div><div class="row"><span>Upheld</span><span>312</span></div><div class="row"><span>Struck down</span><span>22</span></div>
         <div style="text-align:right"><span class="btn" style="font-size:12px">Open the docket ▸</span></div></div></div>
@@ -47,7 +51,7 @@ td.title{max-width:520px}td.title b{font-weight:500;color:var(--ink)}td.title .s
 </section></div></div>
 <script>
 window.PAGE={title:"Laws",nav:"Laws",kpis:[["3,642","Laws in force"],["285","Expired"],["8","Before the court"],["22","Struck down"]],
-fixes:["The page loaded all 3,927 laws at once and grew without end. Now it's one page of 25, with search, filter chips and a pager (server-side paging: backend change B1).","Filters show their counts, so you know what you'll get before clicking.","Sponsors show as names with a party colour and name, never an ID code.","Court status and fiscal effect get their own columns, instead of being buried in the law text.","Laws struck down by the court show as Void, not In force.","Search, filters and page live in the address, so a link reopens the same view."]};
+fixes:["The page loaded all 3,927 laws at once and grew without end. Now it's one page of 25, with search, filter chips and a pager (server-side paging: backend change B1).","Filters show their counts, so you know what you'll get before clicking.","Sponsors show as names with a party colour and name, never an ID code.","Court status and fiscal effect get their own columns, instead of being buried in the law text.","Laws struck down by the court show as Void, not In force.","Search, filters and page live in the address, so a link reopens the same view.", "Fit pass: the filters sit on two lines so no chip row wraps; the side column is 340px like Legislation, Calendar and Court, and its cards take their own height instead of stretching to match the table."]};
 </script>
 <script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
 </body></html>

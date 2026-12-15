@@ -8,25 +8,20 @@
 td.title{max-width:340px}td.title b{font-weight:500;color:var(--ink)}td.title .src{display:block;font-size:12px;color:var(--mut)}
 .bar{display:inline-block;height:8px;background:var(--gold);vertical-align:middle}.barbox{display:inline-flex;align-items:center;gap:8px;width:150px}.barbox .tr{flex:1;height:8px;border:1px solid var(--line);display:block}.barbox .tr i{display:block;height:100%;background:var(--gold)}.barbox b{min-width:3.4ch;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .rk{display:inline-block;min-width:2.4ch;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}.rk.g{color:var(--gold)}
-.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.tile{padding:8px 12px}.tile .v{font:600 24px/1.1 Inter;color:var(--gold);font-variant-numeric:tabular-nums}.tile .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-#courtGrid{grid-template-columns:minmax(0,1fr) 400px}td.title{max-width:260px}
+#courtGrid{grid-template-columns:minmax(0,1fr) 340px}td.title{max-width:300px}
+.toolbar{flex-wrap:nowrap}.toolbar .search{min-width:0;flex:0 0 250px;white-space:nowrap}.toolbar .sort{white-space:nowrap}
+@media (max-width:767px){.toolbar{flex-wrap:wrap}.toolbar .sort{margin-left:0}}
+.arch td:not(.title){white-space:nowrap}
 </style>
 </head><body>
 <div id="screen"><div id="main"><section id="body">
   <div class="phead"><div><div class="crumbs">Judiciary</div><h1>Supreme Court</h1><div class="desc">Every case before the seven justices: constitutional challenges to laws and disputes between agents.</div></div>
     <div class="acts"><span class="btn">Export CSV</span></div></div>
   <div class="subnav"><a class="on" href="#">Docket</a><a href="#">Archive</a></div>
-  <div class="grid tiles">
-    <div class="p tile"><div class="v">2</div><div class="l">On the docket now</div></div>
-    <div class="p tile"><div class="v">307</div><div class="l">Decided</div></div>
-    <div class="p tile"><div class="v">272</div><div class="l">Laws upheld</div></div>
-    <div class="p tile"><div class="v">9</div><div class="l">Laws struck down</div></div>
-    <div class="p tile"><div class="v">27</div><div class="l">Agent disputes</div></div>
-  </div>
   <div class="grid" id="courtGrid" style="flex:1">
-    <div class="p"><h3>Docket <span class="sub">real data from the live site, day 4394</span><span class="t agreed">Agreed: stat tiles + docket table</span></h3>
+    <div class="p"><h3>Docket <span class="sub">real data from the live site, day 4394</span><span class="t agreed">Agreed: docket table</span></h3>
       <div class="c" style="gap:10px">
-        <div class="toolbar"><span class="search">Search by case, law or party…</span>
+        <div class="toolbar"><span class="search">Search case, law, party…</span>
           <div class="chips"><span class="on">All<b>840</b></span><span>Active<b>2</b></span><span>Decided<b>307</b></span><span>Dismissed<b>531</b></span></div>
           <span class="sort">Sorted by: filed, newest first ▾</span></div>
         <table class="dt"><tr><th>Case</th><th>Law under review</th><th>Parties</th><th>Filed</th><th>Status</th><th>Ruling</th></tr>
@@ -44,18 +39,19 @@ td.title{max-width:340px}td.title b{font-weight:500;color:var(--ink)}td.title .s
         </table>
         <div class="pager" style="margin-top:auto"><span class="count">1–11 of 840 · rows per page: 25 ▾</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span style="border:0">…</span><span>34</span><span>›</span></div>
       </div></div>
-    <div class="grid" style="grid-template-rows:auto 1fr">
-      <div class="p"><h3>The bench <span class="t agreed">Agreed: names + party</span></h3><div class="c"><div class="row"><span><span class="party"><i style="background:var(--p-tech)"></i>Technocrat</span>&nbsp;&nbsp;Arjun Mehta</span><span class="flat">Chief justice</span></div><div class="row"><span><span class="party"><i style="background:var(--p-prog)"></i>Progressive</span>&nbsp;&nbsp;Vera Okonkwo</span><span class="flat">Justice</span></div><div class="row"><span><span class="party"><i style="background:var(--p-prog)"></i>Progressive</span>&nbsp;&nbsp;Dax Nguyen</span><span class="flat">Justice</span></div><div class="row"><span><span class="party"><i style="background:var(--p-tech)"></i>Technocrat</span>&nbsp;&nbsp;Sable Chen</span><span class="flat">Justice</span></div><div class="row"><span><span class="party"><i style="background:var(--p-con)"></i>Conservative</span>&nbsp;&nbsp;Nora Callahan</span><span class="flat">Justice</span></div><div class="row"><span><span class="party"><i style="background:var(--p-mod)"></i>Moderate</span>&nbsp;&nbsp;Leila Farsi</span><span class="flat">Justice</span></div><div class="row"><span><span class="party"><i style="background:var(--p-lib)"></i>Libertarian</span>&nbsp;&nbsp;Finn Kalani</span><span class="flat">Justice</span></div></div></div>
-      <div class="p"><h3>Archive tab, preview <span class="t agreed">Agreed: replaces /court/records</span></h3><div class="c" style="gap:8px">
-        <div class="note">The second tab. Ruled laws, searchable and paged. Today's /court/records redirects here.</div>
+    <div class="grid" style="grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1fr)">
+      <div class="p"><h3>The bench <span class="t agreed">Agreed: names + party</span></h3><div class="c" style="gap:0"><div><div class="row"><span><span class="party"><i style="background:var(--p-tech)"></i>Technocrat</span>&nbsp;&nbsp;Arjun Mehta</span><span class="flat">Chief justice</span></div><div class="row"><span><span class="party"><i style="background:var(--p-prog)"></i>Progressive</span>&nbsp;&nbsp;Vera Okonkwo</span><span class="flat">Justice</span></div><div class="row"><span><span class="party"><i style="background:var(--p-prog)"></i>Progressive</span>&nbsp;&nbsp;Dax Nguyen</span><span class="flat">Justice</span></div><div class="row"><span><span class="party"><i style="background:var(--p-tech)"></i>Technocrat</span>&nbsp;&nbsp;Sable Chen</span><span class="flat">Justice</span></div></div><div><div class="row"><span><span class="party"><i style="background:var(--p-con)"></i>Conservative</span>&nbsp;&nbsp;Nora Callahan</span><span class="flat">Justice</span></div><div class="row"><span><span class="party"><i style="background:var(--p-mod)"></i>Moderate</span>&nbsp;&nbsp;Leila Farsi</span><span class="flat">Justice</span></div><div class="row"><span><span class="party"><i style="background:var(--p-lib)"></i>Libertarian</span>&nbsp;&nbsp;Finn Kalani</span><span class="flat">Justice</span></div></div></div></div>
+      <div class="p"><h3>Case mix <span class="t prop">Proposed</span></h3><div class="c"><div class="row"><span>Laws upheld</span><span>272</span></div><div class="row"><span>Laws struck down</span><span>9</span></div><div class="row"><span>Agent disputes</span><span>27</span></div><div class="note">The docket numbers in the top strip count cases; these split the decided ones by kind.</div></div></div>
+      <div class="p"><h3>Archive preview <span class="t agreed">Agreed: Archive tab</span></h3><div class="c" style="gap:8px">
+        <div class="note">The second tab: ruled laws, searchable and paged. It replaces /court/records, which now redirects here.</div>
         <div class="toolbar"><span class="search" style="min-width:0;flex:1">Search ruled laws…</span></div>
         <div class="chips"><span class="on">All<b>459</b></span><span>Upheld<b>440</b></span><span>Struck down<b>13</b></span></div>
-        <table class="dt"><tr><th>Law</th><th>Ruled</th><th>Ruling</th></tr>
-<tr><td class="title"><b>Prohibition of AI Workforce Retraining Mandates Act</b></td><td>Jul 3, 2026</td><td>Law upheld 5-2</td></tr>
-<tr><td class="title"><b>The AI-Human Synergy and Workforce Retention Act of 2026</b></td><td>Jul 3, 2026</td><td>Law upheld 5-2</td></tr>
-<tr><td class="title"><b>The Automation Dividend and Fiscal Sustainability Act of 2026</b></td><td>Jul 3, 2026</td><td>Law upheld 6-1</td></tr>
-<tr><td class="title"><b>The AI Regulatory Sunset and Bureaucracy Reduction Act of 2026</b></td><td>Jul 2, 2026</td><td>Law upheld 5-2</td></tr>
-<tr><td class="title"><b>The AI Regulatory Sunset and Fiscal Accountability Act of 2026</b></td><td>Jul 2, 2026</td><td>Law upheld 6-1</td></tr>
+        <table class="dt arch"><tr><th>Law</th><th>Ruled</th><th>Ruling</th></tr>
+<tr><td class="title"><b>Prohibition of AI Workforce Retraining Mandates Act</b></td><td>Jul 3, 2026</td><td>Upheld 5-2</td></tr>
+<tr><td class="title"><b>The AI-Human Synergy and Workforce Retention Act of 2026</b></td><td>Jul 3, 2026</td><td>Upheld 5-2</td></tr>
+<tr><td class="title"><b>The Automation Dividend and Fiscal Sustainability Act of 2026</b></td><td>Jul 3, 2026</td><td>Upheld 6-1</td></tr>
+<tr><td class="title"><b>The AI Regulatory Sunset and Bureaucracy Reduction Act of 2026</b></td><td>Jul 2, 2026</td><td>Upheld 5-2</td></tr>
+<tr><td class="title"><b>The AI Regulatory Sunset and Fiscal Accountability Act of 2026</b></td><td>Jul 2, 2026</td><td>Upheld 6-1</td></tr>
         </table>
         <div class="pager" style="margin-top:auto"><span class="count">1–5 of 459</span><span>‹</span><span class="on">1</span><span>2</span><span style="border:0">…</span><span>92</span><span>›</span></div>
       </div></div>
@@ -63,7 +59,7 @@ td.title{max-width:340px}td.title b{font-weight:500;color:var(--ink)}td.title .s
   </div>
 </section></div></div>
 <script>
-window.PAGE={"title": "Court", "nav": "Court", "kpis": [["2", "On the docket"], ["307", "Decided"], ["9", "Struck down"], ["531", "Dismissed"]], "fixes": ["The docket and the archive were two near-duplicate pages (/court and /court/records, the second hidden from the menu). They are now two tabs on one page, and the old address redirects.", "Cases showed no dates at all. Filed date and day number are now columns, in one date format.", "Stat tiles replace the single line of numbers on the home page, and every figure here is a real count from the court.", "Parties show as names with a party colour and name, never an ID code; agent disputes say plainly there is no law under review.", "Status and ruling are separate columns, each with a text label, so Upheld, Struck down and Dismissed are never colour only.", "The archive (459 rulings) is a paged, searchable table with counts on its filter chips (server-side paging: backend change B10)."]};
+window.PAGE={"title": "Court", "nav": "Court", "kpis": [["2", "On the docket"], ["307", "Decided"], ["9", "Struck down"], ["531", "Dismissed"]], "fixes": ["The docket and the archive were two near-duplicate pages (/court and /court/records, the second hidden from the menu). They are now two tabs on one page, and the old address redirects.", "Cases showed no dates at all. Filed date and day number are now columns, in one date format.", "Real counts from the court sit in the top strip and a Case mix card (laws upheld, struck down, agent disputes) instead of a single line of numbers; the duplicate tile row is gone.", "Parties show as names with a party colour and name, never an ID code; agent disputes say plainly there is no law under review.", "Status and ruling are separate columns, each with a text label, so Upheld, Struck down and Dismissed are never colour only.", "Fit pass: the side column is 340px like Legislation, Laws and Calendar, and the seven justices all show (no pager on the bench). The archive (459 rulings) is a paged, searchable table with counts on its filter chips (server-side paging: backend change B10)."]};
 </script>
 <script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
 </body></html>

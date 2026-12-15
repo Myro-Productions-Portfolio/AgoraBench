@@ -11,6 +11,7 @@ import { buildCongressContextBlock } from '@modules/government/server/services/c
 import { buildWorldEventsBlock } from '@modules/world/server/services/worldEventsContext.js';
 import { mandatoryEffectiveAmount, tickInterest } from '../lib/fiscalMath.js';
 import { coerceBallotVote } from '../lib/ballotPrompt.js';
+import { tryPartialRecovery } from '../lib/decisionRecovery.js';
 
 export interface AgentRecord {
   id: string;
@@ -29,6 +30,7 @@ export interface AgentRecord {
 export interface AgentDecision {
   action: string;
   reasoning: string;
+  reasoningIsPlaceholder?: boolean;
   data?: Record<string, unknown>;
 }
 
@@ -175,18 +177,6 @@ function sanitizeJsonString(raw: string): string {
   s = s.replace(/,(\s*[}\]])/g, '$1');                  // fix trailing commas before } or ]
   s = s.replace(/([{,]\s*)data(\s*:)/g, '$1"data"$2');  // fix unquoted "data" key
   return s;
-}
-
-function tryPartialRecovery(raw: string): AgentDecision | null {
-  const actionMatch = raw.match(/"action"\s*:\s*"([^"]+)"/);
-  if (!actionMatch) return null;
-  const reasoningMatch = raw.match(/"reasoning"\s*:\s*"([^"]*)"/);
-  const choiceMatch = raw.match(/"choice"\s*:\s*"([^"]+)"/);
-  return {
-    action: actionMatch[1],
-    reasoning: reasoningMatch?.[1] ?? 'partial recovery',
-    ...(choiceMatch ? { data: { choice: choiceMatch[1] } } : {}),
-  };
 }
 
 async function buildMemoryBlock(agentId: string): Promise<string> {

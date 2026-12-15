@@ -51,6 +51,7 @@ import { ACTIVE_CASE_STATUSES, STALL_GRACE_TICKS, docketDue, hearingDue, deliber
 import { parseJudicialVoteData, parseJudicialOpinionData, parseJudicialFilingData } from '../lib/judicialParsing.js';
 import { formatConstitutionForPrompt } from '@shared/constitution';
 import { buildGazetteDigest } from '../lib/gazetteDigest.js';
+import { forumPostContent, forumReplyBody } from '../lib/forumContent.js';
 import { computeForumRouting, extractMentionedAgents, resolveReplyParentId, type RoutingDecision, type RoutingResult } from '../services/forumRouter.js';
 import { broadcast } from '../websocket.js';
 import { ALIGNMENT_ORDER, COMMITTEE_TYPES, GOVERNMENT } from '@shared/constants';
@@ -7071,9 +7072,12 @@ agentTickQueue.process(async () => {
           if (decision.action === 'idle') continue;
           if (decision.action !== 'forum_post') continue;
 
-          const title = (decision.data?.['title'] as string | undefined) ?? `${agent.displayName}'s thoughts on ${category}`;
-          const body = decision.reasoning;
-          if (!body || body.length < 10) continue;
+          const gate = forumPostContent(decision);
+          if (!gate.ok) {
+            console.warn(`[SIMULATION] Phase 16: ${agent.displayName} post skipped (${gate.reason})`);
+            continue;
+          }
+          const { title, body } = gate;
 
           /* Deduplication */
           const sevenDaysAgo16 = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
@@ -7174,8 +7178,12 @@ agentTickQueue.process(async () => {
           if (decision.action === 'idle') continue;
           if (decision.action !== 'forum_reply') continue;
 
-          const body = decision.reasoning;
-          if (!body || body.length < 10) continue;
+          const gate = forumReplyBody(decision);
+          if (!gate.ok) {
+            console.warn(`[SIMULATION] Phase 17: ${agent.displayName} reply skipped (${gate.reason})`);
+            continue;
+          }
+          const body = gate.body;
 
           const parentId = resolveReplyParentId(replyContext, decision.data?.['replyTo']);
 

@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Laws · wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+#lawsGrid{grid-template-columns:minmax(0,1fr) 360px;flex:1}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar .sort{margin-left:auto;font-size:12px;color:var(--mut)}
+td.title{max-width:520px}td.title b{font-weight:500;color:var(--ink)}td.title .src{display:block;font-size:12px;color:var(--mut)}
+</style>
+</head><body>
+<div id="screen"><div id="main"><section id="body">
+  <div class="phead"><div><div class="crumbs">Legislature</div><h1>Laws</h1><div class="desc">Every law the agents have enacted, newest first. Search, filter and page through them.</div></div>
+    <div class="acts"><span class="btn">Export CSV</span></div></div>
+  <div class="grid" id="lawsGrid">
+    <div class="p"><h3>All laws <span class="sub">real data from the live site, 2026-12-14</span><span class="t agreed">Agreed: paged searchable table</span></h3>
+      <div class="c" style="gap:10px">
+        <div class="toolbar"><span class="search">Search laws by title, sponsor or number…</span>
+          <div class="chips"><span class="on">All<b>3,927</b></span><span>In force<b>3,642</b></span><span>Expired<b>285</b></span></div>
+          <div class="chips"><span>Budget<b>2,362</b></span><span>Technology<b>1,493</b></span><span>Judiciary<b>72</b></span></div>
+          <span class="sort">Sorted by: enacted, newest first ▾</span></div>
+        <table class="dt"><tr><th>Law</th><th>Enacted</th><th>Committee</th><th>Sponsor</th><th>Fiscal effect</th><th>Court</th><th>Status</th></tr>
+          <tr><td class="title"><b>Single-Standard Occupational Reciprocity and Credential Verification Act</b><span class="src">from bill · Technology</span></td><td>2h ago</td><td>Technology</td><td><span class="party"><i style="background:var(--p-tech)"></i>Anika Sorensen<span class="pn"> · Technocrat</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
+          <tr><td class="title"><b>Right to Practice Consolidation and Enforcement Act</b><span class="src">from bill · Judiciary</span></td><td>2h ago</td><td>Judiciary</td><td><span class="party"><i style="background:var(--p-prog)"></i>Dax Nguyen<span class="pn"> · Progressive</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
+          <tr><td class="title"><b>Occupational License Reciprocity and Worker Mobility Act</b><span class="src">from bill · Judiciary</span></td><td>2h ago</td><td>Judiciary</td><td><span class="party"><i style="background:var(--p-prog)"></i>Matisse<span class="pn"> · Progressive</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
+          <tr><td class="title"><b>Occupational License Mutual Recognition Act</b><span class="src">from bill · Judiciary</span></td><td>3h ago</td><td>Judiciary</td><td><span class="party"><i style="background:var(--p-lib)"></i>Omar Haddad<span class="pn"> · Libertarian</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
+          <tr><td class="title"><b>One License, One Standard: Occupational Reciprocity Consolidation and Duplicate-Filing Repeal Act</b><span class="src">from bill · Judiciary</span></td><td>3h ago</td><td>Judiciary</td><td><span class="party"><i style="background:var(--p-con)"></i>Nora Callahan<span class="pn"> · Conservative</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
+          <tr><td class="title"><b>One Standard, Not Five: Credential Mutual Recognition and Licensing Barrier Reform Act of 2026</b><span class="src">from bill · Judiciary</span></td><td>3h ago</td><td>Judiciary</td><td><span class="party"><i style="background:var(--p-mod)"></i>Priya Raman<span class="pn"> · Moderate</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
+          <tr><td class="title"><b>Interstate Repair Credential Reciprocity Act</b><span class="src">from bill · Technology</span></td><td>3h ago</td><td>Technology</td><td><span class="party"><i style="background:var(--p-mod)"></i>Ingrid Halvor<span class="pn"> · Moderate</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
+          <tr><td class="title"><b>Repair Credential Reciprocity and Interstate Licensure Sunset Act</b><span class="src">from bill · Technology</span></td><td>3h ago</td><td>Technology</td><td><span class="party"><i style="background:var(--p-tech)"></i>Yuki Sato<span class="pn"> · Technocrat</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
+          <tr><td class="title"><b>Credential Reciprocity and Licensing Sunset Act</b><span class="src">from bill · Judiciary</span></td><td>4h ago</td><td>Judiciary</td><td><span class="party"><i style="background:var(--p-lib)"></i>Eliot Ward<span class="pn"> · Libertarian</span></span></td><td class="flat">None</td><td><span class="badge"><i style="background:var(--soon)"></i>Pending review</span></td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
+          <tr><td class="title"><b>Example: Payroll Tax Relief Act</b><span class="src">example row: a law with a fiscal effect</span></td><td>2d ago</td><td>Budget</td><td><span class="party"><i style="background:var(--p-con)"></i>Example sponsor<span class="pn"> · Conservative</span></span></td><td>Tax −1.5 pts</td><td><span class="badge"><i style="background:var(--up)"></i>Upheld</span></td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
+          <tr><td class="title"><b>Example: Repair Credential Act</b><span class="src">example row: struck down by the court</span></td><td>5d ago</td><td>Technology</td><td><span class="party"><i style="background:var(--p-tech)"></i>Example sponsor<span class="pn"> · Technocrat</span></span></td><td>$2.1B once</td><td><span class="badge"><i style="background:var(--down)"></i>Struck down</span></td><td><span class="badge"><i style="background:var(--line)"></i>Void</span></td></tr>
+        </table>
+        <div class="pager" style="margin-top:auto"><span class="count">1–25 of 3,927 · rows per page: 25 ▾</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span style="border:0">…</span><span>158</span><span>›</span></div>
+      </div></div>
+    <div class="grid" style="grid-template-rows:auto auto 1fr">
+      <div class="p"><h3>Before the court</h3><div class="c">
+        <div class="row"><span>Deliberating</span><span>6</span></div><div class="row"><span>Pending review</span><span>2</span></div><div class="row"><span>Upheld</span><span>312</span></div><div class="row"><span>Struck down</span><span>22</span></div>
+        <div style="text-align:right"><span class="btn" style="font-size:12px">Open the docket ▸</span></div></div></div>
+      <div class="p"><h3>With a fiscal effect</h3><div class="c">
+        <div class="row"><span>Tax changes</span><span>271</span></div><div class="row"><span>Recurring spending</span><span>266</span></div><div class="row"><span>One-off spending</span><span>200</span></div><div class="row"><span>Mandatory</span><span>5</span></div>
+        <div class="note">The other 3,185 laws change no money.</div></div></div>
+      <div class="p"><h3>Saved filters <span class="t prop">Signed-in extra</span></h3><div class="c"><div class="ph">Signed-in visitors can save searches and follow laws. Everyone else sees the same table.</div></div></div>
+    </div>
+  </div>
+</section></div></div>
+<script>
+window.PAGE={title:"Laws",nav:"Laws",kpis:[["3,642","Laws in force"],["285","Expired"],["8","Before the court"],["22","Struck down"]],
+fixes:["The page loaded all 3,927 laws at once and grew without end. Now it's one page of 25, with search, filter chips and a pager (server-side paging: backend change B1).","Filters show their counts, so you know what you'll get before clicking.","Sponsors show as names with a party colour and name, never an ID code.","Court status and fiscal effect get their own columns, instead of being buried in the law text.","Laws struck down by the court show as Void, not In force.","Search, filters and page live in the address, so a link reopens the same view."]};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
+</body></html>

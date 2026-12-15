@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Capitol City · wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+.tiles{display:grid;gap:10px}
+.tile{background:var(--card);border:1px solid var(--gold);padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.tile .v{font:600 22px/1.15 Inter;color:var(--gold);font-variant-numeric:tabular-nums}
+.tile .d{font-size:12px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.tile .mv b{width:auto;min-width:3ch}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--ink);flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.legend i.d{border-top-style:dashed}
+svg.ch{width:100%;display:block}
+svg.ch text{font:12px Inter,system-ui;fill:var(--mut)}
+.tabs.sm span{font-size:12px}
+
+</style>
+</head><body>
+<div id="screen"><div id="main"><section id="body">
+  <div class="phead"><div><div class="crumbs">Economy</div><h1>Capitol City</h1><div class="desc">The simulated city that grows or shrinks with the government's budget. It does not feed back into the sim.</div></div>
+    <div class="acts"><span class="btn">Zoom +</span><span class="btn">Zoom −</span><span class="btn">Reset view</span></div></div>
+  <div class="subnav"><a href="budget.html">Budget</a><a href="divergence.html">Divergence</a><a href="world.html">World</a><a href="city.html" class=on>City</a></div>
+  <div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="tile"><span class="l">Population</span><span class="v">5,280</span><span class="d"><span class="mv down"><i>▼</i><b>2.9%</b></span><span>over 96 ticks</span></span></div><div class="tile"><span class="l">Tax rate</span><span class="v">5%</span><span class="d"><span class="mv flat"><i>–</i><b>0 pts</b></span><span>over 96 ticks</span></span></div><div class="tile"><span class="l">Services funding</span><span class="v">0%</span><span class="d"><span class="mv flat"><i>–</i><b>0 pts</b></span><span>fire and police at $0</span></span></div><div class="tile"><span class="l">Road condition</span><span class="v">3.2%</span><span class="d"><span class="mv flat"><i>–</i><b>0.0 pts</b></span><span>road funding 0%</span></span></div></div>
+  <div class="grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);flex:1">
+    <div class="p"><h3>City map <span class="sub">120 × 100 tiles · city month 3,091</span><span class="t agreed">Agreed: fixed aspect-ratio box</span></h3><div class="c">
+      <div style="aspect-ratio:6/5;max-height:100%;margin:0 auto;width:84%;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;text-align:center;background:#1b1c20;color:var(--mut)">Placeholder for the Micropolis canvas.<br>Fixed 6 : 5 box, so the layout never depends on window height.</div></div></div>
+    <div class="grid" style="grid-template-rows:auto auto 1fr">
+      <div class="p"><h3>Population history <span class="sub">last 96 ticks</span><span class="t agreed">Agreed: city/history sparkline</span></h3><div class="c" style="gap:6px"><div class="legend"><span><i class="" style="border-color:var(--gold)"></i>Population</span></div><svg class="ch" viewBox="0 0 420 140" role="img"><line x1="52" x2="410" y1="118.0" y2="118.0" stroke="var(--line)" stroke-width="1" opacity=".5"/><text x="46" y="122.0" text-anchor="end">4,723</text><line x1="52" x2="410" y1="81.3" y2="81.3" stroke="var(--line)" stroke-width="1" opacity=".5"/><text x="46" y="85.3" text-anchor="end">5,094</text><line x1="52" x2="410" y1="44.7" y2="44.7" stroke="var(--line)" stroke-width="1" opacity=".5"/><text x="46" y="48.7" text-anchor="end">5,466</text><line x1="52" x2="410" y1="8.0" y2="8.0" stroke="var(--line)" stroke-width="1" opacity=".5"/><text x="46" y="12.0" text-anchor="end">5,837</text><text x="52.0" y="135" text-anchor="start">tick 4300</text><text x="231.0" y="135" text-anchor="middle"></text><text x="410.0" y="135" text-anchor="end">tick 4394</text><path d="M52.0 47.2 L55.8 31.4 L59.5 31.4 L63.3 31.4 L67.1 31.4 L70.8 31.4 L74.6 31.4 L78.4 31.4 L82.1 31.4 L85.9 31.4 L89.7 31.4 L93.5 31.4 L97.2 31.4 L101.0 31.4 L104.8 31.4 L108.5 31.4 L112.3 31.4 L116.1 31.4 L119.8 31.4 L123.6 31.4 L127.4 31.4 L131.1 31.4 L134.9 31.4 L138.7 31.4 L142.4 31.4 L146.2 31.4 L150.0 31.4 L153.7 31.4 L157.5 31.4 L161.3 31.4 L165.1 31.4 L168.8 31.4 L172.6 31.4 L176.4 31.4 L180.1 31.4 L183.9 31.4 L187.7 31.4 L191.4 31.4 L195.2 31.4 L199.0 31.4 L202.7 15.6 L206.5 15.6 L210.3 15.6 L214.0 15.6 L217.8 15.6 L221.6 15.6 L225.3 15.6 L229.1 15.6 L232.9 15.6 L236.7 15.6 L240.4 15.6 L244.2 15.6 L248.0 15.6 L251.7 15.6 L255.5 15.6 L259.3 15.6 L263.0 15.6 L266.8 15.6 L270.6 15.6 L274.3 15.6 L278.1 15.6 L281.9 31.4 L285.6 31.4 L289.4 31.4 L293.2 31.4 L296.9 31.4 L300.7 31.4 L304.5 47.2 L308.3 47.2 L312.0 47.2 L315.8 47.2 L319.6 47.2 L323.3 47.2 L327.1 47.2 L330.9 47.2 L334.6 63.0 L338.4 94.6 L342.2 110.4 L345.9 110.4 L349.7 94.6 L353.5 110.4 L357.2 110.4 L361.0 110.4 L364.8 94.6 L368.5 94.6 L372.3 78.8 L376.1 78.8 L379.9 78.8 L383.6 78.8 L387.4 63.0 L391.2 63.0 L394.9 63.0 L398.7 63.0 L402.5 63.0 L406.2 63.0 L410.0 63.0" fill="none" stroke="var(--gold)" stroke-width="2"/></svg></div></div>
+      <div class="p"><h3>City report <span class="t prop">Proposed</span></h3><div class="c">
+        <div class="row"><span>Class</span><span>Town</span></div><div class="row"><span>Score</span><span>452</span></div><div class="row"><span>City funds</span><span>$41,807</span></div><div class="row"><span>Cash flow</span><span>$61</span></div><div class="row"><span>Crime (average)</span><span>175</span></div><div class="row"><span>Pollution (average)</span><span>73</span></div></div></div>
+      <div class="p"><h3>Zones <span class="t prop">Proposed</span></h3><div class="c"><div class="row"><span>Residential</span><span>120</span></div><div class="row"><span>Commercial</span><span>9</span></div><div class="row"><span>Industrial</span><span>9</span></div><div class="row"><span>Powered zones</span><span>11 of 11</span></div></div></div>
+    </div>
+  </div>
+</section></div></div>
+<script>
+window.PAGE={"title": "Capitol City", "nav": "Economy", "kpis": [["5,280", "Population"], ["5%", "City tax"], ["0%", "Services funding"], ["3.2%", "Road condition"]], "fixes": ["The canvas sat in a box that was 65% of the window height, so the layout changed with window size. It is now a fixed 6:5 aspect-ratio box.", "The city history endpoint was never used. Population now has a history chart, with a legend and a readable axis.", "The four numbers that matter (population, tax, services, roads) are tiles with a signed change and an arrow.", "The city is clearly marked as one-way: it reads the budget and never changes the sim.", "The canvas is no longer stuck inside an absolutely-positioned box, so the page no longer needs its 1,569 px of scroll.", "Dense stats (class, score, crime, pollution, zones) move into plain two-column panels beside the map."]};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
+</body></html>

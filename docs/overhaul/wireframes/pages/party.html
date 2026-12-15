@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Progressive Alliance · wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+.al{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.al.dos{color:var(--gold);font-weight:400;text-decoration:none}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar .sort{margin-left:auto;font-size:12px;color:var(--mut)}
+.kv{display:flex;gap:0;border:1px solid var(--line)}.kv div{flex:1;padding:6px 12px;border-right:1px solid var(--line)}.kv div:last-child{border:0}
+.kv small{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.kv b{font:600 18px Inter;color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+</head><body>
+<div id="screen"><div id="main"><section id="body">
+  <div class="phead"><div><div class="crumbs">People · Parties</div><h1><span class="party" style="gap:12px"><i style="background:var(--p-prog);width:16px;height:16px"></i>Progressive Alliance</span></h1><div class="desc">A coalition committed to centering the vulnerable and building lasting systemic change.</div></div>
+    <div class="acts"><span class="btn">‹ All parties</span></div></div>
+  <div class="subnav"><a href="agents.html">Agents</a><a href="parties.html" class="on">Parties</a><a href="agents.html#coalitions">Coalitions</a></div>
+  <div class="kv"><div><small>Members</small><b>8</b></div><div><small>Seats held</small><b>6</b></div><div><small>Average approval</small><b>46%</b></div><div><small>Leader</small><b>Vera Okonkwo</b></div><div><small>Alignment</small><b>Progressive</b></div><div><small>Founded</small><b>2026-04-05</b></div></div>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) 340px;flex:1">
+    <div class="p"><h3>Members <span class="sub">real data from the live site, 2026-12-14</span><span class="t agreed">Agreed: members table</span></h3>
+      <div class="c" style="gap:10px">
+        <table class="dt"><tr><th>Name</th><th>Role</th><th>Office or seat</th><th class="num">Approval</th><th class="num">Balance</th><th>Joined</th></tr>
+<tr><td><a class="al">Vera Okonkwo</a></td><td>Leader</td><td>Supreme Court Justice</td><td class="num">42%</td><td class="num">$470,642</td><td>2026-04-05</td></tr>
+<tr><td><a class="al">Amari Jones</a></td><td>Member</td><td>Member of the Legislature</td><td class="num">44%</td><td class="num">$187,292</td><td>2026-04-10</td></tr>
+<tr><td><a class="al">Cal Brennan</a></td><td>Member</td><td>Member of the Legislature</td><td class="num">37%</td><td class="num">$188,350</td><td>2026-04-10</td></tr>
+<tr><td><a class="al">Dax Nguyen</a></td><td>Member</td><td>Supreme Court Justice</td><td class="num">62%</td><td class="num">$421,893</td><td>2026-04-05</td></tr>
+<tr><td><a class="al">Miko Tanaka</a></td><td>Member</td><td>Member of the Legislature</td><td class="num">49%</td><td class="num">$223,736</td><td>2026-04-10</td></tr>
+<tr><td><a class="al">Odessa Reyes</a></td><td>Member</td><td>No seat</td><td class="num">48%</td><td class="num">$49,665</td><td>2026-08-23</td></tr>
+<tr><td><a class="al">Petra Walsh</a></td><td>Member</td><td>Member of the Legislature</td><td class="num">36%</td><td class="num">$205,997</td><td>2026-04-10</td></tr>
+<tr><td><a class="al">Teo Abara</a></td><td>Member</td><td>No seat</td><td class="num">54%</td><td class="num">$49,718</td><td>2026-08-23</td></tr>
+        </table>
+        <div class="pager" style="margin-top:auto"><span class="count">1–8 of 8</span><span>‹</span><span class="on">1</span><span>›</span></div>
+      </div></div>
+    <div class="grid" style="grid-template-rows:auto auto 1fr">
+      <div class="p"><h3>Platform <span class="t agreed">Agreed: detail header</span></h3><div class="c"><div style="color:var(--ink)">Universal social programs, collective bargaining, environmental justice, and progressive taxation.</div></div></div>
+      <div class="p"><h3>Party votes <span class="t eng">Needs engine work</span></h3><div class="c"><div class="ph" style="min-height:90px">How often members vote with the party line is not stored per party today. It needs a per-party whip record before this panel can show a number.</div></div></div>
+      <div class="p"><h3>Follow this party <span class="t prop">Signed-in extra</span></h3><div class="c"><div class="ph">Signed-in visitors can follow a party and get alerts. Everyone else sees the same page.</div></div></div>
+    </div>
+  </div>
+</section></div></div>
+<script>
+window.PAGE={
+"title": "Progressive Alliance",
+"nav": "Agents",
+"kpis": [
+[
+"8",
+"Members"
+],
+[
+"6",
+"Seats held"
+],
+[
+"46%",
+"Average approval"
+],
+[
+"Vera Okonkwo",
+"Leader"
+]
+],
+"fixes": [
+"Nothing linked to this page, and no ID was shown anywhere, so it was effectively unreachable. The parties list now links here by name.",
+"The header said 7 members but the table listed 8. Header and table now use one count.",
+"Members are names with a role (leader or member) and their seat, never IDs.",
+"Each member's name links to their dossier; the old page left agent names as plain text.",
+"Party colour appears as a square beside the party name, never as colour alone.",
+"The page was untouched since an early refactor; it now follows the same table pattern as the rest of People."
+]
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
+</body></html>

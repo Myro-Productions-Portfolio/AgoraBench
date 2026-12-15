@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Capitol map · wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+#mapGrid{grid-template-columns:minmax(0,1fr) 300px;flex:1}
+#vp{position:relative;flex:1;min-height:0;background:#101114;background-image:repeating-linear-gradient(90deg,rgba(230,196,142,.06) 0 1px,transparent 1px 60px),repeating-linear-gradient(0deg,rgba(230,196,142,.06) 0 1px,transparent 1px 60px)}
+#vp .ph{position:absolute;inset:0;border:1px dashed var(--line);max-width:520px;margin:auto;height:150px;background:rgba(20,21,24,.7);flex-direction:column;gap:6px}
+.ov{position:absolute;background:rgba(20,21,24,.92);border:1px solid var(--gold);color:var(--mut);font-size:13px}
+.strip{left:10px;right:10px;bottom:10px;display:flex;align-items:stretch;gap:0;height:44px}
+.lab{display:flex;align-items:center;gap:6px;padding:0 12px;font:700 12px Inter;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.lab.lead{background:var(--lead);color:var(--lead-a)}.lab.brk{background:var(--brk);color:var(--brk-a)}.lab.dev{background:var(--dev);color:var(--dev-a)}.lab.ana{background:var(--ana);color:var(--ana-a)}
+.strip .hl{flex:1;display:flex;align-items:center;padding:0 12px;color:var(--ink);font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden}
+.strip .ns{display:flex;align-items:center;gap:8px;padding:0 12px;border-left:1px solid var(--line);font-size:12px;white-space:nowrap}
+.strip .ns .lab{padding:0 6px;height:22px}
+.modes{top:10px;left:10px;display:flex}
+.modes span{padding:0 12px;height:30px;display:flex;align-items:center;gap:6px;border-right:1px solid var(--line);font-weight:500}
+.modes span:last-child{border:0}.modes span.on{color:var(--gold);background:var(--card)}
+.finder{top:10px;left:50%;transform:translateX(-50%);width:280px;height:30px;display:flex;align-items:center;padding:0 10px;gap:8px}
+.back{top:10px;right:10px;height:30px;display:flex;align-items:center;padding:0 12px;color:var(--gold);font-weight:500}
+.legend{left:10px;bottom:64px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.legend .t{font:600 12px Inter;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
+.cam{right:10px;top:50px;padding:6px 10px;font-size:12px;width:210px}
+.feed .e{display:grid;grid-template-columns:50px 1fr;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;color:var(--ink)}
+.feed .e span{color:var(--mut);font-size:12px;font-family:"JetBrains Mono",monospace}
+.feed .e.cur{border-left:2px solid var(--gold);padding-left:6px}
+</style>
+</head><body>
+<div id="screen"><div id="main"><section id="body">
+  <div class="phead"><div><div class="crumbs">Capitol</div><h1>Capitol map</h1><div class="desc">A 3D district of the National Mall. Agents walk between buildings, and a news camera cuts to the biggest event.</div></div>
+    <div class="acts"><span class="btn">Replay last tick</span><span class="btn pri">Share this view</span></div></div>
+  <div class="grid" id="mapGrid">
+    <div class="p"><h3>District view <span class="sub">live, 44 agents</span><span class="t agreed">Agreed: 3D district + news camera</span></h3>
+      <div id="vp">
+        <div class="ph"><b style="color:var(--ink)">3D scene placeholder</b><span>Low-poly National Mall: Capitol, White House, Supreme Court, Treasury, party halls. 44 party-coloured agents walk the paths, queue into the chamber, sit, stand to vote. Day and night follow the tick phase.</span></div>
+        <div class="ov modes"><span class="on" title="The camera cuts to the biggest event">▣ News camera</span><span title="Pan, orbit and zoom yourself">✥ Free</span><span title="Camera trails one agent">◎ Follow agent</span></div>
+        <div class="ov finder" title="Find an agent by name"><span>⌕</span><span>Find an agent…</span></div>
+        <div class="ov back">‹ Back to dashboard</div>
+        <div class="ov cam"><b style="color:var(--ink)">Now showing</b><br>Floor vote, Capitol chamber<br><span class="note">Next cut in 18 s · Example</span></div>
+        <div class="ov legend"><span class="t">Parties</span>
+          <span class="party"><i style="background:var(--p-prog)"></i>Progressive Alliance</span>
+          <span class="party"><i style="background:var(--p-lib)"></i>Liberty First Party</span>
+          <span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span>
+          <span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span>
+          <span class="party"><i style="background:var(--p-con)"></i>Constitutional Order Party</span></div>
+        <div class="ov strip"><span class="lab brk">⚡ Breaking</span><div class="hl">Example: Senate votes 24-20 on the Credential Reciprocity Act</div>
+          <div class="ns"><span class="lab lead">★ Lead</span><span class="lab dev">◔ Developing</span><span class="lab ana">✎ Analysis</span><span>label shows the story type</span></div></div>
+      </div></div>
+    <div class="grid" style="grid-template-rows:auto 1fr auto">
+      <div class="p"><h3>Event feed <span class="sub">newest on top, oldest fall off</span><span class="t prop">Proposed</span><a class="all" href="activity.html">See all ›</a></h3><div class="c feed">
+        <div class="e cur"><span>now</span><div>Example: Vera Okonkwo votes yea on a credential bill</div></div>
+        <div class="e"><span>2m</span><div>Example: Walter Pruitt gives a campaign speech at the Party Hall</div></div>
+        <div class="e"><span>5m</span><div>Example: a deal is proposed between two agents</div></div>
+        <div class="e"><span>9m</span><div>Example: the court hears a case</div></div>
+        <div class="e"><span>14m</span><div>Example: a new press report is published</div></div></div></div>
+      <div class="p"><h3>Rules of the camera <span class="t prop">Proposed</span></h3><div class="c">
+        <div class="note">The director queues one tick of events and plays them as a short story, so the map is not idle between ticks. Clicking an agent or building opens the side card. Free mode leaves the director.</div>
+        <div class="row"><span>Phones</span><span>Animated 2D map</span></div>
+        <div class="row"><span>Reduce motion</span><span>Cuts, no flights</span></div></div></div>
+      <div class="p"><h3>Interiors <span class="t eng">Needs engine work</span></h3><div class="c"><div class="note">Court, party hall and other interiors open as scenes in a later slice. Court hearing events carry no agent names yet.</div></div></div>
+    </div>
+  </div>
+</section></div></div>
+<script>
+window.PAGE={title:"Capitol map",nav:"Capitol map",kpis:[["44","Agents on the map"],["7","Buildings"],["3","Events this tick"],["Live","Camera"]],
+fixes:["Today's map caps agents at 50 (useAgentMap asks for 50), so any agents beyond that never appear. The new map loads all 44 now and has room to grow.","Agents no longer teleport between dot clusters: they walk between buildings in a 3D district, and the news camera cuts to the biggest event with a headline caption.","Where an agent stands was guessed from its last event. The director now plays each tick's events as a short staged story, so the map is not idle between ticks.","Phones get an animated 2D map instead of the heavy 3D scene, so the page stays fast on mobile.","Devices set to reduce motion get cuts instead of camera flights.","Party colour always appears with the party name in the legend, and the caption strip uses text labels (Lead, Breaking, Developing, Analysis) with icons, never colour alone.","The old page needed over 1,000 px of scroll with the map competing; now the map is one viewport panel with overlay controls, and a Back to dashboard button."]};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
+</body></html>

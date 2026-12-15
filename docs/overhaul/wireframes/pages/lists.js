@@ -18,7 +18,7 @@ function itemsOf(c){
   const tables=[...c.querySelectorAll("table.dt")].filter(t=>t.tBodies[0]);
   if(tables.length){const t=tables.sort((a,b)=>b.tBodies[0].rows.length-a.tBodies[0].rows.length)[0];return [...t.tBodies[0].rows].filter(r=>!r.querySelector("th"))}
   let best=[];
-  [c,...c.querySelectorAll("*")].forEach(el=>{const kids=[...el.children].filter(k=>!k.classList.contains("pager"));if(kids.length<MIN_ITEMS)return;const k0=kids[0];const same=kids.filter(k=>k.tagName===k0.tagName&&k.classList[0]===k0.classList[0]);if(same.length>best.length)best=same});
+  [c,...c.querySelectorAll("*")].forEach(el=>{const kids=[...el.children].filter(k=>!k.classList.contains("pager"));if(kids.length<MIN_ITEMS)return;const k0=kids[0];const same=kids.filter(k=>k.tagName===k0.tagName&&k.classList[0]===k0.classList[0]);if(same.length<MIN_ITEMS||el.closest(".steps,.facts,.chips,.tabs,svg"))return;const tops=same.filter(k=>k.offsetParent).map(k=>k.getBoundingClientRect().top);if(tops.some((t,i)=>i&&t<=tops[i-1]))return;if(same.length>best.length)best=same});
   return best;
 }
 let L=[];

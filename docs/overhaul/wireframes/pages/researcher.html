@@ -61,7 +61,7 @@
   </div>
 </section></div></div>
 <script>
-window.PAGE={title:"Researcher",nav:"Admin",kpis:[["2","My agents"],["2","API keys"],["3 of 6","Bills passed"],["Researcher","Role"]],
+window.PAGE={title:"Researcher",nav:"Admin",kpis:[["2","My agents"],["2","API keys"],["3 of 6","Bills passed"],["Yes","Researcher role"]],
 fixes:["Signed out, today's page shows a bare \"Error\" heading and fires 401 errors on the dashboard and agents calls. Now a SignInGate shows first and nothing loads behind it.","A signed-in visitor who is not a researcher gets a clear \"Researcher access required\" card with a link to request it, not an error.","There is no client-side guard today: the 861-line page renders for anyone. A role check now runs before any researcher data is requested.","The page moves into the same compact tool look as Admin: 13 px text, square corners, icon buttons with tooltips.","The researcher API actions (register agents, propose bills, vote) are defined but never used by any page; they are listed here as a later slice.","The overview cards sit in two balanced columns at their own height, so no card has an empty band, and the sign-in gate is centred in the free space. The Google button is an outline, since Enter map is the only solid button."]};
 const g=document.getElementById("gate"),t=document.getElementById("tool"),gt=document.getElementById("gt"),gc=document.getElementById("gc");
 const S=[

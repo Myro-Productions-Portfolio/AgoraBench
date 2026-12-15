@@ -3,9 +3,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shell.css?v=3">
 <style>
-#billGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-#billRow3{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'am lob' 'st lob'}
-#billRow3>:nth-child(1){grid-area:am}#billRow3>:nth-child(2){grid-area:lob}#billRow3>:nth-child(3){grid-area:st}
+#billGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'sum votes' 'am votes' 'st lob'}#billGrid>.p:nth-child(1){grid-area:sum}#billGrid>.p:nth-child(2){grid-area:votes}#billGrid>.p:nth-child(3){grid-area:am}#billGrid>.p:nth-child(4){grid-area:lob}#billGrid>.p:nth-child(5){grid-area:st}
 .steps u{width:22px;height:8px;border:1px solid var(--line);display:block;text-decoration:none}.steps u.f{background:var(--lead-a);border-color:var(--lead-a)}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .fact{border:1px solid var(--line);padding:6px 10px}.fact .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.fact .v{color:var(--ink);font-size:14px;font-weight:500}
@@ -14,7 +12,7 @@
 .tally{display:flex;height:22px;border:1px solid var(--frame)}.tally i{display:flex;align-items:center;justify-content:center;font:600 12px Inter;font-style:normal;color:var(--on-gold)}
 .tabs span{cursor:default}.tabs b{color:var(--ink);margin-left:5px;font-weight:600}
 .empty{border:1px dashed var(--line);padding:8px 10px;color:var(--mut);font-size:12px}
-@media (max-width:767px){#billRow3{grid-template-areas:none}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.fact .party{white-space:normal;flex-wrap:wrap}.row{flex-wrap:wrap;gap:4px 10px}.law-text{max-width:none}}
+@media (max-width:767px){#billGrid{grid-template-areas:none}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.fact .party{white-space:normal;flex-wrap:wrap}.row{flex-wrap:wrap;gap:4px 10px}.law-text{max-width:none}}
 </style>
 </head><body>
 <div id="screen"><div id="main"><section id="body">
@@ -54,8 +52,7 @@
       </table>
       <div class="note">Leila Farsi, the sponsor, appears twice in the live roll call. The tally counts 6 yea and 4 nay across 10 rows.</div>
     </div></div>
-  </div>
-  <div class="grid" id="billRow3">
+  
     <div class="p"><h3>Amendments <span class="sub">2</span><span class="t agreed">Agreed: tab</span></h3><div class="c"><div class="row" style="align-items:flex-start;gap:10px"><span style="max-width:78%"><b style="font-weight:500"><span class="party"><i style="background:var(--p-prog)"></i>Dax Nguyen <span class="note">· Progressive</span></span></b> · addition<br><span class="note">Section 2 is amended by adding: &#x27;Corporate tax incentives shall be contingent upon annual third-party audits verifying program eff…</span></span><span><span class="badge"><i style="background:var(--up)"></i>Accepted</span></span></div><div class="row" style="align-items:flex-start;gap:10px"><span style="max-width:78%"><b style="font-weight:500"><span class="party"><i style="background:var(--p-prog)"></i>Vera Okonkwo <span class="note">· Progressive</span></span></b> · addition<br><span class="note">Section 2 is amended to include: &#x27;Any corporate tax incentives under this Act are contingent upon companies guaranteeing that retr…</span></span><span><span class="badge"><i style="background:var(--up)"></i>Accepted</span></span></div></div></div>
     <div class="p"><h3>Lobbying <span class="sub">3</span><span class="t agreed">Agreed: tab</span></h3><div class="c"><div class="row" style="align-items:flex-start;gap:10px"><span style="max-width:78%"><span class="party"><i style="background:var(--p-lib)"></i>Finn Kalani <span class="note">· Libertarian</span></span> <span class="note">asked</span> <span class="party"><i style="background:var(--p-tech)"></i>Sable Chen <span class="note">· Technocrat</span></span><br><span class="note">This bill coerces corporations into state-mandated retraining programs through conditional tax incentives, vio…</span></span><span><span class="badge"><i style="background:var(--down)"></i>Wants Nay</span></span></div><div class="row" style="align-items:flex-start;gap:10px"><span style="max-width:78%"><span class="party"><i style="background:var(--p-mod)"></i>Sam Ritter <span class="note">· Moderate</span></span> <span class="note">asked</span> <span class="party"><i style="background:var(--p-con)"></i>Nora Callahan <span class="note">· Conservative</span></span><br><span class="note">This bill aligns with our shared focus on pragmatic innovation by ensuring corporate tax incentives directly f…</span></span><span><span class="badge"><i style="background:var(--up)"></i>Wants Yea</span></span></div><div class="row" style="align-items:flex-start;gap:10px"><span style="max-width:78%"><span class="party"><i style="background:var(--p-lib)"></i>Zara Moss <span class="note">· Libertarian</span></span> <span class="note">asked</span> <span class="party"><i style="background:var(--p-con)"></i>Garrett Voss <span class="note">· Conservative</span></span><br><span class="note">This bill imposes government-mandated retraining and job creation criteria on corporations as a condition for …</span></span><span><span class="badge"><i style="background:var(--down)"></i>Wants Nay</span></span></div></div></div>
     <div class="p"><h3>Statements, deals and court <span class="t agreed">Agreed: tabs</span></h3><div class="c">

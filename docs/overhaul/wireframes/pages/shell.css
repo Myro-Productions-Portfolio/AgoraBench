@@ -30,7 +30,7 @@ html,body{height:100%;background:#15161A;color:var(--ink);font:13px/1.4 Inter,sy
 .kpi{background:rgba(43,45,49,.92);border:1px solid var(--gold);padding:8px 16px;text-align:center;white-space:nowrap}
 .kpi .v{font:600 24px/1.1 Inter,system-ui;color:var(--gold);font-variant-numeric:tabular-nums}
 .kpi .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-#logo{font:700 clamp(22px,2.2vw,31.7px) "Playfair Display",Georgia,serif;letter-spacing:.12em;color:var(--gold);text-align:center;padding:0 18px;white-space:nowrap}
+#logo{font:700 31.7px "Playfair Display",Georgia,serif;letter-spacing:.12em;color:var(--gold);text-align:center;padding:0 18px;white-space:nowrap}
 #tools{display:flex;gap:8px;justify-content:flex-end;align-items:center}
 #tools span,#tools a{border:1px solid var(--line);background:#2B2D31;padding:3.9px 10.4px;font-size:14.3px;color:var(--mut);text-decoration:none}
 #tools .map{border-color:var(--gold);color:var(--gold)}
@@ -142,3 +142,4 @@ table.dt tr.rl{cursor:pointer}table.dt tr.rl:hover td{background:#2B2D31}
  #foot .nx{display:none}
  #foot .links{gap:10px}
 }
+@media (min-width:768px) and (max-width:1500px){#logo{font-size:21px;letter-spacing:.08em;padding:0 8px}}

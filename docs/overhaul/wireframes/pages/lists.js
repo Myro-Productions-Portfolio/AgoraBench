@@ -59,6 +59,8 @@ function run(){
   kids.forEach(k=>{k.style.flex="0 0 auto";k.style.minHeight=""});
   body.querySelectorAll(".p").forEach(p=>p.style.minHeight="");
   const live=L.filter(l=>l.p.offsetParent);
+  // A list panel in a grid row must be bounded by that row, or it grows past it and sits under the next row (bill page Votes, 2026-12-15).
+  live.forEach(l=>{if(l.p.parentElement&&getComputedStyle(l.p.parentElement).display==="grid")l.p.style.alignSelf="stretch"});
   // 1. Smallest honest layout: every list at MIN_SHOWN rows with a pager, every other panel at full content.
   live.forEach(l=>{if(l.feed){if(l.pager)l.pager.style.display="none"}else ensurePager(l);const k=Math.min(MIN_SHOWN,l.items.length);l.items.forEach((r,i)=>r.style.display=i<k?"":"none")});
   body.querySelectorAll(".p").forEach(p=>{const c=p.querySelector(".c");if(c&&p.offsetParent)p.style.minHeight=need(p,c)+"px"});

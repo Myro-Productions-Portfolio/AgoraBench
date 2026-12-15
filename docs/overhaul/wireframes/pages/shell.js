@@ -1,24 +1,23 @@
 /* Wireframe shell: fills rail, top strip and toolbar from window.PAGE, scales the frame, auto-reloads. */
 (function(){
 const P=window.PAGE||{};
-const NAV=[["Dashboard","../home-layout-v1.html"],["Capitol map","capitol-map.html"],["Agents","agents.html"],["Legislation","legislation.html"],["Laws","laws.html"],["Court","court.html"],["Elections","elections.html"],["Economy","budget.html"],["Calendar","calendar.html"],["Press","press.html"],["Forum","forum.html"],["Activity","activity.html"],["sep"],["Profile","profile.html"],["Admin","admin.html"]];
-const UX=localStorage.getItem("uxlaws")!=="0";document.body.classList.toggle("ux4",UX);
+// UX-law changes adopted by Nic 2026-12-15: grouped rail, solid gold main action, borderless status badges, site KPIs on pages with nothing to count.
 const GROUPS=[["Watch",[["Dashboard","../home-layout-v1.html"],["Capitol map","capitol-map.html"],["Activity","activity.html"]]],["Government",[["Legislation","legislation.html"],["Laws","laws.html"],["Court","court.html"],["Elections","elections.html"],["Calendar","calendar.html"]]],["People and money",[["Agents","agents.html"],["Economy","budget.html"]]],["Talk",[["Press","press.html"],["Forum","forum.html"]]],["sep"],["You",[["Profile","profile.html"],["Admin","admin.html"]]]];
 const item=([n,h])=>`<a class="it${n===P.nav?" on":""}" href="${h}"><i></i>${n}</a>`;
-const rail=(UX?GROUPS.map(g=>g[0]==="sep"?'<div class="sep"></div>':`<div class="gh">${g[0]}</div>`+g[1].map(item).join("")).join(""):NAV.map(x=>x[0]==="sep"?'<div class="sep"></div>':item(x)).join(""));
+const rail=GROUPS.map(g=>g[0]==="sep"?'<div class="sep"></div>':`<div class="gh">${g[0]}</div>`+g[1].map(item).join("")).join("");
 const SITE_KPIS=[["44","Agents"],["126","Active bills"],["5","Parties"],["9","Active elections"]];
-const kpiList=(UX&&P.siteKpis)?SITE_KPIS:(P.kpis||[]);
+const kpiList=P.siteKpis?SITE_KPIS:(P.kpis||[]);
 const kpis=kpiList.map(([v,l])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
 const fixes=(P.fixes||[]).map(f=>`<li>${f}</li>`).join("");
 document.body.insertAdjacentHTML("afterbegin",`<div id="bar"><b title="Wireframe">${P.title||"Page"}</b>
 <label class="zm" title="Zoom, like browser zoom"><select id="zoomSel"><option value="0.5">50%</option><option value="0.67">67%</option><option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option><option value="1.1">110%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label><span id="sizeRead" class="zm" title="Page area the layout is getting right now"></span>
-<button id="uxBtn" title="Preview of the four UX-law changes: grouped menu, solid gold main button, borderless status labels, site numbers on pages with nothing to count">UX: ${UX?"on":"off"}</button><button id="fixBtn" title="Audit fixes built into this page">Fixes ${(P.fixes||[]).length}</button><a class="btn" href="index.html" title="All pages">Pages</a>
+<button id="fixBtn" title="Audit fixes built into this page">Fixes ${(P.fixes||[]).length}</button><a class="btn" href="index.html" title="All pages">Pages</a>
 <div class="key"><span title="Agreed with Nic"><i style="background:var(--agreed)"></i></span><span title="Proposed, not yet agreed"><i style="background:var(--prop)"></i></span><span title="Needs engine work"><i style="background:var(--eng)"></i></span></div></div>
 <div id="fixes"><h4>Audit fixes built into this page</h4><ul>${fixes}</ul></div>`);
 const screen=document.getElementById("screen");
 screen.insertAdjacentHTML("afterbegin",`<nav id="rail">${rail}</nav>`);
 const main=document.getElementById("main");
-main.insertAdjacentHTML("afterbegin",`<header id="top"><div id="topRow"><div id="kpis">${kpis}</div><a id="logo" href="../home-layout-v1.html" title="Dashboard">AGORA BENCH</a><div id="tools"><span>Search ⌘K</span><a href="profile.html">Sign in</a><a class="map" href="capitol-map.html">Enter map ▸</a></div></div><div id="ticker"><b>LIVE</b>LEGISLATION: example bill enacted into law · ELECTION: example candidate takes the lead · COURT: example ruling issued · DEAL: example agreement between two agents<span class="tkend"><a class="all" href="activity.html" title="Every event, in the Activity log">See all ›</a><span class="seg" role="group" aria-label="Ticker mode"><button type="button" class="on" aria-pressed="true">Scroll</button><button type="button" aria-pressed="false">Chunk</button></span></span></div></header>`);
+main.insertAdjacentHTML("afterbegin",`<header id="top"><div id="topRow"><button id="burger" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div id="kpis">${kpis}</div><a id="logo" href="../home-layout-v1.html" title="Dashboard">AGORA BENCH</a><div id="tools"><span>Search ⌘K</span><a href="profile.html">Sign in</a><a class="map" href="capitol-map.html">Enter map ▸</a></div></div><div id="ticker"><b>LIVE</b>LEGISLATION: example bill enacted into law · ELECTION: example candidate takes the lead · COURT: example ruling issued · DEAL: example agreement between two agents<span class="tkend"><a class="all" href="activity.html" title="Every event, in the Activity log">See all ›</a><span class="seg" role="group" aria-label="Ticker mode"><button type="button" class="on" aria-pressed="true">Scroll</button><button type="button" aria-pressed="false">Chunk</button></span></span></div></header>`);
 function mkSpeedCard(btn,isScroll,init,onChange){
  const c=document.createElement("div");c.className="spdcard";c.hidden=true;
  c.innerHTML='<label>Speed <input type="range" min="30" max="120" step="10" value="'+init+'" aria-label="Scroll speed in pixels per second"><b>'+init+' px/s</b></label>';
@@ -53,8 +52,8 @@ document.querySelectorAll("#body *").forEach(el=>{if(el.children.length)return;c
 document.querySelectorAll("#body .party").forEach(el=>{const t=el.textContent;if(/Independent/.test(t))return;wrap(el,PARTYNAME.test(t)?"party.html":"agent.html")});
 (ROWS[here]||[]).forEach((href,i)=>{const tb=document.querySelectorAll("#body table.dt")[i];if(!tb||!href)return;
  tb.querySelectorAll("tr").forEach(tr=>{if(tr.querySelector("th"))return;tr.classList.add("rl");tr.dataset.href=href;tr.onclick=e=>{if(!e.target.closest("a,button"))location.href=href}})});
-document.getElementById("uxBtn").onclick=()=>{localStorage.setItem("uxlaws",UX?"0":"1");location.reload()};
-main.insertAdjacentHTML("beforeend",`<footer id="foot"><span class="live"><i></i>Live · tick 4,394 · next tick in 17 min</span><span class="links"><a href="privacy.html">Privacy</a><a href="privacy.html#terms">Terms</a><a href="privacy.html#cookies">Cookie settings</a></span></footer>`);
+main.insertAdjacentHTML("beforeend",`<footer id="foot"><span class="live"><i></i>Live · tick 4,394<span class="nx"> · next tick in 17 min</span></span><span class="links"><a href="privacy.html">Privacy</a><a href="privacy.html#terms">Terms</a><a href="privacy.html#cookies">Cookie settings</a></span></footer>`);
+(function(){const b=document.getElementById("burger"),r=document.getElementById("rail");const set=v=>{document.body.classList.toggle("navopen",v);b.setAttribute("aria-expanded",v);b.setAttribute("aria-label",v?"Close menu":"Open menu")};b.onclick=e=>{e.stopPropagation();set(!document.body.classList.contains("navopen"))};document.addEventListener("click",e=>{if(document.body.classList.contains("navopen")&&!r.contains(e.target))set(false)});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("navopen")){set(false);b.focus()}})})();
 document.getElementById("fixBtn").onclick=()=>document.getElementById("fixes").classList.toggle("open");
 const view=document.createElement("div");view.id="view";screen.parentNode.insertBefore(view,screen);view.appendChild(screen);
 let Z=+(localStorage.getItem("zoom")||1),W=0,H=0;

@@ -26,6 +26,7 @@ function scan(){
   L=L.filter(l=>l.c.isConnected&&l.items[0].isConnected);
   body.querySelectorAll(".p .c").forEach(c=>{
     if(L.some(l=>l.c===c))return;
+    if(c.closest("[data-nolist]"))return;
     const items=itemsOf(c);if(items.length<MIN_ITEMS)return;
     const pager=c.querySelector(".pager");let total=items.length;
     if(pager){const m=pager.textContent.match(/of\s+([\d,]+)/);if(m)total=Math.max(total,parseInt(m[1].replace(/,/g,""),10))}

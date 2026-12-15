@@ -107,7 +107,19 @@ A dark, compact, high-contrast dashboard that reads like pro software. Square co
 - Do keep the menu rail, the top strip (KPIs, title, buttons, ticker) and the footer bar fixed on every page; only the page body scrolls. Don't let any of them scroll away (owner, 2026-12-14).
 - Footer bar: 28px, white top frame line, live dot + tick + next-tick countdown on the left; Privacy, Terms, Cookie settings on the right (each a 24px-tall target).
 
-## UX laws applied (2026-12-14; source: lawsofux.com)
+## Page anatomy (fit pass, 2026-12-15)
+- Index pages: page header, then the main list panel (search, filter chips, table, pager) with a 340px side column on the right.
+- Detail pages (bill, law, case, election, agent, party, thread): page header, a header panel (stage or status line plus a row of label/value fact boxes), tabs with counts, then content panels.
+- No panel overlaps another or runs past its grid row. A list panel is bounded by its row and pages; other panels keep full height and the page body scrolls.
+- KPI labels are at most 16 characters ("ACTIVE ELECTIONS"), so the top strip fits at 1280px.
+- One gold-outline primary action per page header. "Enter map" is the only solid gold button.
+- Below 768px: the rail becomes a drawer behind a 44px menu button, KPIs go 2x2, panels stack in one column, and only a wide table may scroll sideways, inside its own panel.
+
+## UX laws applied (2026-12-14; source: lawsofux.com; the four proposals adopted by the owner 2026-12-15)
+- Hick + Miller: the rail is 5 groups with thin dividers: Watch (Dashboard, Capitol map, Activity), Government (Legislation, Laws, Court, Elections, Calendar), People and money (Agents, Economy), Talk (Press, Forum), You (Profile, Admin).
+- Von Restorff: the single main action is solid gold ("Enter map"); other buttons stay outlined.
+- Similarity: status badges have no box (dot + text); only interactive things keep a border.
+- Occam: pages with nothing worth counting (privacy, 404, signed-out profile) show the dashboard's four site KPIs.
 - Fitts's law / WCAG 2.5.8 (AA): every click target is at least 24x24 CSS px (pager buttons, chips, tabs included); 44px on touch. Whole table rows are the target for opening a detail page.
 - Doherty threshold: a click shows a response within 100 ms and content within 400 ms. Paging keeps the previous page visible until the next arrives (TanStack Query keepPreviousData); skeleton rows have a fixed height; detail pages prefetch on row hover.
 - Postel's law: search accepts titles, names, bill and case numbers, any case or partial; old addresses redirect (e.g. /court/records to /court?tab=archive) instead of 404; only truly unknown routes get the real 404.
@@ -123,7 +135,7 @@ A dark, compact, high-contrast dashboard that reads like pro software. Square co
 - Motion tokens are not defined yet (design pass step 2).
 - Logos: party logos and other marks to be refreshed and modernised in a later design pass.
 
-- Legal pages (privacy, terms, cookies) use US Letter page margins (owner, 2026-12-15), widened to Word's "Moderate" preset on trial: 8.5in page, 1in top and bottom, 0.75in left and right, so the text column is 7in (672px), centred. Next step wider would be "Narrow" (0.5in sides, 7.5in / 720px).
+- Legal pages (privacy, terms, cookies) use US Letter page margins with Word's "Narrow" preset (owner, 2026-12-15): 8.5in page, 0.5in sides, so the text column is 7.5in (720px), centred.
   - Text magnifier (owner, 2026-12-15): a compact [zoom-out | 100% | zoom-in] control (Lucide icons, gold 1px border, square) sits in the bottom bar of the text panel, directly left of the page buttons (owner, 2026-12-15). Magnifying never grows the page: the text scrolls inside its panel and the bottom bar (magnifier + page buttons) stays pinned. Steps 100/125/150/175/200%, remembered per visitor; it scales the legal text only.
 
 ## Sign-offs

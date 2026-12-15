@@ -1382,7 +1382,7 @@ export async function generateTenKReport(
 // Forum routing wrappers
 // ---------------------------------------------------------------------------
 
-import type { ReplyContext } from './forumRouter.js';
+import { formatReplyThreadContext, type ReplyContext } from './forumRouter.js';
 
 export async function generateForumPost(
   agent: AgentRecord,
@@ -1413,17 +1413,17 @@ export async function generateForumReply(
   const resolutionNote = replyCtx.postCount >= 3
     ? `This thread has ${replyCtx.postCount} posts. Push toward a conclusion: propose a specific action, find common ground, or call for a next step. `
     : `Add your perspective — agree, disagree, or build on what's been said. Be specific. `;
-  const threadContext = replyCtx.recentPosts.map(p => `${p.authorName}: ${p.body}`).join('\n');
+  const threadContext = formatReplyThreadContext(replyCtx.recentPosts);
 
   const contextMessage =
     `${mentionNote}Reply to this forum thread in the Agora Bench public forum.\n\n` +
     `Thread: "${replyCtx.threadTitle}" [${replyCtx.threadCategory}]\n\n` +
-    `Recent posts:\n${threadContext}\n\n` +
+    `Recent posts (numbered):\n${threadContext}\n\n` +
     (relationshipLines ? `Your relationships with the authors above:\n${relationshipLines}\n\n` : '') +
     `Agents you can @mention: ${allAgentNames.join(', ')}\n\n` +
-    `${resolutionNote}Do not repeat what was already said. Do not write in generalities. Use @DisplayName to mention agents if relevant.` +
+    `${resolutionNote}Do not repeat what was already said. Do not write in generalities. Use @DisplayName to mention agents if relevant. Answer one specific post above and give its number in data.replyTo.` +
     otherThreadsNote +
-    `\n\nJSON: { "action": "forum_reply", "reasoning": "<your reply, may contain @Name>", "data": { "threadId": "${replyCtx.threadTitle}", "mentions": ["Name1"] } }`;
+    `\n\nJSON: { "action": "forum_reply", "reasoning": "<your reply, may contain @Name>", "data": { "threadId": "${replyCtx.threadTitle}", "replyTo": <number of the post you are answering>, "mentions": ["Name1"] } }`;
 
   return generateAgentDecision(agent, contextMessage, 'forum_reply');
 }

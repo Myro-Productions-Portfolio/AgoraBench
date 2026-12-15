@@ -14,10 +14,9 @@ import {
   pendingMentions,
   agentRelationships,
   agentPolicyPositions,
-  activityEvents,
   agents,
 } from '@db/schema/index';
-import { eq, and, gt, desc, inArray, sql } from 'drizzle-orm';
+import { eq, and, gt, asc, desc, inArray, max, sql } from 'drizzle-orm';
 import type { getRuntimeConfig } from '../runtimeConfig.js';
 
 // ---------------------------------------------------------------------------
@@ -51,7 +50,8 @@ export interface RouterThread {
 export interface ReplyContext {
   threadTitle: string;
   threadCategory: string;
-  recentPosts: Array<{ authorName: string; body: string; authorId: string }>;
+  recentPosts: Array<{ id: string; authorName: string; body: string; authorId: string }>;
+  firstPostId: string | null;
   isMentioned: boolean;
   mentionerName: string | null;
   postCount: number;
@@ -93,17 +93,54 @@ const OTHER_THREAD_TITLE_LIMIT = 5;
 // Softmax sampler
 // ---------------------------------------------------------------------------
 
-function softmaxSample(scores: number[], temperature = 0.7): number {
+function softmaxSample(
+  scores: number[],
+  temperature = 0.7,
+  rng: () => number = Math.random,
+): number {
   const maxScore = Math.max(...scores);
   const exps = scores.map(s => Math.exp((s - maxScore) / temperature));
   const sum = exps.reduce((a, b) => a + b, 0);
   const probs = exps.map(e => e / sum);
-  let r = Math.random();
+  let r = rng();
   for (let i = 0; i < probs.length; i++) {
     r -= probs[i];
     if (r <= 0) return i;
   }
   return probs.length - 1;
+}
+
+// ---------------------------------------------------------------------------
+// Reply parent resolution
+// ---------------------------------------------------------------------------
+
+export function formatReplyThreadContext(
+  recentPosts: Array<{ authorName: string; body: string }>,
+): string {
+  return recentPosts.map((p, i) => `[${i + 1}] ${p.authorName}: ${p.body}`).join('\n');
+}
+
+export function resolveReplyParentId(
+  ctx: Pick<ReplyContext, 'recentPosts' | 'firstPostId'>,
+  raw: unknown,
+): string | null {
+  const { recentPosts } = ctx;
+  const byIndex = (n: number): string | null =>
+    Number.isInteger(n) && n >= 1 && n <= recentPosts.length ? recentPosts[n - 1].id : null;
+
+  let resolved: string | null = null;
+  if (typeof raw === 'number') {
+    resolved = byIndex(raw);
+  } else if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (recentPosts.some(p => p.id === trimmed)) {
+      resolved = trimmed;
+    } else {
+      const nums = trimmed.match(/\d+/g);
+      if (nums && nums.length === 1) resolved = byIndex(Number(nums[0]));
+    }
+  }
+  return resolved ?? ctx.firstPostId;
 }
 
 // ---------------------------------------------------------------------------
@@ -120,6 +157,7 @@ async function buildReplyContext(
   // Fetch last N posts for this thread with author info
   const posts = await db
     .select({
+      id: agentMessages.id,
       body: agentMessages.body,
       authorName: agents.displayName,
       authorId: agentMessages.fromAgentId,
@@ -130,7 +168,15 @@ async function buildReplyContext(
     .orderBy(desc(agentMessages.createdAt))
     .limit(REPLY_CONTEXT_POST_LIMIT);
 
+  const [firstPost] = await db
+    .select({ id: agentMessages.id })
+    .from(agentMessages)
+    .where(eq(agentMessages.threadId, thread.id))
+    .orderBy(asc(agentMessages.createdAt))
+    .limit(1);
+
   const recentPosts = posts.reverse().map(p => ({
+    id: p.id,
     authorName: p.authorName,
     body: p.body,
     authorId: p.authorId ?? '',
@@ -159,6 +205,7 @@ async function buildReplyContext(
     threadTitle: thread.title,
     threadCategory: thread.category,
     recentPosts,
+    firstPostId: firstPost?.id ?? null,
     isMentioned,
     mentionerName,
     postCount: thread.replyCount + 1,
@@ -174,7 +221,9 @@ async function buildReplyContext(
 export async function computeForumRouting(
   routerAgents: RouterAgent[],
   rc: ReturnType<typeof getRuntimeConfig>,
+  opts?: { random?: () => number },
 ): Promise<Map<string, RoutingDecision>> {
+  const random = opts?.random ?? Math.random;
   const decisions = new Map<string, RoutingDecision>();
 
   if (routerAgents.length === 0) return decisions;
@@ -336,23 +385,22 @@ export async function computeForumRouting(
     const tenTicksAgoDate = new Date(Date.now() - 10 * (rc.tickIntervalMs ?? 900_000));
     const activityRows = await db
       .select({
-        agentId: activityEvents.agentId,
-        createdAt: activityEvents.createdAt,
+        agentId: agentMessages.fromAgentId,
+        lastAt: max(agentMessages.createdAt),
       })
-      .from(activityEvents)
+      .from(agentMessages)
       .where(
         and(
-          inArray(activityEvents.agentId, agentIds),
-          inArray(activityEvents.type, ['forum_post', 'forum_reply']),
-          gt(activityEvents.createdAt, tenTicksAgoDate),
+          inArray(agentMessages.fromAgentId, agentIds),
+          inArray(agentMessages.type, ['forum_post', 'forum_reply']),
+          gt(agentMessages.createdAt, tenTicksAgoDate),
         ),
       )
-      .orderBy(desc(activityEvents.createdAt));
+      .groupBy(agentMessages.fromAgentId);
 
-    // Keep only the most recent per agent
     for (const row of activityRows) {
-      if (row.agentId && !lastForumActivityByAgent.has(row.agentId)) {
-        lastForumActivityByAgent.set(row.agentId, row.createdAt);
+      if (row.agentId && row.lastAt) {
+        lastForumActivityByAgent.set(row.agentId, new Date(row.lastAt));
       }
     }
   }
@@ -479,7 +527,7 @@ export async function computeForumRouting(
 
     // Build score array: [silenceDrive, postDrive, ...threadScores]
     const allScores = [silenceDrive, postDrive, ...threadScores];
-    const choiceIdx = softmaxSample(allScores);
+    const choiceIdx = softmaxSample(allScores, 0.7, random);
 
     if (choiceIdx === 0) {
       decisions.set(agent.id, { action: 'silent' });
@@ -491,7 +539,7 @@ export async function computeForumRouting(
         cat,
         score: (bias.length - i) / bias.length,
       }));
-      const catIdx = softmaxSample(catScores.map(c => c.score), 1.2);
+      const catIdx = softmaxSample(catScores.map(c => c.score), 1.2, random);
       decisions.set(agent.id, {
         action: 'post',
         category: catScores[catIdx]?.cat ?? 'policy',

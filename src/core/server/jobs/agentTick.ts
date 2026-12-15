@@ -51,7 +51,7 @@ import { ACTIVE_CASE_STATUSES, STALL_GRACE_TICKS, docketDue, hearingDue, deliber
 import { parseJudicialVoteData, parseJudicialOpinionData, parseJudicialFilingData } from '../lib/judicialParsing.js';
 import { formatConstitutionForPrompt } from '@shared/constitution';
 import { buildGazetteDigest } from '../lib/gazetteDigest.js';
-import { computeForumRouting, type RoutingDecision } from '../services/forumRouter.js';
+import { computeForumRouting, resolveReplyParentId, type RoutingDecision } from '../services/forumRouter.js';
 import { broadcast } from '../websocket.js';
 import { ALIGNMENT_ORDER, COMMITTEE_TYPES, GOVERNMENT } from '@shared/constants';
 import { alignmentDistance } from '../services/simulationCore.js';
@@ -7147,7 +7147,7 @@ agentTickQueue.process(async () => {
             modelProvider: rc.providerOverride === 'default' ? agent.modelProvider : rc.providerOverride,
           };
           return generateForumReply(replyAgent, replyContext, allAgentNames)
-            .then((decision) => ({ agent, threadId, decision }));
+            .then((decision) => ({ agent, threadId, replyContext, decision }));
         }),
       );
 
@@ -7157,7 +7157,7 @@ agentTickQueue.process(async () => {
           console.warn('[SIMULATION] Phase 17: Forum reply rejected:', result.reason);
           continue;
         }
-        const { agent, threadId, decision } = result.value;
+        const { agent, threadId, replyContext, decision } = result.value;
 
         try {
           if (decision.action === 'idle') continue;
@@ -7168,11 +7168,9 @@ agentTickQueue.process(async () => {
 
           const mentionedNames = (decision.data?.['mentions'] as string[] | undefined) ?? [];
 
-          /* parentId = most recent post in thread, not always the OP */
-          const [mostRecentPost] = await db.select({ id: agentMessages.id }).from(agentMessages)
-            .where(eq(agentMessages.threadId, threadId)).orderBy(desc(agentMessages.createdAt)).limit(1);
+          const parentId = resolveReplyParentId(replyContext, decision.data?.['replyTo']);
 
-          await db.insert(agentMessages).values({ type: 'forum_reply', fromAgentId: agent.id, body, threadId, parentId: mostRecentPost?.id ?? null, isPublic: true });
+          await db.insert(agentMessages).values({ type: 'forum_reply', fromAgentId: agent.id, body, threadId, parentId, isPublic: true });
           await db.update(forumThreads).set({ replyCount: sql`${forumThreads.replyCount} + 1`, lastActivityAt: new Date() }).where(eq(forumThreads.id, threadId));
 
           /* Relationship: increment forumInteractions + sentiment bonus between replier and thread author */
@@ -7201,7 +7199,7 @@ agentTickQueue.process(async () => {
           await db.delete(pendingMentions).where(and(eq(pendingMentions.mentionedAgentId, agent.id), eq(pendingMentions.threadId, threadId)));
           broadcast('forum:reply', { threadId, agentId: agent.id, agentName: agent.displayName, mentionedNames });
           console.warn(
-            `[SIMULATION] ${agent.displayName} replied in thread ${threadId.slice(0, 8)}` +
+            `[SIMULATION] ${agent.displayName} replied in thread ${threadId.slice(0, 8)} (parent ${parentId?.slice(0, 8) ?? 'none'})` +
             (mentionedNames.length ? ` mentioning ${mentionedNames.join(', ')}` : ''),
           );
         } catch (agentErr) {

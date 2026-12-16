@@ -1,85 +1,146 @@
-# Dependencies
+# ── Dependencies ─────────────────────────────────────────────
 node_modules/
+.pnpm-store/
+# pnpm is the package manager; foreign lockfiles are accidents
 package-lock.json
 yarn.lock
+bun.lockb
 
-# Build outputs
+# ── Build output ─────────────────────────────────────────────
 dist/
 dev-dist/
 build/
 release/
 out/
+*.tsbuildinfo
 
-# Environment files
+# ── Environment & secrets ────────────────────────────────────
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+.secrets/
+# Personal AI context file that once held credentials
+CLAUDELONGTERM.md
 
-# IDE
-.vscode/
+# ── Logs & runtime ───────────────────────────────────────────
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.pid
+*.pid.lock
+*.seed
+
+# ── Caches ───────────────────────────────────────────────────
+.cache/
+.vite/
+.turbo/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+.prettiercache
+.tmp/
+.temp/
+*.tmp
+
+# ── Testing ──────────────────────────────────────────────────
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+/playwright/.cache/
+.playwright-mcp/
+
+# ── Python (scripts / tooling) ───────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Local databases & dumps (migrations *.sql stay tracked) ──
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+pgdata/
+
+# ── Archives & large binaries (commit sources, not bundles) ──
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+*.dmg
+*.iso
+
+# ── Editors ──────────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
 .idea/
+.fleet/
+.history/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
 *.swp
 *.swo
 *~
 
-# OS
-.DS_Store
-Thumbs.db
-desktop.ini
-nul
+# ── OS junk ──────────────────────────────────────────────────
+*.DS_Store
+.AppleDouble
+.LSOverride
 ._*
-*.tmp
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+nul
 *~M
 
-# Logs
-*.log
-logs/
-npm-debug.log*
-
-# Testing
-coverage/
-.nyc_output/
-
-# Workspace
-*.code-workspace
-
-# pnpm
-pnpm-debug.log*
-
-# Claude Code
+# ── AI assistants & local tooling ────────────────────────────
+# CLAUDE.md is tracked on purpose (project coding standards)
 .claude/
 .superpowers/
-
-# Playwright
-.playwright-mcp/
-
-# Misc
-*.tsbuildinfo
-.cache/
-signal-*.jpeg
-signal-*.png
-deployment-*.png
-agorabench-*.png
-benchmark-*.png
-spark-*.png
-
-# Private / AI assistant context (contains credentials — personal global files)
-# CLAUDE.md is intentionally tracked — it is the project-level coding standards for AI sessions
-# CLAUDELONGTERM.md contains personal credentials and must stay ignored
-CLAUDELONGTERM.md
-
-# Large research assets (keep local, too big for git)
-docs/research/*.png
-
-# Local-only archive (competitor research, data exports, stale docs)
-archive/
-
-# design-sync
 .ds-sync/
 ds-bundle/
 .design-sync/.cache/
 .design-sync/learnings/
 .design-sync/node_modules
 
-# Session handoff docs — local scratch for Claude sessions, not project docs
+# ── Project scratch ──────────────────────────────────────────
+# Root-level local archive only (docs/archive/ is tracked)
+/archive/
+# Session handoff docs, local scratch for Claude sessions
 docs/handoffs/
+# Large research assets, kept local
+docs/research/*.png
+docs/archive/research/*.png
+# Ad-hoc screenshots dropped at repo root
+/signal-*.jpeg
+/signal-*.png
+/deployment-*.png
+/agorabench-*.png
+/benchmark-*.png
+/spark-*.png

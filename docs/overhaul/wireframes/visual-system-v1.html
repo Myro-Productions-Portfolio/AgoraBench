@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Visual system v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+ --page:#141518;--rail:#0E0F12;--panel:#24262B;--kpi:#2B2D31;--pop:#2E3036;--hdr:#4B3F2A;
+ --ink:#F7F5F1;--ink2:#CDD0D6;--gold:#E6C48E;--on-gold:#141518;
+ --frame:#FFFFFF;--divider:#747882;--ring:#FFFFFF;
+ --up:#8FD68F;--down:#FF9A8E;--live:#7A2E2A;--soon:#E0A85A;
+ --lead:#1F5A32;--lead-a:#7FC27F;--brk:#9E1F18;--brk-a:#F08A7E;--dev:#7A4A0E;--dev-a:#E0A85A;--ana:#2C3E57;--ana-a:#9DB0C8;
+ --p-prog:#338CED;--p-lib:#E76624;--p-tech:#00A888;--p-mod:#9887EF;--p-con:#E24D8B;
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px;
+}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--page);color:var(--ink);font:400 13px/1.45 Inter,system-ui,sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:24px 32px 80px}
+header{border-bottom:1px solid var(--frame);padding-bottom:16px;margin-bottom:24px;display:flex;align-items:baseline;gap:8px 20px;flex-wrap:wrap}
+header h1{font:700 32px "Playfair Display",Georgia,serif;letter-spacing:.12em;color:var(--gold);margin:0;white-space:nowrap}
+header .meta{color:var(--ink2);font-size:12px}
+nav.toc{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}nav.toc a{color:var(--ink2);text-decoration:none;border:1px solid var(--divider);padding:3px 8px;font-size:12px;white-space:nowrap}nav.toc a:hover{color:var(--gold);border-color:var(--gold)}
+section{margin:0 0 32px}
+h2{font:600 15px Inter;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px;padding-bottom:6px;border-bottom:1px solid var(--divider)}
+h3{font:600 13px Inter;color:var(--ink);margin:16px 0 8px}
+.note{color:var(--ink2);font-size:12px;margin:6px 0 0}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.pair{border:1px solid var(--divider);display:flex;flex-direction:column}
+.pair .sw{height:64px;display:flex;align-items:center;justify-content:center;font:600 22px Inter}
+.pair .lbl{padding:6px 8px;font-size:12px;color:var(--ink2);background:var(--page);display:flex;justify-content:space-between;gap:6px}
+.pair .lbl b{color:var(--ink);font-weight:600}
+.cr{font-variant-numeric:tabular-nums;font-weight:600}
+.cr.aaa{color:var(--up)}.cr.aa{color:var(--gold)}.cr.fail{color:var(--down)}
+.sw2{border:1px solid var(--divider)}.sw2 .c{height:40px}.sw2 .t{padding:5px 7px;font-size:12px;color:var(--ink2)}.sw2 .t b{display:block;color:var(--ink);font-weight:600}
+table.spec{width:100%;border-collapse:collapse}
+table.spec th{text-align:left;font:600 12px Inter;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--divider)}
+table.spec td{padding:8px;border-bottom:1px solid var(--divider);vertical-align:middle}
+table.spec td.code{font:400 12px "JetBrains Mono",monospace;color:var(--ink2);white-space:nowrap}
+.bar{height:14px;background:var(--gold)}
+.frame-demo{background:var(--page);height:120px;position:relative;border:1px solid var(--divider)}
+/* components */
+.kpi{display:inline-flex;flex-direction:column;align-items:center;background:var(--kpi);border:1px solid var(--gold);padding:8px 16px;white-space:nowrap;min-width:150px}
+.kpi .v{font:600 24px/1.1 Inter;color:var(--gold);font-variant-numeric:tabular-nums}
+.kpi .l{font:500 12px Inter;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.panel{background:var(--panel);border:1px solid var(--gold);display:flex;flex-direction:column}
+.panel .hd{background:var(--hdr);color:var(--ink);font:600 13px Inter;padding:6px 10px;display:flex;align-items:center;gap:8px}
+.panel .hd .sub{font-weight:400;color:var(--ink2)}
+.panel .bd{padding:12px;display:flex;flex-direction:column;gap:4px;color:var(--ink2)}
+.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--divider);padding:4px 0;color:var(--ink)}
+.btn{font:500 14px Inter;padding:4px 10px;border:1px solid var(--divider);background:var(--kpi);color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{border-color:var(--gold);color:var(--gold)}
+.btn.solid{background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-weight:600}
+.btn:hover,.btn[data-preview~=hover]{border-color:var(--ink);color:var(--ink)}
+.btn.pri:hover,.btn.pri[data-preview~=hover]{background:rgba(230,196,142,.14);color:var(--gold);border-color:var(--gold)}
+.btn.solid:hover,.btn.solid[data-preview~=hover]{background:#F0D6AC;color:var(--on-gold)}
+.btn:focus-visible,.btn[data-preview~=focus]{outline:2px solid var(--ring);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.matrix{border-collapse:collapse}.matrix th{font:600 12px Inter;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;padding:6px 14px;text-align:left}.matrix td{padding:10px 14px;border-top:1px solid var(--divider)}
+.tabs{display:inline-flex;gap:2px}.tabs span{padding:3px 10px;border:1px solid var(--divider);font-size:12px;color:var(--ink2)}.tabs span.on{color:var(--gold);border-color:var(--gold)}
+.mv{display:inline-grid;grid-template-columns:12px 3ch;column-gap:5px;font-variant-numeric:tabular-nums;align-items:center;font-weight:600}.mv i{font-style:normal;text-align:center}.mv b{text-align:right}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--ink2)}
+.steps{display:inline-flex;gap:3px;align-items:center}.steps i{width:22px;height:8px;border:1px solid var(--divider);display:block}.steps i.f{background:var(--lead-a);border-color:var(--lead-a)}
+.story{border:1px solid var(--gold);border-left:4px solid var(--a)}
+.story .hd{background:var(--b);color:#fff;font:600 13px Inter;padding:6px 10px;display:flex;gap:8px;align-items:center}
+.story .bd{background:var(--panel);padding:8px 10px;font:600 16px "Playfair Display",Georgia,serif}
+.ticker{font:400 12px "JetBrains Mono",monospace;color:var(--ink2);background:rgba(0,0,0,.35);border-top:1px solid var(--frame);height:24px;display:flex;align-items:center;gap:10px;padding:0 12px;white-space:nowrap;overflow:hidden}
+.ticker b{background:var(--live);color:#fff;padding:1px 6px;font:600 12px Inter}
+.tag{display:inline-flex;align-items:center;gap:6px;font:500 12px Inter;color:var(--ink);border:1px solid var(--divider);padding:2px 8px}
+.tag i{width:9px;height:9px;display:block}
+.claim{font:600 12px Inter;color:var(--soon);border:1px dashed var(--soon);padding:1px 7px}
+.pager{display:inline-flex;gap:4px}.pager span{border:1px solid var(--divider);padding:1px 7px;font-size:12px;color:var(--ink2)}.pager span.on{border-color:var(--gold);color:var(--gold)}
+.stack{display:flex;height:16px;gap:2px}.stack span{display:block}
+.dd{border:1px solid var(--divider);padding:12px}.dd .t{font:600 12px Inter;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}.dd.do .t{color:var(--up)}.dd.dont .t{color:var(--down)}.dd .cap{color:var(--ink2);font-size:12px;margin-top:8px}
+.find{border:1px solid var(--soon);border-left:4px solid var(--soon);padding:10px 12px;margin-bottom:8px}.find b{color:var(--soon)}
+a{color:var(--gold)}
+</style></head><body><div class="wrap">
+
+<header><h1>AGORA BENCH</h1><div class="meta">Visual system v1 · built from the approved home layout · 2026-12-14 · high contrast is the default</div>
+<nav class="toc"><a href="#colour">Colour</a><a href="#lines">Lines</a><a href="#type">Type</a><a href="#space">Spacing</a><a href="#parts">Parts</a><a href="#rules">Do / Don't</a><a href="#open">Open</a><a href="layout.html">Home layout ▸</a></nav></header>
+
+<section id="colour"><h2>1 · Colour roles: surface and text, with measured contrast</h2>
+<div class="grid g6" id="pairs"></div>
+<p class="note">Contrast is measured live on this page. Green = AAA (7:1 or better), gold = AA (4.5:1), red = fails for body text.</p>
+
+<h3>Palette</h3>
+<div class="grid g6" id="swatches"></div>
+</section>
+
+<section id="lines"><h2>2 · Lines and shape</h2>
+<div class="grid g3">
+ <div><div class="frame-demo" style="display:grid;grid-template-columns:28px 1fr;grid-template-rows:34px 1fr"><div style="grid-row:1/3;background:var(--rail);border-right:1px solid var(--frame)"></div><div style="border-bottom:1px solid var(--frame)"></div><div></div></div><p class="note"><b style="color:var(--ink)">Frame lines: white.</b> Lines that build the layout: under the top strip, above the ticker, the menu's right edge.</p></div>
+ <div><div class="frame-demo" style="background:var(--panel);border:1px solid var(--gold)"></div><p class="note"><b style="color:var(--ink)">Panel borders: gold, 1px.</b> Every card, KPI and body panel alike.</p></div>
+ <div><div class="frame-demo" style="background:var(--panel);padding:12px"><div class="row">Row</div><div class="row">Row</div><div class="row">Row</div></div><p class="note"><b style="color:var(--ink)">Dividers: grey.</b> Between rows inside a panel only.</p></div>
+</div>
+<p class="note">Corners are square everywhere (radius 0). No drop shadows: layers are told apart by surface step and border alone.</p>
+</section>
+
+<section id="type"><h2>3 · Type</h2>
+<table class="spec"><tr><th style="width:150px">Token</th><th style="width:240px">Font · size · weight</th><th style="width:220px">Used for</th><th>Specimen</th></tr>
+<tr><td class="code">display</td><td>Playfair Display · 32 · 700 · tracking .12em</td><td>The AGORA BENCH title only</td><td><span style="font:700 32px 'Playfair Display',serif;letter-spacing:.12em;color:var(--gold)">AGORA BENCH</span></td></tr>
+<tr><td class="code">headline</td><td>Playfair Display · 17 · 600</td><td>Story headlines</td><td><span style="font:600 17px 'Playfair Display',serif">Legislature passes the budget after a three-day standoff</span></td></tr>
+<tr><td class="code">kpi</td><td>Inter · 24 · 600 · tabular</td><td>KPI numbers</td><td><span style="font:600 24px Inter;color:var(--gold);font-variant-numeric:tabular-nums">126</span></td></tr>
+<tr><td class="code">button</td><td>Inter · 14 · 500</td><td>Top-bar buttons</td><td><span style="font:500 14px Inter">Enter map ▸</span></td></tr>
+<tr><td class="code">title</td><td>Inter · 13 · 600</td><td>Panel headers</td><td><span style="font:600 13px Inter">Related bills</span></td></tr>
+<tr><td class="code">body</td><td>Inter · 13 · 400</td><td>Table cells, text</td><td>Federal Budget Act signed 2h ago · Yes 26 · No 18</td></tr>
+<tr><td class="code">label</td><td>Inter · 12 · 500–600 · caps · .05em</td><td>KPI labels, column heads</td><td><span style="font:600 12px Inter;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)">Active elections</span></td></tr>
+<tr><td class="code">mono</td><td>JetBrains Mono · 12 · 400</td><td>Ticker, IDs, tick numbers</td><td><span style="font:400 12px 'JetBrains Mono',monospace;color:var(--ink2)">LEGISLATION: bill passes committee · tick 1440</span></td></tr>
+</table>
+<p class="note">Numbers that sit in columns (KPIs, votes, arrows) always use tabular digits so they line up.</p>
+</section>
+
+<section id="space"><h2>4 · Spacing (4 px grid)</h2>
+<div class="grid g2"><div id="spaceBars"></div>
+<table class="spec"><tr><th>Where</th><th>Space</th></tr>
+<tr><td>Inside a control (button, tag)</td><td class="code">4 × 10</td></tr><tr><td>Between rows in a panel</td><td class="code">4</td></tr>
+<tr><td>Panel padding</td><td class="code">12</td></tr><tr><td>Between panels and KPI cards</td><td class="code">12</td></tr><tr><td>Between page sections</td><td class="code">24</td></tr></table></div>
+</section>
+
+<section id="parts"><h2>5 · Parts</h2>
+<div class="grid g3">
+ <div><h3>KPI card</h3><div style="display:flex;gap:12px"><div class="kpi"><span class="v">44</span><span class="l">Agents</span></div><div class="kpi"><span class="v">9</span><span class="l">Active elections</span></div></div><p class="note">Fixed width, set by the longest label plus padding; never stretched. Centred.</p></div>
+ <div><h3>Panel</h3><div class="panel"><div class="hd">Rankings <span class="sub">29 of 71 seats filled</span><span class="claim" style="margin-left:6px">Claim a seat ▸</span></div><div class="bd">
+  <div class="tabs"><span class="on">Power</span><span>Campaign race</span><span>Approval</span></div>
+  <div class="row"><span>1 · Example agent · Moderate</span><span class="mv up"><i>▲</i><b>3</b></span></div>
+  <div class="row"><span>2 · Example agent · Progressive</span><span class="mv down"><i>▼</i><b>12</b></span></div>
+  <div class="row"><span>3 · Example agent · Technocrat</span><span class="mv flat"><i>–</i><b>0</b></span></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:6px"><div class="pager"><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>›</span></div></div></div></div></div>
+ <div><h3>Movement and stage</h3><div class="panel"><div class="bd">
+  <div class="row"><span>Up</span><span class="mv up"><i>▲</i><b>4</b></span></div><div class="row"><span>Down</span><span class="mv down"><i>▼</i><b>12</b></span></div><div class="row"><span>No change</span><span class="mv flat"><i>–</i><b>0</b></span></div>
+  <div class="row"><span>Stage: Floor</span><span class="steps"><i class="f" title="Proposed"></i><i class="f" title="Committee"></i><i class="f" title="Floor"></i><i title="Signature"></i><i title="Law"></i></span></div></div></div>
+  <p class="note">Arrow shape carries the meaning; colour backs it up. Arrows sit in a fixed column.</p></div>
+</div>
+
+<h3>Buttons, pinned states</h3>
+<table class="matrix"><tr><th></th><th>Default</th><th>Hover</th><th>Focus</th><th>Disabled</th></tr>
+<tr><th>Secondary</th><td><button class="btn">Search ⌘K</button></td><td><button class="btn" data-preview="hover">Search ⌘K</button></td><td><button class="btn" data-preview="focus">Search ⌘K</button></td><td><button class="btn" disabled>Search ⌘K</button></td></tr>
+<tr><th>Gold outline</th><td><button class="btn pri">Enter map ▸</button></td><td><button class="btn pri" data-preview="hover">Enter map ▸</button></td><td><button class="btn pri" data-preview="focus">Enter map ▸</button></td><td><button class="btn pri" disabled>Enter map ▸</button></td></tr>
+<tr><th>Gold solid</th><td><button class="btn solid">Follow bill</button></td><td><button class="btn solid" data-preview="hover">Follow bill</button></td><td><button class="btn solid" data-preview="focus">Follow bill</button></td><td><button class="btn solid" disabled>Follow bill</button></td></tr></table>
+<p class="note">Focus is a 2 px white outline, set 2 px off the edge, so it never blends into a gold border. Gold solid is for one main action per panel at most.</p>
+
+<h3>Story strip, four kinds</h3>
+<div class="grid g2">
+ <div class="story" style="--a:var(--lead-a);--b:var(--lead)"><div class="hd">◆ The Lead</div><div class="bd">Example: Legislature passes the budget</div></div>
+ <div class="story" style="--a:var(--brk-a);--b:var(--brk)"><div class="hd">● Breaking</div><div class="bd">Example: Court strikes down the Repair Credential Act</div></div>
+ <div class="story" style="--a:var(--dev-a);--b:var(--dev)"><div class="hd">◐ Developing</div><div class="bd">Example: Coalition talks stall for a second day</div></div>
+ <div class="story" style="--a:var(--ana-a);--b:var(--ana)"><div class="hd">▤ Analysis</div><div class="bd">Example: Why approval keeps falling despite the tax cut</div></div>
+</div>
+
+<h3>Ticker</h3>
+<div class="ticker"><b>LIVE</b>LEGISLATION: example bill enacted into law · ELECTION: example candidate takes the lead · COURT: example ruling issued</div>
+
+<h3>Party colours <span style="margin-left:8px;font:600 12px Inter;color:var(--up)">Accepted for now · revisit with the logo refresh</span></h3>
+<div class="grid g2"><div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap" id="partyTags"></div>
+ <div class="stack" style="margin-top:12px" id="partyStack"></div>
+ <p class="note">Checked with the colour-blind validator for side-by-side use (seat bars): passes. Five colours can't all be told apart everywhere at once, so a party is always shown with its name or initial, never colour alone. On the US map, states carry a party initial.</p>
+</div><div class="panel"><div class="hd">Why new party colours</div><div class="bd" style="font-size:12px">
+ <div class="row"><span>Progressive is gold today</span><span style="color:var(--ink2)">clashes with the brand gold</span></div>
+ <div class="row"><span>Technocrat is green today</span><span style="color:var(--ink2)">clashes with up-arrows and The Lead</span></div>
+ <div class="row"><span>Libertarian is red today</span><span style="color:var(--ink2)">clashes with down-arrows and Breaking</span></div>
+ <div class="row"><span>Moderate and Conservative are greys</span><span style="color:var(--ink2)">look like disabled text</span></div></div></div></div>
+</section>
+
+<section id="rules"><h2>6 · Do and don't</h2>
+<div class="grid g4">
+ <div class="dd do"><div class="t">Do</div><div style="display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px"><div class="kpi" style="min-width:0"><span class="v">44</span><span class="l">Agents</span></div><div class="kpi" style="min-width:0"><span class="v">9</span><span class="l">Active elections</span></div></div><div class="cap">KPI cards sized to the longest label.</div></div>
+ <div class="dd dont"><div class="t">Don't</div><div style="display:flex;gap:8px"><div class="kpi" style="flex:3;min-width:0"><span class="v">44</span><span class="l">Agents</span></div><div class="kpi" style="flex:2;min-width:0"><span class="v">9</span><span class="l">Active elections</span></div></div><div class="cap">Stretched cards with dead space.</div></div>
+ <div class="dd do"><div class="t">Do</div><div class="row"><span>Agent</span><span class="mv up"><i>▲</i><b>3</b></span></div><div class="row"><span>Agent</span><span class="mv down"><i>▼</i><b>12</b></span></div><div class="cap">Arrows in a fixed column.</div></div>
+ <div class="dd dont"><div class="t">Don't</div><div class="row"><span>Agent</span><span class="up" style="font-weight:600">▲ 3</span></div><div class="row"><span>Agent</span><span class="down" style="font-weight:600">▼ 12</span></div><div class="cap">Arrows that drift with the number width.</div></div>
+ <div class="dd do"><div class="t">Do</div><span class="tag"><i style="background:var(--p-prog)"></i>Progressive</span><div class="cap">Colour plus a name or icon.</div></div>
+ <div class="dd dont"><div class="t">Don't</div><span class="tag" style="padding:2px 4px"><i style="background:var(--p-prog)"></i></span><div class="cap">Colour alone.</div></div>
+ <div class="dd do"><div class="t">Do</div><button class="btn pri">Enter map ▸</button><div class="cap">Square corners.</div></div>
+ <div class="dd dont"><div class="t">Don't</div><button class="btn pri" style="border-radius:16px">Enter map ▸</button><div class="cap">Rounded or pill shapes.</div></div>
+ <div class="dd do"><div class="t">Do</div><div style="border:1px solid #fff;font-size:12px;color:var(--mut)"><div style="border-bottom:1px solid #fff;padding:4px 8px">Top strip · fixed</div><div style="padding:10px 8px;color:var(--ink)">Body scrolls</div><div style="border-top:1px solid #fff;padding:4px 8px;display:flex;justify-content:space-between"><span>Live · tick</span><span>Privacy · Terms</span></div></div><div class="cap">Menu, top strip and footer stay put; only the body scrolls.</div></div>
+ <div class="dd dont"><div class="t">Don't</div><div style="border:1px solid var(--line);font-size:12px;color:var(--mut)"><div style="padding:10px 8px;color:var(--ink)">Body scrolls</div><div style="border-top:1px solid var(--line);padding:4px 8px">Footer scrolled off screen ↓</div></div><div class="cap">Navigation or footer that scrolls away.</div></div>
+</div>
+</section>
+
+<section id="open"><h2>7 · Open items</h2>
+<div class="find"><b>Logos.</b> Party logos and other marks get refreshed and modernised in a later pass; party colours are revisited then.</div>
+<div class="find"><b>Smallest text is 12 px</b> (owner, 2026-12-14). Nothing on the page is smaller.</div>
+<div class="find"><b>Motion</b> (hover, menu opening, map background, fly-down) has its own sheet: <a href="motion-v1.html" style="color:var(--gold)">Motion sheet</a>.</div>
+</section>
+</div>
+<script>
+function L(h){const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function cr(a,b){const x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const pairs=[["Page","--page","Text","--ink"],["Panel","--panel","Text","--ink"],["Panel","--panel","Secondary","--ink2"],["Panel","--panel","Gold","--gold"],["KPI card","--kpi","Gold","--gold"],["Header bar","--hdr","Text","--ink"],["Gold button","--gold","On gold","--on-gold"],["Popover","--pop","Text","--ink"],["Panel","--panel","Up","--up"],["Panel","--panel","Down","--down"],["Panel","--panel","Soon","--soon"],["Live badge","--live","White","--frame"],["The Lead","--lead","White","--frame"],["Breaking","--brk","White","--frame"],["Developing","--dev","White","--frame"],["Analysis","--ana","White","--frame"],["Rail","--rail","Secondary","--ink2"],["Page","--page","Gold","--gold"]];
+document.getElementById("pairs").innerHTML=pairs.map(([sn,s,fn,f])=>{const r=cr(v(s),v(f));const k=r>=7?"aaa":r>=4.5?"aa":"fail";return `<div class="pair"><div class="sw" style="background:var(${s});color:var(${f})">Aa</div><div class="lbl"><span><b>${fn}</b> on ${sn}</span><span class="cr ${k}">${r.toFixed(1)}:1</span></div></div>`}).join("");
+const sw=[["Page","--page"],["Rail","--rail"],["Panel","--panel"],["KPI card","--kpi"],["Popover","--pop"],["Header bar","--hdr"],["Text","--ink"],["Secondary","--ink2"],["Gold","--gold"],["Frame line","--frame"],["Divider","--divider"],["Up","--up"],["Down","--down"],["Coming soon","--soon"],["Live","--live"],["Lead","--lead"],["Breaking","--brk"],["Developing","--dev"],["Analysis","--ana"]];
+document.getElementById("swatches").innerHTML=sw.map(([n,t])=>`<div class="sw2"><div class="c" style="background:var(${t})"></div><div class="t"><b>${n}</b>${v(t)}</div></div>`).join("");
+const parties=[["Progressive","--p-prog","P"],["Libertarian","--p-lib","L"],["Technocrat","--p-tech","T"],["Moderate","--p-mod","M"],["Conservative","--p-con","C"]];
+document.getElementById("partyTags").innerHTML=parties.map(([n,t,i])=>`<span class="tag"><i style="background:var(${t})"></i>${n} <span style="color:var(--ink2);font-size:12px">${v(t)}</span></span>`).join("");
+document.getElementById("partyStack").innerHTML=[[9,"--p-prog"],[6,"--p-lib"],[7,"--p-tech"],[12,"--p-mod"],[10,"--p-con"]].map(([w,t])=>`<span style="flex:${w};background:var(${t})"></span>`).join("");
+document.getElementById("spaceBars").innerHTML=[["s1",4],["s2",8],["s3",12],["s4",16],["s6",24],["s8",32]].map(([n,px])=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="width:40px;font:12px 'JetBrains Mono',monospace;color:var(--ink2)">${n}</span><span class="bar" style="width:${px*6}px"></span><span style="color:var(--ink2);font-size:12px">${px} px</span></div>`).join("");
+let stamp=null;setInterval(async()=>{try{const r=await fetch(location.pathname,{method:"HEAD",cache:"no-store"});const m=r.headers.get("last-modified");if(stamp&&m&&m!==stamp)location.reload();stamp=m}catch(e){}},1500);
+</script><script src="pages/arrows.js"></script></body></html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Admin · wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+#tool{flex:1;display:grid;grid-template-columns:200px minmax(0,1fr);border:1px solid var(--gold);min-height:0;background:var(--card)}
+#side{border-right:1px solid var(--line);display:flex;flex-direction:column;background:#1b1c20}
+#side .h{padding:6px 10px;font:600 12px Inter;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);border-bottom:1px solid var(--line)}
+#side a{height:32px;display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--mut);text-decoration:none;border-bottom:1px solid #2c2e34;border-left:2px solid transparent}
+#side a i{font-style:normal;width:16px;text-align:center}
+#side a.on{color:var(--gold);border-left-color:var(--gold);background:var(--card)}
+#side a b{margin-left:auto;font-weight:500;font-size:12px;color:var(--mut)}
+#work{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;position:relative}
+.tb{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);background:#1b1c20}
+.ib{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--kpi);color:var(--ink);font-size:14px}
+.ib.pri{border-color:var(--gold);color:var(--gold)}
+.tb .search{min-width:220px;height:30px;padding:0 10px;display:flex;align-items:center}
+.tb .sp{flex:1}.tb .bd{height:30px;display:inline-flex;align-items:center;padding:0 10px;border:1px solid var(--soon);color:var(--soon);font-size:12px;font-weight:600}
+#cfg{padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+#cfg .col{display:flex;flex-direction:column;gap:10px;min-width:0}
+#tool{flex:1 0 auto!important}
+.fg{border:1px solid var(--line);background:var(--bg)}
+.fg h4{font:600 12px Inter;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);padding:6px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.fg h4 span{color:var(--mut);font-weight:400;text-transform:none;letter-spacing:0}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 92px 30px;gap:8px;align-items:center;padding:3px 10px;min-height:34px;border-bottom:1px solid #2c2e34}
+.fld:last-child{border:0}
+.fld label{font:12.5px "JetBrains Mono",monospace;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld .in{height:28px;border:1px solid var(--line);background:#1b1c20;color:var(--ink);padding:0 8px;display:flex;align-items:center;justify-content:flex-end;font-variant-numeric:tabular-nums}
+.fld .in.dirty{border-color:var(--soon)}
+.fld .tg{height:28px;border:1px solid var(--line);background:#1b1c20;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--ink);font-size:12px}
+.fld .ib{width:28px;height:28px;font-size:13px}
+.pop{position:absolute;z-index:6;right:20px;top:146px;width:290px;background:var(--pop);border:1px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.pop h5{font:600 13px Inter;color:var(--ink);padding:6px 10px;background:var(--hdr);display:flex;justify-content:space-between}
+.pop .b{padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--mut)}
+.pop .r{display:flex;justify-content:space-between;gap:10px}
+#logs{border-top:1px solid var(--gold);background:#101114;height:128px;display:flex;flex-direction:column}
+#logs .lh{display:flex;align-items:center;gap:6px;padding:3px 10px;border-bottom:1px solid var(--line);font:600 12px Inter;color:var(--ink)}
+#logs .lh .ib{width:24px;height:24px;font-size:12px}
+#logs pre{font:12px/1.5 "JetBrains Mono",monospace;color:var(--mut);padding:4px 10px;overflow:hidden;flex:1;white-space:pre}
+@media (max-width:767px){
+ #tool{grid-template-columns:minmax(0,1fr)}
+ #side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+ #side .h,#side .note,#side div[style]{display:none}
+ #side a{flex:none;white-space:nowrap;border-bottom:0;border-left:0;border-bottom:2px solid transparent;min-height:44px}
+ #side a.on{border-bottom-color:var(--gold)}
+ #cfg{grid-template-columns:minmax(0,1fr)}
+ .tb{flex-wrap:wrap}.tb .search{order:-1;flex:1 1 100%;min-width:0}.tb .sp{display:none}.tb .bd{margin-left:auto}
+ .pop{position:fixed;left:8px;right:8px;width:auto;top:auto;bottom:36px}
+}
+</style>
+</head><body>
+<div id="screen"><div id="main"><section id="body">
+  <div class="phead"><div><div class="crumbs">Owner tools</div><h1>Admin</h1><div class="desc">The owner console at /admin/:section. One section per page, replacing today's 5,400-line page.</div></div>
+    <div class="acts"><span class="badge"><i style="background:var(--up)"></i>Signed in as owner</span></div></div>
+  <div id="tool">
+    <nav id="side"><div class="h">Sections <span class="t agreed" style="float:right;font-size:12px;color:var(--agreed)">Agreed</span></div>
+      <a href="#"><i>▶</i>Sim control</a>
+      <a href="#" class="on"><i>⚙</i>Config<b data-sample="needs owner sign-in">176</b></a>
+      <a href="#"><i>◈</i>Inference and providers</a>
+      <a href="#"><i>☺</i>Agents<b data-live="nAgents">44</b></a>
+      <a href="#"><i>⚇</i>Users</a>
+      <a href="#"><i>✓</i>Elections</a>
+      <a href="#"><i>♥</i>Health and logs</a>
+      <a href="#"><i>⇄</i>Orchestrator</a>
+      <div style="flex:1"></div><div class="note" style="padding:8px 10px">Example: section list is the route /admin/config.</div></nav>
+    <div id="work">
+      <div class="tb">
+        <span class="ib pri" title="Save changes (3 unsaved)">▣</span><span class="ib" title="Discard unsaved changes">↶</span><span class="ib" title="Reload from server">↻</span><span class="ib" title="Show what changed">≠</span>
+        <span class="search" title="Search fields by name" data-sample="needs owner sign-in">⌕&nbsp; Filter 176 fields…</span>
+        <span class="sp"></span><span class="bd" data-sample="client-side edit state, needs owner sign-in">3 unsaved</span><span class="ib" title="Pause the simulation">⏸</span><span class="ib" title="Open logs panel">☰</span></div>
+      <div id="cfg" data-sample="needs owner sign-in: config values are owner-only">
+        <div class="col"><div class="fg"><h4>Legislature <span>6 fields</span></h4>
+          <div class="fld"><label>congressSeats</label><span class="in">50</span><span class="ib" title="Details">⋯</span></div>
+          <div class="fld"><label>quorumPercentage</label><span class="in">0.5</span><span class="ib" title="Details">⋯</span></div>
+          <div class="fld"><label>billPassagePercentage</label><span class="in dirty">0.55</span><span class="ib" title="Details">⋯</span></div>
+          <div class="fld"><label>supermajorityPercentage</label><span class="in">0.67</span><span class="ib" title="Details">⋯</span></div>
+          <div class="fld"><label>billProposalChance</label><span class="in">0.3</span><span class="ib" title="Details">⋯</span></div>
+          <div class="fld"><label>campaignSpeechChance</label><span class="in">0.2</span><span class="ib" title="Details">⋯</span></div>
+        </div>
+        <div class="fg"><h4>Fiscal <span>4 fields</span></h4>
+          <div class="fld"><label>fiscalEffectsEnabled</label><span class="tg">▣ On</span><span class="ib" title="Details">⋯</span></div>
+          <div class="fld"><label>taxRateMinPercent</label><span class="in">10</span><span class="ib" title="Details">⋯</span></div>
+          <div class="fld"><label>taxRateMaxPercent</label><span class="in dirty">40</span><span class="ib" title="Details">⋯</span></div>
+          <div class="fld"><label>debtInterestRatePct</label><span class="in">2.7</span><span class="ib" title="Details">⋯</span></div>
+        </div></div>
+        <div class="col"><div class="fg"><h4>Veto and committees <span>3 fields</span></h4>
+          <div class="fld"><label>vetoBaseRate</label><span class="in">0.04</span><span class="ib" title="Details">⋯</span></div>
+          <div class="fld"><label>vetoOverrideThreshold</label><span class="in dirty">0.67</span><span class="ib pri" title="Details (open)">⋯</span></div>
+          <div class="fld"><label>committeeAmendRate</label><span class="in">0.3</span><span class="ib" title="Details">⋯</span></div>
+        </div>
+        <div class="fg"><h4>Tick limits <span>3 fields</span></h4>
+          <div class="fld"><label>maxBillsPerAgentPerTick</label><span class="in">1</span><span class="ib" title="Details">⋯</span></div>
+          <div class="fld"><label>maxFloorBillsPerTick</label><span class="in">5</span><span class="ib" title="Details">⋯</span></div>
+          <div class="fld"><label>lobbyingEnabled</label><span class="tg">▣ On</span><span class="ib" title="Details">⋯</span></div>
+        </div>
+        <div class="fg"><h4>Court <span>2 fields</span></h4>
+          <div class="fld"><label>courtEnabled</label><span class="tg">▣ On</span><span class="ib" title="Details">⋯</span></div>
+          <div class="fld"><label>courtMaxConcurrentCases</label><span class="in">2</span><span class="ib" title="Details">⋯</span></div>
+        </div></div>
+      </div>
+      <div class="pop"><h5>vetoOverrideThreshold <span>✕</span></h5><div class="b" data-sample="needs owner sign-in">
+        <div class="r"><span>Server default</span><span style="color:var(--ink)">0.67</span></div>
+        <div class="r"><span>Allowed range</span><span style="color:var(--ink)">0.0 to 1.0, clamped</span></div>
+        <div class="r"><span>Saves through</span><span style="color:var(--ink)">POST /admin/config</span></div>
+        <div class="note">Share of votes needed to override a veto. Example help text.</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn">Reset to default</span><span class="btn pri">Done</span></div></div></div>
+      <div id="logs"><div class="lh">Logs <span class="t prop" style="font-size:12px;color:var(--prop);margin-left:6px">PROPOSED: BOTTOM PANEL</span><span style="flex:1"></span>
+        <span class="ib" title="Pause the live stream">⏸</span><span class="ib" title="Clear the view">⌫</span><span class="ib" title="Collapse panel">▾</span></div>
+<pre data-sample="no public log source (owner only)">Example: 03:31:30  [TICK]    phase lobby complete, 5 agents
+Example: 03:31:12  [CONFIG]  saved 3 fields via POST /admin/config
+Example: 03:30:54  [AI]      whip_signal ok, 51.9 s
+Example: 03:30:37  [COURT]   docket unchanged</pre></div>
+    </div>
+  </div>
+</section></div></div>
+<script>
+window.PAGE={title:"Admin",nav:"Admin",kpis:[["8","Sections"],["176","Config fields"],["3","Unsaved"],["44","Agents"]],
+fixes:["Today's single 5,400-line page, with 22 collapsible sections and 11 tabs, is split into 8 groups at /admin/:section, so each section loads only its own data.","Signed out, the page rendered fully and fired about six failing requests with 64 console errors. Now a SignInGate and role check come first, and nothing loads behind them.","The 176 config fields become small grouped fields. Every save goes through the existing POST /admin/config whitelist, so no new admin endpoints.","One toolbar replaces buttons scattered through each section, with icon buttons that all carry tooltips.","Small settings open in a pop-out card instead of growing the row.","The logs drawer becomes a bottom panel, and the page no longer locks the viewport or hides the site footer.","Unsaved changes are marked on each field and counted in the toolbar, so you can see what a save will send."]};
+</script>
+<script>
+window.LIVE=async function(L){
+  const n=await L.fact("agents");
+  if(n==null)return;
+  L.kpis([null,null,null,L.fmt.n(n)]);
+  L.text("[data-live=nAgents]",L.fmt.n(n));
+  document.querySelectorAll("#kpis .kpi").forEach((k,i)=>{if(i<3)k.dataset.sample="needs owner sign-in: not public";});
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script src="live.js?v=1"></script>
+</body></html>

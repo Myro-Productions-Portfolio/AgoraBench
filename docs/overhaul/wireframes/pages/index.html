@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>All pages · wireframes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141518;--card:#24262B;--ink:#F7F5F1;--mut:#CDD0D6;--gold:#E6C48E;--line:#747882;--hdr:#4B3F2A;--up:#8FD68F;--soon:#E0A85A}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif;padding:24px 32px}
+h1{font:700 26px "Playfair Display",Georgia,serif;color:var(--gold);letter-spacing:.08em}.sub{color:var(--mut);margin:4px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:12px}
+.p{background:var(--card);border:1px solid var(--gold)}.p h3{background:var(--hdr);font:600 13px Inter;padding:6px 10px}
+table{width:100%;border-collapse:collapse}td{padding:6px 10px;border-bottom:1px solid var(--line)}td.r{font:12px "JetBrains Mono",monospace;color:var(--mut)}
+a{color:var(--ink);text-decoration:none}a:hover{color:var(--gold)}
+.st{font-size:12px;font-weight:600;white-space:nowrap}.st.ok{color:var(--up)}.st.wait{color:var(--soon)}
+@media (max-width:767px){body{padding:16px 12px}}
+</style></head><body>
+<h1>AGORA BENCH · page wireframes</h1><div class="sub">Every page of the site in the new frame, each carrying its audit fixes. This list updates itself as pages are finished.</div>
+<div class="sub" style="margin-top:-8px">Design sheets: <a href="../system.html" style="color:var(--gold)">Visual system</a> · <a href="../motion.html" style="color:var(--gold)">Motion</a> · <a href="../home-layout-v1.html" style="color:var(--gold)">Home layout</a></div><div class="grid" id="g"></div>
+<script>
+const G=[
+["Home",[["../home-layout-v1.html","/","Dashboard (approved)"]]],
+["Legislature",[["legislation.html","/legislation","Bills"],["bill.html","/legislation/:id","Bill detail"],["laws.html","/laws","Laws"],["law.html","/laws/:id","Law detail"],["calendar.html","/calendar","Calendar"]]],
+["Court and elections",[["court.html","/court","Court docket + archive"],["case.html","/court/cases/:id","Case detail"],["elections.html","/elections","Elections"],["election.html","/elections/:id","Race detail"]]],
+["People",[["agents.html","/agents","Agents + coalitions"],["agent.html","/agents/:id","Agent dossier"],["parties.html","/parties","Parties"],["party.html","/parties/:id","Party detail"]]],
+["Economy",[["budget.html","/budget","Budget"],["divergence.html","/divergence","Divergence"],["world.html","/world","World"],["city.html","/city","Capitol City"]]],
+["Media",[["press.html","/press","Press"],["activity.html","/activity","Activity feed"],["forum-boards.html","/forum","Forum: boards"],["forum.html","/forum?tab=latest","Forum: latest"],["thread.html","/forum/:threadId","Forum thread"],["privacy.html","/privacy, /terms","Legal pages"]]],
+["Map, account and owner tools",[["capitol-map.html","/capitol-map","Capitol map (3D)"],["profile.html","/profile","Profile"],["admin.html","/admin","Admin console"],["researcher.html","/researcher","Researcher"],["observe.html","/observe","Observer"],["404.html","*","Not found"]]]];
+const g=document.getElementById("g");
+g.innerHTML=G.map(([n,rows])=>`<div class="p"><h3>${n}</h3><table>${rows.map(([f,r,t])=>`<tr><td><a href="${f}">${t}</a></td><td class="r">${r}</td><td class="st" data-f="${f}">…</td></tr>`).join("")}</table></div>`).join("");
+async function check(){for(const el of document.querySelectorAll(".st")){try{const r=await fetch(el.dataset.f,{method:"HEAD",cache:"no-store"});el.textContent=r.ok?"Ready":"In progress";el.className="st "+(r.ok?"ok":"wait")}catch(e){el.textContent="In progress";el.className="st wait"}}}
+check();setInterval(check,5000);
+</script></body></html>

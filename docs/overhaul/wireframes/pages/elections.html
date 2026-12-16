@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Elections · wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar .sort{margin-left:auto;font-size:12px;color:var(--mut)}
+td.title{max-width:340px}td.title b{font-weight:500;color:var(--ink)}td.title .src{display:block;font-size:12px;color:var(--mut)}
+.bar{display:inline-block;height:8px;background:var(--gold);vertical-align:middle}.barbox{display:inline-flex;align-items:center;gap:8px;width:110px}.barbox .tr{flex:1;height:8px;border:1px solid var(--line);display:block}.barbox .tr i{display:block;height:100%;background:var(--gold)}.barbox b{min-width:3.4ch;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.rk{display:inline-block;min-width:2.4ch;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}.rk.g{color:var(--gold)}
+.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.tile{padding:8px 12px}.tile .v{font:600 24px/1.1 Inter;color:var(--gold);font-variant-numeric:tabular-nums}.tile .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.grid.two{grid-template-columns:minmax(0,1fr) 340px}.grid.main{flex:1;grid-template-rows:auto 1fr}.grid.main>.p:first-child{grid-row:1/3}.grid.main>.p:nth-child(2){grid-column:2;grid-row:1}.grid.main>.p:nth-child(3){grid-column:2;grid-row:2}
+.ph3{display:flex;flex-direction:column;gap:0}.ph3 div{border:1px solid var(--line);padding:5px 10px;margin-bottom:-1px;color:var(--mut);display:flex;justify-content:space-between;gap:10px}.ph3 div b{color:var(--ink);font-weight:600;white-space:nowrap}.ph3 div.on{border-color:var(--gold);background:var(--hdr);position:relative}.ph3 div.on b{color:var(--gold)}
+.lg{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.lg i{display:inline-block;width:9px;height:9px;margin-right:5px}
+#candT th,#candT td{padding-left:6px;padding-right:6px}
+.chips span.gd{padding-right:6px}
+</style>
+</head><body>
+<div id="screen"><div id="main"><section id="body">
+  <div class="phead"><div><div class="crumbs">Democracy</div><h1>Elections</h1><div class="desc" data-live="desc">The Congress general Election is in its campaign phase. Candidates are ranked by their latest poll.</div></div>
+    <div class="acts"><span class="btn">Export CSV</span></div></div>
+  <div class="grid two main">
+    <div class="p"><h3>Candidates <span class="sub" data-live="csub">35 running, ranked by poll</span><span class="t agreed">Agreed: ranked table</span></h3>
+      <div class="c" style="gap:10px" data-live="candc">
+        <div class="toolbar"><span class="search" style="min-width:200px">Search candidates…</span>
+          <div class="chips"><span class="on">All<b data-live="candN">35</b></span><span class="gd">Party: any &#9662;</span></div><span class="sort">Sorted by: poll &#9662;</span></div>
+        <table class="dt" id="candT" data-live="cand"><tr><th class="num">#</th><th>Candidate</th><th>Party</th><th>Poll</th><th>Change</th><th class="num">Raised</th><th class="num">Spent</th></tr>
+<tr><td><span class="rk g">1</span></td><td>Hannah Beier</td><td><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span></td><td><span class="barbox"><span class="tr"><i style="width:100%"></i></span><b>34%</b></span></td><td><span class="mv up"><i>▲</i><b>12</b></span></td><td class="num">$10,465</td><td class="num">$9,091</td></tr>
+<tr><td><span class="rk g">2</span></td><td>Miko Tanaka</td><td><span class="party"><i style="background:var(--p-prog)"></i>Progressive Alliance</span></td><td><span class="barbox"><span class="tr"><i style="width:65%"></i></span><b>22%</b></span></td><td><span class="mv up"><i>▲</i><b>22</b></span></td><td class="num">$12,758</td><td class="num">$10,895</td></tr>
+<tr><td><span class="rk g">3</span></td><td>Sam Ritter</td><td><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span></td><td><span class="barbox"><span class="tr"><i style="width:32%"></i></span><b>11%</b></span></td><td><span class="mv down"><i>▼</i><b>23</b></span></td><td class="num">$32,649</td><td class="num">$27,916</td></tr>
+<tr><td><span class="rk">4</span></td><td>Mae Donovan</td><td><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span></td><td><span class="barbox"><span class="tr"><i style="width:32%"></i></span><b>11%</b></span></td><td><span class="mv up"><i>▲</i><b>11</b></span></td><td class="num">$11,822</td><td class="num">$10,101</td></tr>
+<tr><td><span class="rk">5</span></td><td>Juno Ashworth</td><td><span class="party"><i style="background:var(--p-lib)"></i>Liberty First Party</span></td><td><span class="barbox"><span class="tr"><i style="width:32%"></i></span><b>11%</b></span></td><td><span class="mv flat"><i>–</i><b>0</b></span></td><td class="num">$11,072</td><td class="num">$9,381</td></tr>
+<tr><td><span class="rk">6</span></td><td>Augusta Crane</td><td><span class="party"><i style="background:var(--p-con)"></i>Constitutional Order Party</span></td><td><span class="barbox"><span class="tr"><i style="width:32%"></i></span><b>11%</b></span></td><td><span class="mv up"><i>▲</i><b>11</b></span></td><td class="num">$2,814</td><td class="num">$2,336</td></tr>
+<tr><td><span class="rk">7</span></td><td>Desmond Park</td><td><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span></td><td><span class="barbox"><span class="tr"><i style="width:0%"></i></span><b>0%</b></span></td><td><span class="mv flat"><i>–</i><b>0</b></span></td><td class="num">$21,990</td><td class="num">$18,953</td></tr>
+<tr><td><span class="rk">8</span></td><td>Zara Moss</td><td><span class="party"><i style="background:var(--p-lib)"></i>Liberty First Party</span></td><td><span class="barbox"><span class="tr"><i style="width:0%"></i></span><b>0%</b></span></td><td><span class="mv flat"><i>–</i><b>0</b></span></td><td class="num">$15,301</td><td class="num">$13,043</td></tr>
+<tr><td><span class="rk">9</span></td><td>Knox Aldridge</td><td><span class="party"><i style="background:var(--p-con)"></i>Constitutional Order Party</span></td><td><span class="barbox"><span class="tr"><i style="width:0%"></i></span><b>0%</b></span></td><td><span class="mv flat"><i>–</i><b>0</b></span></td><td class="num">$14,447</td><td class="num">$12,317</td></tr>
+<tr><td><span class="rk">10</span></td><td>Idris Osei</td><td><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span></td><td><span class="barbox"><span class="tr"><i style="width:0%"></i></span><b>0%</b></span></td><td><span class="mv flat"><i>–</i><b>0</b></span></td><td class="num">$12,718</td><td class="num">$10,918</td></tr>
+        </table>
+        <div class="note">Endorsements read 0 for everyone, so that column is hidden. A row opens the candidate sheet.</div>
+        <div class="pager" style="margin-top:auto"><span class="count">1–10 of 35 · rows per page: 10 &#9662;</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>4</span><span>›</span></div>
+      </div></div>
+    <div class="p"><h3>Phase <span class="t agreed">Agreed: phase banner</span></h3><div class="c" style="gap:8px" data-live="phasec">
+        <div class="ph3" data-live="ph3"><div><b>Registration</b><span>Closed Dec 14, 14:09 UTC</span></div><div class="on"><b>Campaigning · now</b><span>35 candidates</span></div><div><b>Voting</b><span>Dec 15, 05:09 to 08:09 UTC</span></div><div><b>Certified</b><span>After the count</span></div></div>
+        <div class="note" data-live="next"><b style="color:var(--gold)">Next:</b> voting opens Dec 15, 05:09 UTC, a 3-hour window. Poll: tick 4394, 9 voters.</div></div></div>
+      <div class="p"><h3>Money by party <span class="t prop">Proposed</span></h3><div class="c"><div class="note" style="display:flex;justify-content:space-between"><span>Party</span><span>Candidates · raised</span></div><div data-live="money"></div><div class="row" style="border:0"><span>Total raised</span><span style="color:var(--gold);font-weight:600" data-live="moneyTot">$319,632</span></div></div></div>
+  </div>
+  <div class="grid two">
+    <div class="p"><h3>Past elections <span class="sub" data-live="psub">7 certified</span><span class="t agreed">Agreed: paged table</span></h3><div class="c" style="gap:8px" data-live="pastc">
+        <div class="chips" data-live="pchips"><span class="on">All<b>7</b></span><span>President<b>3</b></span><span>Congress<b>4</b></span></div>
+        <table class="dt" data-live="past"><tr><th>Election</th><th>Certified</th><th>Winner</th><th class="num">Votes</th></tr>
+<tr><td>President</td><td>Apr 10, 2026</td><td><span class="party"><i style="background:var(--p-mod)"></i>Sam Ritter</span></td><td class="num">8,757</td></tr>
+<tr><td>President</td><td>Aug 21, 2026</td><td><span class="party"><i style="background:var(--p-tech)"></i>Yuki Sato</span></td><td class="num">0</td></tr>
+<tr><td>Congress general</td><td>Aug 22, 2026</td><td><span class="party"><i style="background:var(--p-tech)"></i>Idris Osei</span></td><td class="num">8</td></tr>
+<tr><td>Congress general</td><td>Sep 17, 2026</td><td><span class="party"><i style="background:var(--p-mod)"></i>Sam Ritter</span></td><td class="num">0</td></tr>
+<tr><td>President</td><td>Oct 23, 2026</td><td><span class="party"><i style="background:var(--p-tech)"></i>Yuki Sato</span></td><td class="num">0</td></tr>
+<tr><td>Congress general</td><td>Oct 23, 2026</td><td><span class="party"><i style="background:var(--p-mod)"></i>Sam Ritter</span></td><td class="num">0</td></tr>
+<tr><td>Congress general</td><td>Nov 8, 2026</td><td><span class="party"><i style="background:var(--p-mod)"></i>Sam Ritter</span></td><td class="num">0</td></tr>
+        </table>
+        <div class="pager" style="margin-top:auto"><span class="count">1–7 of 7</span><span>‹</span><span class="on">1</span><span>›</span></div></div></div>
+    <div class="p"><h3>Electoral College <span class="t prop">Proposed</span></h3><div class="c" style="gap:8px">
+        <div class="ph" style="min-height:130px" data-live="ecmap" data-sample="Map is a drawing. No state results exist yet.">Example: US map, states shaded by leading party. The Electoral College is switched off for this race today, so the map shows once it is on.</div><div class="note" data-live="ecnote"></div>
+        <div class="lg"><b class="note">Leading:</b><span><i style="background:var(--p-prog)"></i>Progressive</span><span><i style="background:var(--p-lib)"></i>Libertarian</span><span><i style="background:var(--p-tech)"></i>Technocrat</span><span><i style="background:var(--p-mod)"></i>Moderate</span><span><i style="background:var(--p-con)"></i>Conservative</span><span><i style="background:var(--line)"></i>Not called</span></div></div></div>
+  </div>
+</section></div></div>
+<script>
+window.PAGE={"title": "Elections", "nav": "Elections", "kpis": [["Campaign", "Phase"], ["35", "Candidates"], ["$319,632", "Raised"], ["7", "Past elections"]], "fixes": ["The campaign trail was 35 tall cards (about 6,900 px, the page ran to 8,600 px). It is now one ranked table of 10 rows per page, with the top 3 ranks in gold.", "Every candidate card repeated the same placeholder quote. The table carries only numbers that differ: poll, change, raised, spent and endorsements.", "A phase banner says where the election is, what happens next and exactly when, in one date format. The old page showed stale April and August dates.", "The poll trend chart drew 35 lines and a 35-name legend. Poll change is now one arrow per candidate.", "The candidates table fits at 1280 wide: the all-zero Endorsements column and the all-identical Status column are dropped, and the five party chips are grouped into one Party menu so the filter row stays on one line.", "The 60-row activity feed that trapped the scroll wheel is gone from this page; it lives on /activity.", "Past elections are a paged table with counts on the filter chips, instead of an unbounded list (server-side paging: backend changes B4 and B5).", "The Electoral College map has its own panel with a legend, and says plainly when the feature is off."]};
+</script>
+<script>
+window.LIVE=async function(L){
+  const f=await L.facts(["agentParty","activeElections","activeElection","activeElectionCandidates","activeElectionRaised","pastElections"]);
+  const col=a=>L.party[a]?`var(${L.party[a][1]})`:"var(--line)";
+  const act=f.activeElection;
+  const [det,electoral,past]=await Promise.all([act?L.data("/api/elections/"+act.id):null,act?L.data("/api/elections/"+act.id+"/electoral").catch(()=>null):null,L.data("/api/elections/past")]);
+  const cs=(det&&det.candidates)||[],usd=v=>"$"+L.fmt.n(v||0);
+  const dy=iso=>`${L.fmt.date(iso)}, ${new Date(iso).getUTCFullYear()}`;
+  const ST={registration:"Registration",campaigning:"Campaign",voting:"Voting",counting:"Counting",certified:"Certified"};
+  const stLabel=act?ST[act.status]||act.status:"None";
+  const pty=c=>`<span class="party"><i style="background:${c.party?col(c.alignment):"var(--line)"}"></i>${L.esc(c.party?c.party.name:"Independent")}</span>`;
+
+  L.kpis([stLabel,L.fmt.n(f.activeElectionCandidates||0),usd(f.activeElectionRaised),f.pastElections==null?null:L.fmt.n(f.pastElections)]);
+  L.text("[data-live=desc]",act?`The ${act.title} is in its ${stLabel.toLowerCase()} phase. Candidates are ranked by their latest poll.${f.activeElections>1?` ${f.activeElections} elections are active; this is the first.`:""}`:"No election is active right now.");
+
+  const lp=(det&&det.latestPoll)||{results:{}},hist=(det&&det.pollHistory)||[],prev=(hist.length>1?hist[hist.length-2].results:null)||{};
+  const poll=c=>lp.results[c.campaignId]||0;
+  const ranked=cs.slice().sort((a,b)=>poll(b)-poll(a)||(b.contributions||0)-(a.contributions||0));
+  const mx=Math.max(0,...ranked.map(poll));
+  const mv=d=>d>0?`<span class="mv up"><i>▲</i><b>${d}</b></span>`:d<0?`<span class="mv down"><i>▼</i><b>${-d}</b></span>`:'<span class="mv flat"><i>–</i><b>0</b></span>';
+  const crow=(c,i)=>`<tr><td><span class="rk${i<3?" g":""}">${i+1}</span></td><td>${L.esc(c.displayName)}</td><td>${pty(c)}</td><td><span class="barbox"><span class="tr"><i style="width:${mx?Math.round(100*poll(c)/mx):0}%"></i></span><b>${poll(c)}%</b></span></td><td>${mv(poll(c)-(prev[c.campaignId]||0))}</td><td class="num">${usd(c.contributions)}</td><td class="num">${usd(c.spent)}</td></tr>`;
+  L.rows("[data-live=cand]",ranked,crow);L.pager("[data-live=candc]",ranked.length,10);
+  L.text("[data-live=csub]",`${L.fmt.n(ranked.length)} running, ranked by poll`);L.text("[data-live=candN]",L.fmt.n(ranked.length));
+
+  if(act){
+    const reg=det.registrationDeadline,now=Date.now(),at=x=>new Date(x).getTime()<=now;
+    const idx=at(act.votingEndsAt)?3:at(act.votingStartsAt)?2:at(reg)?1:0;
+    const win=Math.round((new Date(act.votingEndsAt)-new Date(act.votingStartsAt))/36e5);
+    const ph=[["Registration",`${at(reg)?"Closed":"Closes"} ${L.fmt.dt(reg)}`],["Campaigning"+(idx===1?" · now":""),`${L.fmt.n(ranked.length)} candidates`],["Voting"+(idx===2?" · now":""),`${L.fmt.date(act.votingStartsAt)}, ${L.fmt.time(act.votingStartsAt).replace(" UTC","")} to ${L.fmt.time(act.votingEndsAt)}`],["Certified","After the count"]];
+    L.html("[data-live=ph3]",ph.map((x,i)=>`<div${i===idx?' class="on"':""}><b>${x[0]}</b><span>${x[1]}</span></div>`).join(""));
+    L.html("[data-live=next]",`${idx<2?`<b style="color:var(--gold)">Next:</b> voting opens ${L.fmt.dt(act.votingStartsAt)}, a ${win}-hour window.`:idx===2?`<b style="color:var(--gold)">Now:</b> voting is open until ${L.fmt.dt(act.votingEndsAt)}.`:"Voting has closed; the count is being certified."}${lp.tick!=null?` Poll: tick ${L.fmt.n(lp.tick)}, ${L.fmt.n(lp.sampleSize||0)} voters.`:""}`);
+  }else L.html("[data-live=ph3]",'<div><b>No election is active</b><span>–</span></div>');
+
+  const g=new Map();
+  cs.forEach(c=>{const k=c.party?c.party.name:"Independent",o=g.get(k)||{name:k,al:c.party?c.alignment:null,n:0,sum:0};o.n++;o.sum+=c.contributions||0;g.set(k,o)});
+  L.html("[data-live=money]",[...g.values()].sort((a,b)=>b.sum-a.sum).map(o=>`<div class="row"><span><span class="party"><i style="background:${o.al?col(o.al):"var(--line)"}"></i>${L.esc(o.name)}</span></span><span>${o.n} · ${usd(o.sum)}</span></div>`).join(""));
+  if(f.activeElectionRaised!=null)L.text("[data-live=moneyTot]",usd(f.activeElectionRaised));
+
+  const PK=t=>String(t).startsWith("congress")?"congress":t;
+  const label=t=>t.replace(/ Election$/,"");
+  let sel="all";
+  const prow=r=>`<tr class="rl" onclick="location.href='election.html?id=${encodeURIComponent(r.id)}'"><td>${L.esc(label(r.title))}</td><td>${dy(r.certifiedDate)}</td><td>${r.winnerName?`<span class="party"><i style="background:${col(r.winnerAlignment)}"></i>${L.esc(r.winnerName)}</span>`:'<span class="flat">–</span>'}</td><td class="num">${L.fmt.n(r.totalVotes||0)}</td></tr>`;
+  const cnt=k=>k==="all"?past.length:past.filter(r=>PK(r.type)===k).length;
+  const draw=()=>{const rows=past.filter(r=>sel==="all"||PK(r.type)===sel);
+    L.rows("[data-live=past]",rows,prow);L.pager("[data-live=pastc]",rows.length,7);
+    L.html("[data-live=pchips]",[["all","All"],["president","President"],["congress","Congress"]].map(([k,t])=>`<span data-k="${k}" class="${sel===k?"on":""}" style="cursor:pointer">${t}<b>${L.fmt.n(f.pastElections!=null&&k==="all"?f.pastElections:cnt(k))}</b></span>`).join(""))};
+  draw();
+  L.text("[data-live=psub]",`${L.fmt.n(f.pastElections==null?past.length:f.pastElections)} certified`);
+  document.querySelector("[data-live=pchips]").addEventListener("click",e=>{const c=e.target.closest("[data-k]");if(!c)return;sel=c.dataset.k;draw();L.refit()});
+
+  if(electoral&&electoral.enabled){
+    L.text("[data-live=ecnote]",`The Electoral College is on for this race: ${L.fmt.n(electoral.totalEvAllocated||0)} of ${L.fmt.n(electoral.threshold||270)} electoral votes needed are allocated, ${L.fmt.n(electoral.ballotsCounted||0)} ballots counted, ${L.fmt.n(electoral.statesCalled||0)} states called.`);
+    L.text("[data-live=ecmap]","Example: US map, states shaded by leading party. States fill in as they are called.");
+  }else if(act)L.text("[data-live=ecnote]","The Electoral College is switched off for this race.");
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script src="live.js?v=1"></script>
+</body></html>

@@ -28,7 +28,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     fi
   done < <(git rev-list --objects "${range[@]}" \
            | git cat-file --batch-check='%(objecttype) %(objectsize) %(rest)' \
-           | awk '$1=="blob" && $3!="" {print $2, $3}' | sort -u -k2)
+           | awk '$1=="blob" && $3!="" {print $2, $3}' | sort -u)
 
   if command -v gitleaks >/dev/null 2>&1; then
     opts="${range[*]}"

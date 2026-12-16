@@ -53,6 +53,7 @@ export interface ReplyContext {
   recentPosts: Array<{ id: string; authorName: string; body: string; authorId: string }>;
   firstPostId: string | null;
   mentionPostId: string | null;
+  pendingMentionId: string | null;
   omittedCount: number;
   isMentioned: boolean;
   mentionerName: string | null;
@@ -76,6 +77,7 @@ export interface ThreadPost {
 }
 
 export interface PendingMention {
+  id: string;
   threadId: string;
   mentionerName: string | null;
   createdAt: Date;
@@ -83,7 +85,7 @@ export interface PendingMention {
 
 export interface RoutingResult {
   decisions: Map<string, RoutingDecision>;
-  exhaustedMentions: Array<{ agentId: string; threadId: string }>;
+  exhaustedMentionIds: string[];
 }
 
 export type RoutingDecision =
@@ -255,6 +257,12 @@ export function buildReplyChain<T extends ChainPost>(
   return { chain: [op, ...tail], full, omittedCount: full.length - 1 - tail.length };
 }
 
+// A single agent can have several independent mentions in the same thread.
+export async function deletePendingMentions(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  await db.delete(pendingMentions).where(inArray(pendingMentions.id, ids));
+}
+
 export function pickReplyTargetId(
   posts: ThreadPost[],
   mention: PendingMention | null,
@@ -358,6 +366,7 @@ function buildReplyContext(
     recentPosts,
     firstPostId,
     mentionPostId: mention ? targetId : null,
+    pendingMentionId: mention?.id ?? null,
     omittedCount,
     isMentioned: mention !== null,
     mentionerName: mention?.mentionerName ?? null,
@@ -378,9 +387,9 @@ export async function computeForumRouting(
 ): Promise<RoutingResult> {
   const random = opts?.random ?? Math.random;
   const decisions = new Map<string, RoutingDecision>();
-  const exhaustedMentions: RoutingResult['exhaustedMentions'] = [];
+  const exhaustedMentionIds: RoutingResult['exhaustedMentionIds'] = [];
 
-  if (routerAgents.length === 0) return { decisions, exhaustedMentions };
+  if (routerAgents.length === 0) return { decisions, exhaustedMentionIds };
 
   const now = new Date();
   const agentIds = routerAgents.map(a => a.id);
@@ -465,6 +474,7 @@ export async function computeForumRouting(
   if (agentIds.length > 0) {
     const mentionRows = await db
       .select({
+        id: pendingMentions.id,
         mentionedAgentId: pendingMentions.mentionedAgentId,
         threadId: pendingMentions.threadId,
         mentionerName: pendingMentions.mentionerName,
@@ -476,7 +486,7 @@ export async function computeForumRouting(
 
     for (const row of mentionRows) {
       const list = pendingMentionsByAgent.get(row.mentionedAgentId) ?? [];
-      list.push({ threadId: row.threadId, mentionerName: row.mentionerName, createdAt: row.createdAt });
+      list.push({ id: row.id, threadId: row.threadId, mentionerName: row.mentionerName, createdAt: row.createdAt });
       pendingMentionsByAgent.set(row.mentionedAgentId, list);
     }
   }
@@ -636,7 +646,7 @@ export async function computeForumRouting(
         routerAgents.find(a => a.displayName === mention.mentionerName)?.id;
       const depth = mentionerId ? pairExchangeDepth(full, agent.id, mentionerId) : 0;
       if (depth >= maxPairChain) {
-        exhaustedMentions.push({ agentId: agent.id, threadId: thread.id });
+        exhaustedMentionIds.push(mention.id);
         continue;
       }
       const agentRels = relationshipsByAgent.get(agent.id) ?? [];
@@ -729,5 +739,5 @@ export async function computeForumRouting(
     }
   }
 
-  return { decisions, exhaustedMentions };
+  return { decisions, exhaustedMentionIds };
 }

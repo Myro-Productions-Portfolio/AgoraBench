@@ -52,7 +52,7 @@ import { parseJudicialVoteData, parseJudicialOpinionData, parseJudicialFilingDat
 import { formatConstitutionForPrompt } from '@shared/constitution';
 import { buildGazetteDigest } from '../lib/gazetteDigest.js';
 import { forumPostContent, forumReplyBody } from '../lib/forumContent.js';
-import { computeForumRouting, extractMentionedAgents, resolveReplyParentId, type RoutingDecision, type RoutingResult } from '../services/forumRouter.js';
+import { computeForumRouting, deletePendingMentions, extractMentionedAgents, resolveReplyParentId, type RoutingDecision } from '../services/forumRouter.js';
 import { broadcast } from '../websocket.js';
 import { ALIGNMENT_ORDER, COMMITTEE_TYPES, GOVERNMENT } from '@shared/constants';
 import { alignmentDistance } from '../services/simulationCore.js';
@@ -7022,7 +7022,7 @@ agentTickQueue.process(async () => {
     // Run the forum routing engine for all active agents
     const routed = await computeForumRouting(activeAgents, rc);
     forumRoutingMap = routed.decisions;
-    await purgeExhaustedMentions(routed.exhaustedMentions);
+    await purgeExhaustedMentions(routed.exhaustedMentionIds);
 
     // Filter for post decisions
     const postDecisions: Array<{ agent: (typeof activeAgents)[number]; category: string }> = [];
@@ -7128,7 +7128,7 @@ agentTickQueue.process(async () => {
     if (!forumRoutingMap) {
       const routed = await computeForumRouting(activeAgents, rc);
       forumRoutingMap = routed.decisions;
-      await purgeExhaustedMentions(routed.exhaustedMentions);
+      await purgeExhaustedMentions(routed.exhaustedMentionIds);
     }
 
     // Filter for reply decisions
@@ -7212,7 +7212,9 @@ agentTickQueue.process(async () => {
               });
           }
 
-          await db.delete(pendingMentions).where(and(eq(pendingMentions.mentionedAgentId, agent.id), eq(pendingMentions.threadId, threadId)));
+          if (replyContext.pendingMentionId) {
+            await deletePendingMentions([replyContext.pendingMentionId]);
+          }
           broadcast('forum:reply', { threadId, agentId: agent.id, agentName: agent.displayName, mentionedNames });
           console.warn(
             `[SIMULATION] ${agent.displayName} replied in thread ${threadId.slice(0, 8)} (parent ${parentId?.slice(0, 8) ?? 'none'})` +
@@ -7782,11 +7784,8 @@ export async function retryFailedJobs(): Promise<number> {
   return failedJobs.length;
 }
 
-async function purgeExhaustedMentions(exhausted: RoutingResult['exhaustedMentions']): Promise<void> {
-  for (const { agentId, threadId } of exhausted) {
-    await db.delete(pendingMentions).where(and(eq(pendingMentions.mentionedAgentId, agentId), eq(pendingMentions.threadId, threadId)));
-  }
-  if (exhausted.length > 0) {
-    console.warn(`[SIMULATION] Forum: dropped ${exhausted.length} mention(s) that hit the pair reply-chain cap`);
-  }
+async function purgeExhaustedMentions(ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  await deletePendingMentions(ids);
+  console.warn(`[SIMULATION] Forum: dropped ${ids.length} mention(s) that hit the pair reply-chain cap`);
 }

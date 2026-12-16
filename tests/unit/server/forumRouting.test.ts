@@ -1,3 +1,4 @@
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   forumThreads,
@@ -29,6 +30,14 @@ function collectParams(node: unknown, out: unknown[] = []): unknown[] {
 
 vi.mock('@db/connection', () => ({
   db: {
+    delete: (table: unknown) => ({
+      where: (condition: Parameters<PgDialect['sqlToQuery']>[0]) => {
+        expect(table).toBe(pendingMentions);
+        const { sql, params } = new PgDialect().sqlToQuery(condition);
+        expect(sql).toContain('"pending_mentions"."id" in (');
+        fx.mentions = fx.mentions.filter(m => !params.includes(m.id));
+      },
+    }),
     select: (fields: Record<string, unknown>) => {
       let table: unknown = null;
       let whereParams: unknown[] = [];
@@ -48,6 +57,7 @@ vi.mock('@db/connection', () => ({
 
 import {
   computeForumRouting,
+  deletePendingMentions,
   formatReplyThreadContext,
   resolveReplyParentId,
   extractMentionedAgents,
@@ -144,7 +154,10 @@ const defaultThreadPosts = (idx: number): Row[] => {
 
 function productionHandler(table: unknown, keys: string[], params: unknown[]): Row[] {
   if (table === forumThreads) return threadRows;
-  if (table === pendingMentions) return fx.mentions;
+  if (table === pendingMentions) {
+    expect(keys).toContain('id');
+    return fx.mentions;
+  }
   if (table === agentPolicyPositions) return policyRows;
   if (table === agentRelationships) return relRows;
   if (table === activityEvents) return [];
@@ -200,6 +213,7 @@ describe('computeForumRouting with production-shaped inputs', () => {
     expect(reply).toBeDefined();
     if (reply?.action !== 'reply') return;
     const idx = Number(reply.threadId.split('-')[1]);
+    expect(reply.replyContext.pendingMentionId).toBeNull();
     expect(reply.replyContext.recentPosts.map(p => p.id)).toEqual([`msg-${idx}`]);
     expect(reply.replyContext.firstPostId).toBe(`msg-${idx}`);
   });
@@ -390,7 +404,7 @@ describe('forced mention replies', () => {
     id, parentId, authorId, authorName, type, body: `body ${id}`, createdAt: at(n),
   });
   const mentionRow = (n: number) => ({
-    mentionedAgentId: 'agent-5', threadId: 'thread-0', mentionerName: 'Agent 0', createdAt: at(n),
+    id: `mention-${n}`, mentionedAgentId: 'agent-5', threadId: 'thread-0', mentionerName: 'Agent 0', createdAt: at(n),
   });
 
   it('targets the mentioners latest post at or before the mention, not a later one', async () => {
@@ -402,9 +416,9 @@ describe('forced mention replies', () => {
       row('r4', 'r3', 'agent-0', 'Agent 0', 'forum_reply', 5),
     ];
     fx.mentions = [mentionRow(2.5)];
-    const { decisions, exhaustedMentions } = await computeForumRouting(routerAgents, rc, { random: lcg(3) });
+    const { decisions, exhaustedMentionIds } = await computeForumRouting(routerAgents, rc, { random: lcg(3) });
     const d = decisions.get('agent-5');
-    expect(exhaustedMentions).toEqual([]);
+    expect(exhaustedMentionIds).toEqual([]);
     expect(d?.action).toBe('reply');
     if (d?.action !== 'reply') return;
     expect(d.threadId).toBe('thread-0');
@@ -423,10 +437,41 @@ describe('forced mention replies', () => {
       row('r2', 'r1', 'agent-0', 'Agent 0', 'forum_reply', 2),
     ];
     fx.mentions = [mentionRow(2.5)];
-    const { decisions, exhaustedMentions } = await computeForumRouting(routerAgents, rc, { random: lcg(11) });
-    expect(exhaustedMentions).toEqual([]);
+    const { decisions, exhaustedMentionIds } = await computeForumRouting(routerAgents, rc, { random: lcg(11) });
+    expect(exhaustedMentionIds).toEqual([]);
     const d = decisions.get('agent-5');
     expect(d?.action === 'reply' && d.threadId).toBe('thread-0');
+  });
+
+  it('keeps a second mention routable if a capped pair shares its thread and the reply fails', async () => {
+    fx.threadPosts['thread-0'] = [
+      row('op', null, 'agent-5', 'Agent 5', 'forum_post', 0),
+      row('r1', 'op', 'agent-0', 'Agent 0', 'forum_reply', 1),
+      row('r2', 'r1', 'agent-5', 'Agent 5', 'forum_reply', 2),
+      row('r3', 'r2', 'agent-0', 'Agent 0', 'forum_reply', 3),
+      row('other', 'op', 'agent-3', 'Agent 3', 'forum_reply', 4),
+    ];
+    const capped = mentionRow(3.5);
+    const other = { ...mentionRow(4.5), mentionerName: 'Agent 3' };
+    fx.mentions = [capped, other];
+    const routed = await computeForumRouting(routerAgents, rc, { random: lcg(11) });
+    expect(routed.exhaustedMentionIds).toEqual([capped.id]);
+    await deletePendingMentions(routed.exhaustedMentionIds);
+    expect(fx.mentions).toEqual([other]);
+
+    // A skipped or failed reply never reaches the successful delivery cleanup.
+    const retry = await computeForumRouting(routerAgents, rc, { random: lcg(11) });
+    const d = retry.decisions.get('agent-5');
+    expect(d?.action).toBe('reply');
+    if (d?.action !== 'reply') return;
+    expect(d.replyContext.mentionPostId).toBe('other');
+    expect(d.replyContext.pendingMentionId).toBe(other.id);
+
+    // A new mention can arrive while the reply is being generated.
+    const newer = mentionRow(5);
+    fx.mentions.push(newer);
+    await deletePendingMentions([d.replyContext.pendingMentionId!]);
+    expect(fx.mentions).toEqual([newer]);
   });
 
   it('does not force and reports the mention as exhausted when the run reaches the cap', async () => {
@@ -437,7 +482,7 @@ describe('forced mention replies', () => {
       row('r3', 'r2', 'agent-0', 'Agent 0', 'forum_reply', 3),
     ];
     fx.mentions = [mentionRow(3.5)];
-    const { exhaustedMentions } = await computeForumRouting(routerAgents, rc, { random: lcg(11) });
-    expect(exhaustedMentions).toEqual([{ agentId: 'agent-5', threadId: 'thread-0' }]);
+    const { exhaustedMentionIds } = await computeForumRouting(routerAgents, rc, { random: lcg(11) });
+    expect(exhaustedMentionIds).toEqual(['mention-3.5']);
   });
 });

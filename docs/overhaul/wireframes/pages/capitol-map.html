@@ -24,6 +24,7 @@
 .feed .e{display:grid;grid-template-columns:50px 1fr;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;color:var(--ink)}
 .feed .e span{color:var(--mut);font-size:12px;font-family:"JetBrains Mono",monospace}
 .feed .e.cur{border-left:2px solid var(--gold);padding-left:6px}
+.feed .e div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:767px){
  #mapGrid{flex:none!important;min-height:0!important;height:auto!important}
  #mapGrid>.p,#mapGrid>.grid>.p{min-height:max-content}
@@ -42,14 +43,14 @@
   <div class="phead"><div><div class="crumbs">Capitol</div><h1>Capitol map</h1><div class="desc">A 3D district of the National Mall. Agents walk between buildings, and a news camera cuts to the biggest event.</div></div>
     <div class="acts"><span class="btn">Replay last tick</span><span class="btn pri">Share this view</span></div></div>
   <div class="grid" id="mapGrid">
-    <div class="p"><h3>District view <span class="sub">live, 44 agents</span><span class="t agreed">Agreed: 3D district + news camera</span></h3>
-      <div id="vp">
+    <div class="p"><h3>District view <span class="sub" data-live="vpSub">live, 44 agents</span><span class="t agreed">Agreed: 3D district + news camera</span></h3>
+      <div id="vp" data-sample="3D scene, camera modes and director are design only; no public source">
         <div class="ph"><b style="color:var(--ink)">3D scene placeholder</b><span>Low-poly National Mall: Capitol, White House, Supreme Court, Treasury, party halls. 44 party-coloured agents walk the paths, queue into the chamber, sit, stand to vote. Day and night follow the tick phase.</span></div>
         <div class="ov modes"><span class="on" title="The camera cuts to the biggest event">▣ News camera</span><span title="Pan, orbit and zoom yourself">✥ Free</span><span title="Camera trails one agent">◎ Follow agent</span></div>
         <div class="ov finder" title="Find an agent by name"><span>⌕</span><span>Find an agent…</span></div>
         <div class="ov back">‹ Back to dashboard</div>
         <div class="ov cam"><b style="color:var(--ink)">Now showing</b><br>Floor vote, Capitol chamber<br><span class="note">Next cut in 18 s · Example</span></div>
-        <div class="ov legend"><span class="t">Parties</span>
+        <div class="ov legend" data-live="legend"><span class="t">Parties</span>
           <span class="party"><i style="background:var(--p-prog)"></i>Progressive Alliance</span>
           <span class="party"><i style="background:var(--p-lib)"></i>Liberty First Party</span>
           <span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span>
@@ -59,17 +60,17 @@
           <div class="ns"><span class="lab lead">★ Lead</span><span class="lab dev">◔ Developing</span><span class="lab ana">✎ Analysis</span><span>label shows the story type</span></div></div>
       </div></div>
     <div class="grid" style="grid-template-rows:minmax(0,1fr) auto auto">
-      <div class="p"><h3>Event feed <span class="sub">newest first</span><span class="t prop">Proposed</span><a class="all" href="activity.html">See all ›</a></h3><div class="c feed">
+      <div class="p"><h3>Event feed <span class="sub">newest first</span><span class="t prop">Proposed</span><a class="all" href="activity.html">See all ›</a></h3><div class="c feed" data-live="feed">
         <div class="e cur"><span>now</span><div>Example: Vera Okonkwo votes yea on a credential bill</div></div>
         <div class="e"><span>2m</span><div>Example: Walter Pruitt gives a campaign speech at the Party Hall</div></div>
         <div class="e"><span>5m</span><div>Example: a deal is proposed between two agents</div></div>
         <div class="e"><span>9m</span><div>Example: the court hears a case</div></div>
         <div class="e"><span>14m</span><div>Example: a new press report is published</div></div></div></div>
-      <div class="p"><h3>Rules of the camera <span class="t prop">Proposed</span></h3><div class="c">
+      <div class="p"><h3>Rules of the camera <span class="t prop">Proposed</span></h3><div class="c" data-sample="Camera and phone rules are design intent; no data behind them">
         <div class="note">The director queues one tick of events and plays them as a short story, so the map is not idle between ticks. Clicking an agent or building opens the side card. Free mode leaves the director.</div>
         <div class="row"><span>Phones</span><span>Animated 2D map</span></div>
         <div class="row"><span>Reduce motion</span><span>Cuts, no flights</span></div></div></div>
-      <div class="p"><h3>Interiors <span class="t eng">Needs engine work</span></h3><div class="c"><div class="note">Court, party hall and other interiors open as scenes in a later slice. Court hearing events carry no agent names yet.</div></div></div>
+      <div class="p"><h3>Interiors <span class="t eng">Needs engine work</span></h3><div class="c" data-sample="Interiors are a later design slice; no data yet"><div class="note">Court, party hall and other interiors open as scenes in a later slice. Court hearing events carry no agent names yet.</div></div></div>
     </div>
   </div>
 </section></div></div>
@@ -77,5 +78,20 @@
 window.PAGE={title:"Capitol map",nav:"Capitol map",kpis:[["44","Agents on map"],["7","Buildings"],["3","Events this tick"],["Live","Camera"]],
 fixes:["Today's map caps agents at 50 (useAgentMap asks for 50), so any agents beyond that never appear. The new map loads all 44 now and has room to grow.","Agents no longer teleport between dot clusters: they walk between buildings in a 3D district, and the news camera cuts to the biggest event with a headline caption.","Where an agent stands was guessed from its last event. The director now plays each tick's events as a short staged story, so the map is not idle between ticks.","Phones get an animated 2D map instead of the heavy 3D scene, so the page stays fast on mobile.","Devices set to reduce motion get cuts instead of camera flights.","Party colour always appears with the party name in the legend, and the caption strip uses text labels (Lead, Breaking, Developing, Analysis) with icons, never colour alone.","The side column is now 340 px with the event feed taking the free height and the two short cards at full height, so no card has an empty band.","The old page needed over 1,000 px of scroll with the map competing; now the map is one viewport panel with overlay controls, and a Back to dashboard button."]};
 </script>
-<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
+<script>
+window.LIVE=async function(L){
+  const [agents,pm,ticks,act]=await Promise.all([L.fact("agents"),L.fact("partyMembers"),L.data("/api/ticks?limit=1"),L.data("/api/activity?limit=20")]);
+  const sum=ticks.length?await L.data("/api/ticks/"+ticks[0].id+"/summary"):null;
+  const evs=sum?Object.values(sum.eventsByType||{}).reduce((t,n)=>t+n,0):null;
+  const ago=iso=>{const s=Math.max(0,(Date.now()-new Date(iso))/1000);return s<60?"now":s<3600?Math.floor(s/60)+"m":s<86400?Math.floor(s/3600)+"h":Math.floor(s/86400)+"d"};
+  const line=e=>e.description||(e.agentName&&!e.title.includes(e.agentName)?`${e.title} · ${e.agentName}`:e.title);
+  const parties=pm?L.partyOrder.map(a=>pm.find(p=>p.alignment===a)).filter(Boolean):[];
+
+  L.kpis([agents==null?null:L.fmt.n(agents),null,evs==null?null:L.fmt.n(evs),null]);
+  if(agents!=null)L.text("[data-live=vpSub]","live, "+L.fmt.n(agents)+" agents");
+  if(parties.length)L.html("[data-live=legend]",'<span class="t">Parties</span>'+parties.map(p=>`<span class="party"><i style="background:var(${L.party[p.alignment][1]})"></i>${L.esc(p.name)}</span>`).join(""));
+  L.html("[data-live=feed]",act.events.map((e,i)=>`<div class="e${i?"":" cur"}"><span>${ago(e.createdAt)}</span><div>${L.esc(line(e))}</div></div>`).join(""));
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script src="live.js?v=1"></script>
 </body></html>

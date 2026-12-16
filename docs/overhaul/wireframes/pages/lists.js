@@ -10,7 +10,13 @@ document.querySelectorAll("span.mv").forEach(m=>{const t=m.previousSibling;if(t&
 
 const MIN_ITEMS=5,MIN_SHOWN=3;
 const body=document.getElementById("body");if(!body)return;
+const AB=window.AB;
+const settled=()=>!AB||AB.done;
 const shown=r=>r.style.display!=="none";
+// Binary searches over a monotone test, so a long list costs a few reflows instead of one per row.
+// firstOk: smallest k in [lo,hi] with ok(k) (false below, true above), hi when none. lastOk: largest k with ok(k) (true below, false above), lo when none.
+function firstOk(lo,hi,ok){while(lo<hi){const m=(lo+hi)>>1;if(ok(m))hi=m;else lo=m+1}return lo}
+function lastOk(lo,hi,ok){while(lo<hi){const m=(lo+hi+1)>>1;if(ok(m))lo=m;else hi=m-1}return lo}
 const over=c=>c.scrollHeight>c.clientHeight+1;
 const need=(p,c)=>[...p.children].reduce((t,k)=>t+(k===c?c.scrollHeight:k.offsetHeight),0)+2;
 
@@ -46,7 +52,9 @@ function reset(l){
 function render(l){
   const n=l.items.length,s=l.size,localPages=Math.ceil(n/s),lp=(l.page-1)%localPages,a=lp*s;
   l.items.forEach((r,i)=>r.style.display=(i>=a&&i<a+s)?"":"none");
-  for(let i=Math.min(a+s,n)-1;i>a&&over(l.c);i--)l.items[i].style.display="none";
+  const end=Math.min(a+s,n);
+  const cut=k=>{for(let i=a+1;i<end;i++)l.items[i].style.display=i<k?"":"none"};
+  cut(lastOk(a+1,end,k=>{cut(k);return !over(l.c)}));
   const pages=Math.ceil(l.total/s),p=l.page,from=(p-1)*s+1,to=Math.min(p*s,l.total);
   const nums=[...new Set([1,p-1,p,p+1,pages].filter(x=>x>=1&&x<=pages))].sort((x,y)=>x-y);
   let h=`<span class="count">${from.toLocaleString()}–${to.toLocaleString()} of ${l.total.toLocaleString()}</span><span data-p="${p-1}" class="${p===1?"dis":""}">‹</span>`;
@@ -69,13 +77,14 @@ function run(){
   kids.forEach(k=>{if(live.some(l=>k.contains(l.p))){k.style.minHeight=k.offsetHeight+"px";k.style.flex="1 1 0"}});
   // 2. Give the lists every row that fits: inside their panel, and without making the body scroll more than it must.
   live.forEach(l=>l.items.forEach(r=>r.style.display=""));
-  live.forEach(l=>{let s=l.items.length;while(s>MIN_SHOWN&&over(l.c)){s--;l.items[s].style.display="none"}});
+  live.forEach(l=>{const n=l.items.length;const show=k=>l.items.forEach((r,i)=>r.style.display=i<k?"":"none");show(lastOk(Math.min(MIN_SHOWN,n),n,k=>{show(k);return !over(l.c)}))});
   const target=Math.max(body.clientHeight,floor);
-  let guard=500;
-  while(body.scrollHeight>target+1&&guard--){
-    const x=live.map(l=>({l,v:l.items.filter(shown).length})).filter(x=>x.v>MIN_SHOWN).sort((a,b)=>b.v-a.v)[0];
-    if(!x)break;const vis=x.l.items.filter(shown);vis[vis.length-1].style.display="none";
-  }
+  const cnt=live.map(l=>l.items.filter(shown).length),steps=[];
+  for(let g=500;g--;){let b=-1;cnt.forEach((v,i)=>{if(v>MIN_SHOWN&&(b<0||v>cnt[b]))b=i});if(b<0)break;cnt[b]--;steps.push(b)}
+  const base=live.map(l=>l.items.filter(shown).length);
+  const apply=k=>{const c=base.slice();for(let i=0;i<k;i++)c[steps[i]]--;live.forEach((l,j)=>l.items.forEach((r,i)=>{if(i<base[j])r.style.display=i<c[j]?"":"none"}))};
+  const cut=firstOk(0,steps.length,k=>{apply(k);return body.scrollHeight<=target+1});
+  apply(cut);
   // 3. A pager only where rows are hidden or the full list is longer than what the page holds.
   live.forEach(l=>{
     if(l.feed)return;
@@ -89,13 +98,15 @@ function run(){
 }
 let busy=false;
 function layoutAll(){if(busy)return;busy=true;try{run()}catch(e){console.error("lists.js",e)}finally{busy=false}}
-let lastW=-1,lastH=-1;
-new ResizeObserver(()=>{const w=Math.round(body.clientWidth),h=Math.round(body.clientHeight);if(w===lastW&&h===lastH)return;lastW=w;lastH=h;layoutAll()}).observe(body);
+let lastW=-1,lastH=-1,rt;
+const size=()=>{lastW=Math.round(body.clientWidth);lastH=Math.round(body.clientHeight)};
+const refit=()=>{L.forEach(reset);L=[];layoutAll();size()};
+const later=()=>{clearTimeout(rt);rt=setTimeout(()=>{layoutAll();size()},100)};
+new ResizeObserver(()=>{if(!settled())return;const w=Math.round(body.clientWidth),h=Math.round(body.clientHeight);if(w===lastW&&h===lastH)return;later()}).observe(body);
 body.addEventListener("click",e=>{if(e.target.closest(".pager"))return;setTimeout(layoutAll,30)});
 window.fitLists=layoutAll;
-window.refitLists=()=>{L.forEach(reset);L=[];layoutAll()};
-if(window.setFrame){const sf=window.setFrame;window.setFrame=(w,h)=>{sf(w,h);layoutAll()}}
-window.addEventListener("load",()=>setTimeout(layoutAll,0));
-if(document.fonts)document.fonts.ready.then(()=>setTimeout(layoutAll,0));
-setTimeout(layoutAll,300);
+window.refitLists=()=>{if(settled())refit()};
+if(window.setFrame){const sf=window.setFrame;window.setFrame=(w,h)=>{sf(w,h);if(settled())later()}}
+if(AB)AB.fit=refit;
+else{window.addEventListener("load",()=>setTimeout(layoutAll,0));if(document.fonts)document.fonts.ready.then(()=>setTimeout(layoutAll,0));setTimeout(layoutAll,300)}
 })();

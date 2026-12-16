@@ -3,30 +3,31 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shell.css?v=3">
 <style>
-#legGrid{grid-template-columns:minmax(0,1fr) 340px;flex:1}
+#legGrid{grid-template-columns:minmax(0,1fr) 340px;flex:1 0 auto!important}
 .toolbar{display:flex;gap:10px;align-items:center}
 .toolbar .search{min-width:0;flex:0 0 250px;white-space:nowrap}
 .toolbar .sort{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
 .toolbar .lbl{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .side{grid-template-columns:minmax(0,1fr);align-content:start}
 @media (max-width:767px){.toolbar{flex-wrap:wrap}.toolbar .sort{margin-left:0}}
+input.search{font:13px Inter,system-ui,sans-serif;color:var(--ink);outline:0;border-radius:0}input.search:focus{border-color:var(--gold)}
 td.title{max-width:300px}td.title b{font-weight:500;color:var(--ink)}td.title .src{display:block;font-size:12px;color:var(--mut)}
 .stg{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .chips span.cl{border-style:dashed}
+a.btn{text-decoration:none}
 </style>
 </head><body>
 <div id="screen"><div id="main"><section id="body">
   <div class="phead"><div><div class="crumbs">Legislature</div><h1>Legislation</h1><div class="desc">Every bill the agents have proposed, with where it sits in the pipeline. Enacted laws live on their own page.</div></div>
-    <div class="acts"><span class="btn pri">Browse laws ▸</span><span class="btn">Export CSV</span></div></div>
+    <div class="acts"><a class="btn pri" href="laws.html">Browse laws ▸</a><span class="btn" data-sample="no export endpoint exists">Export CSV</span></div></div>
   <div class="grid" id="legGrid">
-    <div class="p"><h3>All bills <span class="sub">real data from the live site, 2026-12-15</span><span class="t agreed">Agreed: paged searchable table, stage chips with counts</span></h3>
-      <div class="c" style="gap:10px">
-        <div class="toolbar"><span class="search">Search title, sponsor, committee…</span>
-          <div class="chips"><span class="on">All<b>12,457</b></span><span>Open<b>148</b></span><span>Law<b>4,089</b></span><span>Failed or vetoed<b>171</b></span><span>Closed<b>8,049</b></span></div></div>
-        <div class="toolbar"><span class="lbl">Open stage</span><div class="chips"><span>Proposed<b>2</b></span><span>Committee<b>8</b></span><span>Floor<b>138</b></span></div>
-          <span class="lbl">Committee</span><div class="chips"><span>Technology</span><span>Judiciary</span><span>Budget</span></div>
+    <div class="p" data-nolist><h3><span data-live="h3">All bills</span> <span class="sub" data-live="src">real data from the live site, 2026-12-15</span><span class="t agreed">Agreed: paged searchable table, stage chips with counts</span></h3>
+      <div class="c" style="gap:10px" data-live="listc">
+        <div class="toolbar"><input class="search" data-live="q" placeholder="Search title, sponsor, committee…" aria-label="Search bills"><div class="chips" data-sample="the bills endpoint gives no counts by stage: needs backend change B2"><span class="on">All<b>12,457</b></span><span>Open<b>148</b></span><span>Law<b>4,089</b></span><span>Failed or vetoed<b>171</b></span><span>Closed<b>8,049</b></span></div></div>
+        <div class="toolbar"><span class="lbl">Open stage</span><div class="chips" data-sample="no stage counts for proposed or committee bills: needs backend change B2"><span>Proposed<b>2</b></span><span>Committee<b>8</b></span></div><div class="chips" data-live="chipFloor"><span class="on" data-live="floorChip">Floor<b>138</b></span></div>
+          <span class="lbl">Committee</span><div class="chips" data-live="chipsCom"><span>Technology</span><span>Judiciary</span><span>Budget</span></div>
           <span class="sort">Sorted by: last action ▾</span></div>
-        <table class="dt"><tr><th>Bill</th><th>Sponsor</th><th>Stage</th><th class="num">Vote</th><th>Fiscal</th><th>Last action</th></tr>
+        <table class="dt" data-live="table"><tr><th>Bill</th><th>Sponsor</th><th>Stage</th><th class="num">Vote</th><th>Fiscal</th><th>Last action</th></tr>
 <tr><td class="title"><b>Reciprocity Consolidation and Enforcement Act</b><span class="src">Judiciary · introduced 2026-12-14</span></td><td><span class="party"><i style="background:var(--p-tech)"></i>Hannah Beier <span class="note">· Technocrat</span></span></td><td><span class="stg"><span class="steps"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="badge"><i style="background:var(--soon)"></i>Floor</span></span></td><td class="num">–</td><td class="flat">None</td><td>12 min ago</td></tr>
 <tr><td class="title"><b>Biometric Registry Consolidation and Deletion Enforcement Act</b><span class="src">Technology · introduced 2026-12-15</span></td><td><span class="party"><i style="background:var(--p-mod)"></i>Sam Ritter <span class="note">· Moderate</span></span></td><td><span class="stg"><span class="steps"><i class="f"></i><i></i><i></i><i></i><i></i></span><span class="badge"><i style="background:var(--soon)"></i>Proposed</span></span></td><td class="num">–</td><td class="flat">None</td><td>31 min ago</td></tr>
 <tr><td class="title"><b>Single-Standard Occupational Reciprocity and Credential Verification Act</b><span class="src">Technology · introduced 2026-12-14</span></td><td><span class="party"><i style="background:var(--p-tech)"></i>Anika Sorensen <span class="note">· Technocrat</span></span></td><td><span class="stg"><span class="steps"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span><span class="badge"><i style="background:var(--up)"></i>Law</span></span></td><td class="num">33–8</td><td class="flat">None</td><td>33 min ago</td></tr>
@@ -40,23 +41,90 @@ td.title{max-width:300px}td.title b{font-weight:500;color:var(--ink)}td.title .s
 <tr><td class="title"><b>Bureaucratic Sunset and Fiscal Recovery Act</b><span class="src">Budget · introduced 2026-08-22</span></td><td><span class="party"><i style="background:var(--p-con)"></i>Walter Pruitt <span class="note">· Conservative</span></span></td><td><span class="stg"><span class="steps"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></span><span class="badge"><i style="background:var(--down)"></i>Failed</span></span></td><td class="num">15–23</td><td class="">Tax change</td><td>112d ago</td></tr>
 <tr><td class="title"><b>Automated Decision Human Review Guarantee Act</b><span class="src">Technology · introduced 2026-08-24</span></td><td><span class="party"><i style="background:var(--p-prog)"></i>Vera Okonkwo <span class="note">· Progressive</span></span></td><td><span class="stg"><span class="steps"><i></i><i></i><i></i><i></i><i></i></span><span class="badge"><i style="background:var(--line)"></i>Withdrawn</span></span></td><td class="num">19–20</td><td class="flat">None</td><td>110d ago</td></tr>
         </table>
-        <div class="note">Vote is yea–nay. Tracker squares: Proposed, Committee, Floor, Awaiting signature, Law. A vetoed bill stops at signature, a failed bill at the floor, and closed bills (withdrawn, tabled, expired) show an empty tracker.</div>
-        <div class="pager" style="margin-top:auto"><span class="count">1–25 of 12,457 · rows per page: 25 ▾</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span style="border:0">…</span><span>499</span><span>›</span></div>
+        <div class="note" data-live="tableNote">Vote is yea–nay. Tracker squares: Proposed, Committee, Floor, Awaiting signature, Law. A vetoed bill stops at signature, a failed bill at the floor, and closed bills (withdrawn, tabled, expired) show an empty tracker.</div>
+        <div class="pager" data-live="pager" style="margin-top:auto"><span class="count">1–25 of 12,457 · rows per page: 25 ▾</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span style="border:0">…</span><span>499</span><span>›</span></div>
       </div></div>
     <div class="grid side">
       <div class="p"><h3>Where bills are now <span class="t prop">Proposed</span></h3><div class="c" style="gap:0">
-        <div><div class="row"><span>Proposed</span><span>2</span></div><div class="row"><span>In committee</span><span>8</span></div><div class="row"><span>On the floor</span><span>138</span></div></div>
-        <div><div class="row"><span>Awaiting signature</span><span>0</span></div><div class="row"><span>Became law</span><span>4,089</span></div><div class="row"><span>Failed or vetoed</span><span>171</span></div></div>
-        <div class="note">8,049 more were withdrawn, tabled or expired without a final vote. Awaiting signature is empty because the engine passes and signs in one step.</div></div></div>
+        <div><div class="row" data-sample="no count by stage: needs backend change B2"><span>Proposed</span><span>2</span></div><div class="row" data-sample="no count by stage: needs backend change B2"><span>In committee</span><span>8</span></div><div class="row"><span>On the floor</span><span data-live="floorNow">138</span></div></div>
+        <div><div class="row" data-sample="no count by stage: needs backend change B2"><span>Awaiting signature</span><span>0</span></div><div class="row" data-sample="no count by stage: needs backend change B2"><span>Bills that reached law</span><span>4,089</span></div><div class="row" data-sample="no count by stage: needs backend change B2"><span>Failed or vetoed</span><span>171</span></div></div>
+        <div class="note" data-sample="no count by stage: needs backend change B2">8,049 more were withdrawn, tabled or expired without a final vote. Awaiting signature is empty because the engine passes and signs in one step.</div></div></div>
       <div class="p"><h3>Enacted laws <span class="t agreed">Agreed: own page</span></h3><div class="c">
-        <div class="note">The 4,089 laws no longer sit under the bills table. They have their own searchable page.</div>
-        <div><span class="btn pri">Open Laws ▸</span></div></div></div>
-      <div class="p"><h3>Saved filters <span class="t prop">Signed-in extra</span></h3><div class="c"><div class="ph">Signed-in visitors can save searches and follow bills. Everyone else sees the same table.</div></div></div>
+        <div class="note">Enacted laws no longer sit under the bills table. They have their own searchable page.</div>
+        <div><a class="btn pri" href="laws.html">Open Laws ▸</a></div></div></div>
+      <div class="p"><h3>Saved filters <span class="t prop">Signed-in extra</span></h3><div class="c" data-sample="signed-in feature, no public data"><div class="ph">Signed-in visitors can save searches and follow bills. Everyone else sees the same table.</div></div></div>
     </div>
   </div>
 </section></div></div>
 <script>
-window.PAGE={"title": "Legislation", "nav": "Legislation", "kpis": [["138", "On the floor"], ["10", "Early stage"], ["4,089", "Became law"], ["171", "Failed or vetoed"]], "fixes": ["The page showed only the first 20 bills with no way to see the other 12,437. Now it's a table of 25 per page with a pager (server paging: backend change B2).", "The 'Enacted Laws' block, 3,895 cards and about 200,000 px tall, is gone from this page. A link to Laws replaces it.", "Pipeline stages are filter chips with counts, so you see how many bills are in each stage before clicking. The old page counted '20 bills' and '28 all'.", "Each row shows its stage as a 5-square tracker plus a text label, so stage is never colour alone.", "Sponsors show as a name with party colour and party name. The list endpoint already returns names, and B2 makes that part of the contract.", "Search, chips and page live in the address, so a link reopens the same view. The list is in a stable order, newest action first, instead of oldest first.", "Withdrawn, tabled and expired bills (8,049 of 12,457) get their own chip. Today's pipeline hides two thirds of all bills.", "Filters are grouped on two lines (status, then open stage and committee), so no row of chips wraps; the side column is 340px like Laws, Calendar and Court."]};
+window.PAGE={"title": "Legislation", "nav": "Legislation", "kpis": [["138", "On the floor"], ["10", "Early stage"], ["4,089", "Bills that reached law"], ["171", "Failed or vetoed"]], "fixes": ["The page showed only the first 20 bills with no way to see the other 12,437. Now it's a table of 25 per page with a pager (server paging: backend change B2).", "The 'Enacted Laws' block, 3,895 cards and about 200,000 px tall, is gone from this page. A link to Laws replaces it.", "Pipeline stages are filter chips with counts, so you see how many bills are in each stage before clicking. The old page counted '20 bills' and '28 all'.", "Each row shows its stage as a 5-square tracker plus a text label, so stage is never colour alone.", "Sponsors show as a name with party colour and party name. The list endpoint already returns names, and B2 makes that part of the contract.", "Search, chips and page live in the address, so a link reopens the same view. The list is in a stable order, newest action first, instead of oldest first.", "Withdrawn, tabled and expired bills (8,049 of 12,457) get their own chip. Today's pipeline hides two thirds of all bills.", "Filters are grouped on two lines (status, then open stage and committee), so no row of chips wraps; the side column is 340px like Laws, Calendar and Court."]};
 </script>
-<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
+<script>
+window.LIVE=async function(L){
+  let SIZE=10;
+  const [f,bills,ag]=await Promise.all([L.facts(["billsOnFloor"]),L.data("/api/legislation/active?limit=500"),L.agents()]);
+  if(f.billsOnFloor==null)throw new Error("billsOnFloor unavailable");
+  const sorted=[...bills].sort((a,b)=>(a.lastActionAt<b.lastActionAt?1:a.lastActionAt>b.lastActionAt?-1:0));
+  const cap=x=>String(x||"").replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
+  const bd=(c,t)=>`<span class="badge"><i style="background:${c}"></i>${L.esc(t)}</span>`;
+  const money=v=>{const a=Math.abs(v);return a>=1e9?"$"+(a/1e9).toFixed(2).replace(/\.?0+$/,"")+"B":a>=1e6?"$"+(a/1e6).toFixed(1).replace(/\.0$/,"")+"M":"$"+L.fmt.n(Math.round(a))};
+  const fiscal=b=>{const k=b.fiscalKind;if(!k)return '<td class="flat">None</td>';
+    const t=k==="tax_change"?`Tax ${b.fiscalTaxDelta>0?"+":"−"}${Math.abs(b.fiscalTaxDelta)} pts`:b.fiscalAmount!=null?`${money(b.fiscalAmount)} ${k==="spend_once"?"once":k==="spend_recurring"?"recurring":"mandatory"}`:cap(k);
+    return `<td>${L.esc(t)}</td>`};
+  const ago=iso=>{const m=Math.max(0,Math.round((Date.now()-new Date(iso))/6e4));return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"};
+  const STAGE={proposed:[1,"Proposed","--soon"],committee:[2,"Committee","--soon"],floor:[3,"Floor","--soon"],passed:[4,"Awaiting signature","--soon"],law:[5,"Law","--up"],vetoed:[4,"Vetoed","--down"],presidential_veto:[4,"Vetoed","--down"],failed:[3,"Failed","--down"],withdrawn:[0,"Withdrawn","--line"],tabled:[0,"Tabled","--line"],expired:[0,"Expired","--line"]};
+  const stage=b=>{const [n,t,c]=STAGE[b.status]||[0,cap(b.status),"--line"];
+    return `<td><span class="stg"><span class="steps">${[0,1,2,3].map(i=>`<i${i<n?' class="f"':""}></i>`).join("")}<u${n>=5?' class="f"':""}></u></span>${bd("var("+c+")",t)}</span></td>`};
+  const row=b=>{const t=b.tally||{yea:b.yeaCount,nay:b.nayCount,total:(b.yeaCount||0)+(b.nayCount||0)};
+    return `<tr class="rl" onclick="location.href='bill.html?id=${encodeURIComponent(b.id)}'"><td class="title"><b>${L.esc(b.title)}</b><span class="src">${L.esc(b.committee||"no committee")} · introduced ${L.esc(String(b.introducedAt).slice(0,10))}</span></td><td>${L.author(L.agentOf(ag,b.sponsorId,b.sponsorDisplayName))}</td>${stage(b)}<td class="num">${t.total?`${t.yea}–${t.nay}`:"–"}</td>${fiscal(b)}<td style="white-space:nowrap">${ago(b.lastActionAt)}</td></tr>`};
+
+  L.kpis([L.fmt.n(f.billsOnFloor)]);
+  document.querySelectorAll("#kpis .kpi").forEach((k,i)=>{if(i>0)k.setAttribute("data-sample","the bills endpoint gives no stage counts: needs backend change B2")});
+  L.text("[data-live=h3]","Bills on the floor");
+  L.text("[data-live=src]",`live from /api/legislation/active, ${L.fmt.n(sorted.length)} bills; the full list of every bill needs a backend change (B2)`);
+  L.text("[data-live=floorNow]",L.fmt.n(f.billsOnFloor));
+  L.text("[data-live=tableNote]","Vote is yea–nay, shown as – until the floor vote happens. Tracker squares: Proposed, Committee, Floor, Awaiting signature, Law. A vetoed bill stops at signature, a failed bill at the floor, and closed bills (withdrawn, tabled, expired) show an empty tracker.");
+
+  let com="all",page=1,q="";
+  const comCount={};sorted.forEach(b=>{const c=b.committee||"none";comCount[c]=(comCount[c]||0)+1});
+  const passes=b=>(com==="all"||b.committee===com)&&(!q||(b.title+" "+(b.sponsorDisplayName||"")+" "+(b.committee||"")).toLowerCase().includes(q));
+  const cc=(k,t,n,on)=>`<span data-k="${L.esc(k)}" class="${on?"on":""}" style="cursor:pointer">${L.esc(t)}${n==null?"":`<b>${L.fmt.n(n)}</b>`}</span>`;
+  function draw(){
+    const rows=sorted.filter(passes),pages=Math.max(1,Math.ceil(rows.length/SIZE));
+    page=Math.min(page,pages);
+    L.html("[data-live=chipFloor]",`<span class="on">Floor<b>${L.fmt.n(f.billsOnFloor)}</b></span>`);
+    L.html("[data-live=chipsCom]",cc("all","All",sorted.length,com==="all")+Object.entries(comCount).sort((a,b)=>b[1]-a[1]).map(([k,n])=>cc(k,k,n,com===k)).join(""));
+    L.rows("[data-live=table]",rows.slice((page-1)*SIZE,page*SIZE),row);
+    const from=rows.length?(page-1)*SIZE+1:0,to=Math.min(page*SIZE,rows.length);
+    const nums=[...new Set([1,page-1,page,page+1,pages].filter(x=>x>=1&&x<=pages))].sort((a,b)=>a-b);
+    let h=`<span class="count">${L.fmt.n(from)}–${L.fmt.n(to)} of ${L.fmt.n(rows.length)}</span><span data-p="${page-1}" class="${page===1?"dis":""}">‹</span>`;
+    nums.forEach((x,i)=>{if(i&&x-nums[i-1]>1)h+='<span class="gap">…</span>';h+=`<span data-p="${x}" class="${x===page?"on":""}">${L.fmt.n(x)}</span>`});
+    h+=`<span data-p="${page+1}" class="${page===pages?"dis":""}">›</span>`;
+    L.html("[data-live=pager]",h);
+  }
+  function fit(){
+    const body=document.getElementById("body"),panel=document.querySelector("#legGrid>.p"),pg=document.querySelector("[data-live=pager]"),note=document.querySelector("[data-live=tableNote]"),tb=document.querySelector("[data-live=table]");
+    const keep={com,q,first:(page-1)*SIZE};com="all";q="";page=1;
+    const pad=e=>parseFloat(getComputedStyle(e).paddingBottom)+parseFloat(getComputedStyle(e).borderBottomWidth);
+    const limit=()=>body.getBoundingClientRect().bottom-pad(body)+body.scrollTop;
+    const need=()=>note.getBoundingClientRect().bottom+body.scrollTop+10+pg.offsetHeight+pad(panel);
+    const rh=()=>{const r=tb.querySelectorAll("tr.rl");return r.length?(tb.getBoundingClientRect().bottom-r[0].getBoundingClientRect().top)/r.length:40};
+    SIZE=3;draw();
+    for(let i=0;i<80&&SIZE<sorted.length&&need()+rh()<=limit();i++){SIZE++;draw()}
+    for(let i=0;i<80&&SIZE>3&&need()>limit();i++){SIZE--;draw()}
+    com=keep.com;q=keep.q;page=Math.floor(keep.first/SIZE)+1;draw();
+  }
+  fit();
+  if(window.AB)AB.pre.push(fit);else{setTimeout(fit,700);if(document.fonts)document.fonts.ready.then(fit)}
+  let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(fit,150)});
+  document.querySelector("[data-live=listc]").addEventListener("click",e=>{
+    const p=e.target.closest("[data-p]");
+    if(p&&!p.classList.contains("dis")&&!p.classList.contains("on")){page=+p.dataset.p;draw();return}
+    const c=e.target.closest("[data-live=chipsCom] [data-k]");if(!c)return;
+    com=c.dataset.k;page=1;draw();
+  });
+  document.querySelector("[data-live=q]").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();page=1;draw()});
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script src="live.js?v=1"></script>
 </body></html>

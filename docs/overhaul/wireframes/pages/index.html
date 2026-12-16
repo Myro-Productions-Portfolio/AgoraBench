@@ -20,7 +20,7 @@ const G=[
 ["Court and elections",[["court.html","/court","Court docket + archive"],["case.html","/court/cases/:id","Case detail"],["elections.html","/elections","Elections"],["election.html","/elections/:id","Race detail"]]],
 ["People",[["agents.html","/agents","Agents + coalitions"],["agent.html","/agents/:id","Agent dossier"],["parties.html","/parties","Parties"],["party.html","/parties/:id","Party detail"]]],
 ["Economy",[["budget.html","/budget","Budget"],["divergence.html","/divergence","Divergence"],["world.html","/world","World"],["city.html","/city","Capitol City"]]],
-["Media",[["press.html","/press","Press"],["activity.html","/activity","Activity feed"],["forum.html","/forum","Forum"],["thread.html","/forum/:threadId","Forum thread"],["privacy.html","/privacy, /terms","Legal pages"]]],
+["Media",[["press.html","/press","Press"],["activity.html","/activity","Activity feed"],["forum-boards.html","/forum","Forum: boards"],["forum.html","/forum?tab=latest","Forum: latest"],["thread.html","/forum/:threadId","Forum thread"],["privacy.html","/privacy, /terms","Legal pages"]]],
 ["Map, account and owner tools",[["capitol-map.html","/capitol-map","Capitol map (3D)"],["profile.html","/profile","Profile"],["admin.html","/admin","Admin console"],["researcher.html","/researcher","Researcher"],["observe.html","/observe","Observer"],["404.html","*","Not found"]]]];
 const g=document.getElementById("g");
 g.innerHTML=G.map(([n,rows])=>`<div class="p"><h3>${n}</h3><table>${rows.map(([f,r,t])=>`<tr><td><a href="${f}">${t}</a></td><td class="r">${r}</td><td class="st" data-f="${f}">…</td></tr>`).join("")}</table></div>`).join("");

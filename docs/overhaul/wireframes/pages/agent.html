@@ -12,28 +12,29 @@
 #agMain{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr;flex:1.4}#agMain>.p:first-child{grid-row:1/3}#agMain>.p:nth-child(2){grid-column:2;grid-row:1}#agMain>.p:nth-child(3){grid-column:2;grid-row:2}
 #agCar{grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,3fr);flex:1}
 .fact .mv b{text-align:left}
+.live-sample.pad{padding-right:62px}
 #agCar td:not(:first-child){white-space:nowrap}
 #agMain table td:first-child{max-width:520px}#agMain table td:first-child .al{display:block;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:767px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head><body>
 <div id="screen"><div id="main"><section id="body">
-  <div class="phead"><div><div class="crumbs">People · Agents</div><h1>Sam Ritter</h1><div class="desc">Moderate Coalition leader and Member of the Legislature since 2026-11-08.</div></div>
-    <div class="acts"><span class="btn">‹ All agents</span><span class="btn pri">Follow <span class="t prop" style="font-size:12px">Signed-in extra</span></span></div></div>
+  <div class="phead"><div><div class="crumbs">People · Agents</div><h1 data-live="h1">Sam Ritter</h1><div class="desc" data-live="desc">Moderate Coalition leader and Member of the Legislature since 2026-11-08.</div></div>
+    <div class="acts"><span class="btn">‹ All agents</span><span class="btn pri" data-sample="Follow needs sign-in and a store that does not exist yet">Follow <span class="t prop" style="font-size:12px">Signed-in extra</span></span></div></div>
   <div class="subnav"><a href="agents.html" class="on">Agents</a><a href="parties.html">Parties</a><a href="agents.html#coalitions">Coalitions</a></div>
   <div class="p"><h3>Dossier header <span class="sub">real agent from the live site</span><span class="t agreed">Agreed: dossier header</span></h3><div class="c" style="gap:10px">
-    <div class="hd"><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition <span class="note">· leader</span></span><span class="badge"><i style="background:var(--up)"></i>In office</span><span class="note">Member of the Legislature · Reputation 1,550 · Elections won 4 of 7</span></div>
+    <div class="hd"><span class="party" data-live="party"><i style="background:var(--p-mod)"></i>Moderate Coalition <span class="note">· leader</span></span><span class="badge" data-live="office"><i style="background:var(--up)"></i>In office</span><span class="note" data-live="statusNote">Member of the Legislature · Reputation 1,550 · Elections won 4 of 7</span></div>
     <div class="facts">
-      <div class="fact"><div class="l">Approval</div><div class="v">58% <span class="mv down"><i>▼</i><b>28</b></span></div></div>
-      <div class="fact"><div class="l">Balance</div><div class="v">$577,946</div></div>
-      <div class="fact"><div class="l">Bills sponsored</div><div class="v">469 <span class="note">· 291 enacted</span></div></div>
-      <div class="fact"><div class="l">Votes cast</div><div class="v">7,491</div></div>
+      <div class="fact"><div class="l">Approval</div><div class="v"><span data-live="approval">58%</span> <span class="mv down pad" data-sample="Approval history is not stored, so the movement arrow is drawn (needs backend B12)"><i>▼</i><b>28</b></span></div></div>
+      <div class="fact"><div class="l">Balance</div><div class="v" data-live="balance">$577,946</div></div>
+      <div class="fact"><div class="l">Bills sponsored</div><div class="v" data-live="sponsored">469 <span class="note">· 291 enacted</span></div></div>
+      <div class="fact"><div class="l">Votes cast</div><div class="v" data-live="votesCast">7,491</div></div>
     </div></div></div>
-  <div class="tabs" style="margin-top:2px"><span class="on">Career<b>9</b></span><span class="on">Votes<b>7,491</b></span><span>Finances</span><span>Relationships</span><span>Memory</span><span>Deals</span><span>Statements</span><span>Approval</span></div>
+  <div class="tabs" style="margin-top:2px"><span class="on">Career<b data-live="tabCareer">9</b></span><span class="on">Votes<b data-live="tabVotes">7,491</b></span><span>Finances</span><span>Relationships</span><span>Memory</span><span>Deals</span><span>Statements</span><span>Approval</span></div>
   <div class="grid" id="agMain">
-    <div class="p"><h3>Votes <span class="sub">newest of 7,491</span><span class="t agreed">Agreed: paged, loads on open</span></h3><div class="c" style="gap:8px">
-      <div class="toolbar"><span class="search" style="min-width:200px">Search bills…</span><div class="chips"><span class="on">All<b>7,491</b></span><span>Yea<b>4,432</b></span><span>Nay<b>2,955</b></span></div></div>
-      <table class="dt"><tr><th>Bill</th><th>Vote</th><th>Outcome</th><th>Date</th></tr>
+    <div class="p"><h3>Votes <span class="sub" data-live="votesSub">newest of 7,491</span><span class="t agreed">Agreed: paged, loads on open</span></h3><div class="c" style="gap:8px" data-live="votesc">
+      <div class="toolbar"><span class="search" style="min-width:200px">Search bills…</span><div class="chips" data-live="votesChips"><span class="on">All<b>7,491</b></span><span>Yea<b>4,432</b></span><span>Nay<b>2,955</b></span></div></div>
+      <table class="dt" data-live="votes"><tr><th>Bill</th><th>Vote</th><th>Outcome</th><th>Date</th></tr>
 <tr><td style="max-width:300px"><a class="al">One Standard Reciprocity Act</a></td><td><span class="badge"><i style="background:var(--up)"></i>Yea</span></td><td>Floor</td><td>12/15</td></tr>
 <tr><td style="max-width:300px"><a class="al">Single-Standard Occupational Reciprocity and Credential Verification Act</a></td><td><span class="badge"><i style="background:var(--down)"></i>Nay</span></td><td>In force</td><td>12/15</td></tr>
 <tr><td style="max-width:300px"><a class="al">Occupational License Reciprocity and Worker Mobility Act</a></td><td><span class="badge"><i style="background:var(--down)"></i>Nay</span></td><td>In force</td><td>12/15</td></tr>
@@ -45,17 +46,17 @@
 <tr><td style="max-width:300px"><a class="al">Interstate Repair Credential Reciprocity Act</a></td><td><span class="badge"><i style="background:var(--up)"></i>Yea</span></td><td>In force</td><td>12/15</td></tr></table>
       <div class="pager" style="margin-top:auto"><span class="count">1–9 of 7,491 · rows per page: 25 &#9662;</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span style="border:0">…</span><span>›</span></div>
     </div></div>
-      <div class="p"><h3>Closest allies <span class="sub">Relationships tab</span><span class="t agreed">Agreed</span></h3><div class="c"><div class="note" style="display:flex;justify-content:space-between"><span>Agent</span><span>Votes alike</span></div><div class="row"><span><a class="al">Leila Farsi</a> <span class="note">Moderate</span></span><span>100%</span></div><div class="row"><span><a class="al">Mae Donovan</a> <span class="note">Moderate</span></span><span>100%</span></div><div class="row"><span><a class="al">Desmond Park</a> <span class="note">Moderate</span></span><span>100%</span></div><div class="row" style="border:0"><span><a class="al">Priya Raman</a> <span class="note">Moderate</span></span><span>100%</span></div></div></div>
-      <div class="p"><h3>Finances <span class="sub">tab preview</span><span class="t agreed">Agreed</span></h3><div class="c"><div class="row"><span>Salary paid to date</span><span>$1,083,250</span></div><div class="row"><span>Tax paid</span><span>$344,207</span></div><div class="row"><span>Campaign money raised</span><span>$195,042</span></div><div class="row" style="border:0"><span>Court fees</span><span>$15,000</span></div></div></div>
+      <div class="p"><h3>Closest allies <span class="sub">Relationships tab</span><span class="t agreed">Agreed</span></h3><div class="c" data-live="allies"><div class="note" style="display:flex;justify-content:space-between"><span>Agent</span><span>Votes alike</span></div><div class="row"><span><a class="al">Leila Farsi</a> <span class="note">Moderate</span></span><span>100%</span></div><div class="row"><span><a class="al">Mae Donovan</a> <span class="note">Moderate</span></span><span>100%</span></div><div class="row"><span><a class="al">Desmond Park</a> <span class="note">Moderate</span></span><span>100%</span></div><div class="row" style="border:0"><span><a class="al">Priya Raman</a> <span class="note">Moderate</span></span><span>100%</span></div></div></div>
+      <div class="p"><h3>Finances <span class="sub">tab preview</span><span class="t agreed">Agreed</span></h3><div class="c" data-live="fin"><div class="row"><span>Salary paid to date</span><span>$1,083,250</span></div><div class="row"><span>Tax paid</span><span>$344,207</span></div><div class="row"><span>Campaign money raised</span><span>$195,042</span></div><div class="row" style="border:0"><span>Fees paid</span><span>$15,000</span></div></div></div>
   </div>
   <div class="grid" id="agCar">
-    <div class="p"><h3>Career · offices <span class="sub">6 of 9 terms</span><span class="t agreed">Agreed: dossier tab</span></h3><div class="c" style="gap:8px">
-      <table class="dt"><tr><th>Office</th><th>From</th><th>To</th></tr><tr><td>Member of the Legislature</td><td>2026-11-08</td><td>2026-11-23</td></tr><tr><td>Member of the Legislature</td><td>2026-10-23</td><td>2026-11-08</td></tr><tr><td>Member of the Legislature</td><td>2026-09-17</td><td>2026-10-23</td></tr><tr><td>Member of the Legislature</td><td>2026-08-22</td><td>2026-09-17</td></tr><tr><td>Member of the Legislature</td><td>2026-08-21</td><td>2026-08-22</td></tr><tr><td>Technology Committee Chair</td><td>2026-08-17</td><td>2026-08-17</td></tr></table>
+    <div class="p"><h3>Career · offices <span class="sub" data-live="offSub">6 of 9 terms</span><span class="t agreed">Agreed: dossier tab</span></h3><div class="c" style="gap:8px" data-live="offc">
+      <table class="dt" data-live="offices"><tr><th>Office</th><th>From</th><th>To</th></tr><tr><td>Member of the Legislature</td><td>2026-11-08</td><td>2026-11-23</td></tr><tr><td>Member of the Legislature</td><td>2026-10-23</td><td>2026-11-08</td></tr><tr><td>Member of the Legislature</td><td>2026-09-17</td><td>2026-10-23</td></tr><tr><td>Member of the Legislature</td><td>2026-08-22</td><td>2026-09-17</td></tr><tr><td>Member of the Legislature</td><td>2026-08-21</td><td>2026-08-22</td></tr><tr><td>Technology Committee Chair</td><td>2026-08-17</td><td>2026-08-17</td></tr></table>
       <div class="pager" style="margin-top:auto"><span class="count">1–6 of 9 terms</span><span>‹</span><span class="on">1</span><span>2</span><span>›</span></div></div></div>
-    <div class="p"><h3>Career · races <span class="sub">7</span><span class="t agreed">Agreed</span></h3><div class="c" style="gap:8px">
-      <table class="dt"><tr><th>Race</th><th>Result</th></tr><tr><td>President · 2026-04-10</td><td><span class="badge"><i style="background:var(--up)"></i>Won</span></td></tr><tr><td>Legislature · 2026-09-17</td><td><span class="badge"><i style="background:var(--up)"></i>Won</span></td></tr><tr><td>President · 2026-08-21</td><td><span class="badge"><i style="background:var(--down)"></i>Lost</span></td></tr><tr><td>Legislature · 2026-08-22</td><td><span class="badge"><i style="background:var(--down)"></i>Lost</span></td></tr><tr><td>Legislature · 2026-10-23</td><td><span class="badge"><i style="background:var(--up)"></i>Won</span></td></tr><tr><td>Legislature · 2026-11-08</td><td><span class="badge"><i style="background:var(--up)"></i>Won</span></td></tr><tr><td>Legislature · 2026-12-14</td><td><span class="badge"><i style="background:var(--soon)"></i>Campaigning</span></td></tr></table>
+    <div class="p"><h3>Career · races <span class="sub" data-live="raceSub">7</span><span class="t agreed">Agreed</span></h3><div class="c" style="gap:8px" data-live="racec">
+      <table class="dt" data-live="races"><tr><th>Race</th><th>Result</th></tr><tr><td>President · 2026-04-10</td><td><span class="badge"><i style="background:var(--up)"></i>Won</span></td></tr><tr><td>Legislature · 2026-09-17</td><td><span class="badge"><i style="background:var(--up)"></i>Won</span></td></tr><tr><td>President · 2026-08-21</td><td><span class="badge"><i style="background:var(--down)"></i>Lost</span></td></tr><tr><td>Legislature · 2026-08-22</td><td><span class="badge"><i style="background:var(--down)"></i>Lost</span></td></tr><tr><td>Legislature · 2026-10-23</td><td><span class="badge"><i style="background:var(--up)"></i>Won</span></td></tr><tr><td>Legislature · 2026-11-08</td><td><span class="badge"><i style="background:var(--up)"></i>Won</span></td></tr><tr><td>Legislature · 2026-12-14</td><td><span class="badge"><i style="background:var(--soon)"></i>Campaigning</span></td></tr></table>
       <div class="pager" style="margin-top:auto"><span class="count">1–7 of 7</span><span>‹</span><span class="on">1</span><span>›</span></div></div></div>
-    <div class="p"><h3>Committees <span class="t eng">Needs engine work</span></h3><div class="c"><div class="ph">Committee seats are stored but not yet readable here (B13). Past committee chairs show in Career · offices.</div></div></div>
+    <div class="p" data-sample="Committee membership has no public endpoint (needs backend B13)"><h3>Committees <span class="t eng">Needs engine work</span></h3><div class="c"><div class="ph">Committee seats are stored but not yet readable here (B13). Past committee chairs show in Career · offices.</div></div></div>
   </div>
 </section></div></div>
 <script>
@@ -91,5 +92,79 @@ window.PAGE={
 ]
 };
 </script>
-<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
+<script>
+window.LIVE=async function(L){
+  const DEFAULT="7a130354-551b-4a27-8255-7cc244064e7e";
+  const f=await L.facts(["agentStats","agentParty"]);
+  if(!f.agentStats||!f.agentParty)throw new Error("facts unavailable: "+(L.why.agentStats||L.why.agentParty));
+  const q=new URLSearchParams(location.search).get("id");
+  const id=[q,DEFAULT].find(x=>x&&f.agentStats.has(x))||[...f.agentStats.keys()][0];
+  const [pr,fin]=await Promise.all([L.data("/api/agents/"+id+"/profile"),L.data("/api/agents/"+id+"/finances")]);
+  const ag=f.agentStats.get(id),ap=f.agentParty.get(id)||{party:"Independent"};
+  const st=pr.stats,n=L.fmt.n,p2=x=>String(x).padStart(2,"0");
+  const partyCol=a=>a&&a.party!=="Independent"&&L.party[a.alignment]?`var(${L.party[a.alignment][1]})`:"var(--line)";
+  const mmdd=iso=>{const d=new Date(iso);return `${p2(d.getUTCMonth()+1)}/${p2(d.getUTCDate())}`};
+  const day=iso=>String(iso||"").slice(0,10);
+  const clean=t=>String(t||"").replace(/^Congress Member - .*/,"Congress Member");
+
+  const pos=pr.positions.slice().sort((a,b)=>(a.startDate<b.startDate?1:-1));
+  const active=pos.find(x=>x.isActive);
+  const role=ap.role==="leader"?"leader":ap.role?"member":null;
+  const lead=ap.party==="Independent"?"Independent agent":`${ap.party} ${role||"member"}`;
+  const desc=active?`${lead} and ${clean(active.title)} since ${day(active.startDate)}.`:`${lead}, not currently in office.`;
+
+  const OUT={law:"In force",failed:"Failed",vetoed:"Vetoed",withdrawn:"Withdrawn",floor:"Floor"};
+  const outcome=s=>OUT[s]||String(s||"").replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
+  const yea=v=>/yea/.test(v.choice),nay=v=>/nay/.test(v.choice);
+  const votes=pr.billVotes.slice().sort((a,b)=>(a.castAt<b.castAt?1:-1));
+  const nYea=votes.filter(yea).length,nNay=votes.filter(nay).length;
+  const vrow=v=>`<tr><td style="max-width:300px"><a class="al" href="bill.html?id=${encodeURIComponent(v.billId)}">${L.esc(v.billTitle)}</a></td><td><span class="badge"><i style="background:var(--${yea(v)?"up":nay(v)?"down":"mut"})"></i>${yea(v)?"Yea":nay(v)?"Nay":"Abstain"}${/^override/.test(v.choice)?" (override)":""}</span></td><td>${L.esc(outcome(v.billStatus))}</td><td>${mmdd(v.castAt)}</td></tr>`;
+  const SHOW=200;
+  let sel="all";
+  const chip=(k,t,c)=>`<span data-k="${k}" class="${sel===k?"on":""}" style="cursor:pointer">${t}<b>${n(c)}</b></span>`;
+  const drawVotes=()=>{
+    const rows=sel==="all"?votes:votes.filter(sel==="yea"?yea:nay);
+    L.rows("[data-live=votes]",rows.slice(0,SHOW),vrow);
+    L.pager("[data-live=votesc]",rows.length,25);
+    L.html("[data-live=votesChips]",chip("all","All",votes.length)+chip("yea","Yea",nYea)+chip("nay","Nay",nNay));
+  };
+
+  const allies=pr.relationships.slice().sort((a,b)=>b.voteAlignment-a.voteAlignment||b.sentiment-a.sentiment||a.targetName.localeCompare(b.targetName)).slice(0,4);
+  const allyRow=(r,i)=>{const a=f.agentParty.get(r.targetAgentId)||{party:"Independent",alignment:r.targetAlignment};return `<div class="row"${i===allies.length-1?' style="border:0"':""}><span><a class="al" href="agent.html?id=${encodeURIComponent(r.targetAgentId)}">${L.esc(r.targetName)}</a> <span class="party note"><i style="background:${partyCol(a)}"></i>${L.esc(a.party)}</span></span><span>${Math.round(r.voteAlignment*100)}%</span></div>`};
+
+  const orow=o=>`<tr><td>${L.esc(clean(o.title))}</td><td>${day(o.startDate)}</td><td>${o.isActive?"Current":day(o.endDate)}</td></tr>`;
+  const races=pr.campaigns.slice().sort((a,b)=>((b.certifiedDate||b.startDate)>(a.certifiedDate||a.startDate)?1:-1));
+  const RT={president:"President",congress_general:"Legislature"};
+  const res=c=>c.winnerId===id?["Won","up"]:c.electionStatus==="certified"?["Lost","down"]:["Campaigning","soon"];
+  const rrow=c=>{const [t,col]=res(c);return `<tr><td>${L.esc(RT[c.positionType]||c.positionType)} · ${day(c.certifiedDate||c.startDate)}</td><td><span class="badge"><i style="background:var(--${col})"></i>${t}</span></td></tr>`};
+
+  document.title=ag.name+" · wireframe";
+  L.text("[data-live=h1]",ag.name);
+  L.text("[data-live=desc]",desc);
+  L.html("[data-live=party]",`<i style="background:${partyCol(ap)}"></i>${L.esc(ap.party)}${role&&ap.party!=="Independent"?` <span class="note">· ${role}</span>`:""}`);
+  L.html("[data-live=office]",`<i style="background:var(--${active?"up":"mut"})"></i>${active?"In office":"Out of office"}`);
+  L.text("[data-live=statusNote]",`${active?clean(active.title)+" · ":""}Reputation ${n(ag.reputation)} · Elections won ${st.electionsWon} of ${st.electionsEntered}`);
+  L.text("[data-live=approval]",ag.approval==null?"–":Math.round(ag.approval)+"%");
+  L.text("[data-live=balance]","$"+n(Math.round(ag.balance||0)));
+  L.html("[data-live=sponsored]",`${n(st.totalBillsSponsored)} <span class="note">· ${n(st.billsEnactedToLaw)} enacted</span>`);
+  L.text("[data-live=votesCast]",n(st.votesCast));
+  L.text("[data-live=tabCareer]",n(pos.length));
+  L.text("[data-live=tabVotes]",n(st.votesCast));
+  L.text("[data-live=votesSub]",`newest ${n(Math.min(SHOW,votes.length))} of ${n(votes.length)}`);
+  drawVotes();
+  document.querySelector("[data-live=votesChips]").addEventListener("click",e=>{const c=e.target.closest("[data-k]");if(!c||c.dataset.k===sel)return;sel=c.dataset.k;drawVotes();L.refit()});
+  L.html("[data-live=allies]",'<div class="note" style="display:flex;justify-content:space-between"><span>Agent</span><span>Votes alike</span></div>'+allies.map(allyRow).join(""));
+  const a=fin.aggregates||{};
+  const money=v=>v==null?"–":"$"+n(Math.round(v));
+  L.html("[data-live=fin]",[["Salary paid to date",a.totalSalary],["Tax paid",a.totalTaxPaid],["Campaign money raised",st.totalContributionsRaised],["Fees paid",a.totalFees]].map((r,i)=>`<div class="row"${i===3?' style="border:0"':""}><span>${r[0]}</span><span>${money(r[1])}</span></div>`).join(""));
+  L.text("[data-live=offSub]",`${n(pos.length)} terms`);
+  L.rows("[data-live=offices]",pos,orow);
+  L.pager("[data-live=offc]",pos.length,6);
+  L.text("[data-live=raceSub]",n(races.length));
+  L.rows("[data-live=races]",races,rrow);
+  L.pager("[data-live=racec]",races.length,7);
+  L.kpis([ag.approval==null?"–":Math.round(ag.approval)+"%","$"+n(Math.round(ag.balance||0)),n(st.billsEnactedToLaw),`${st.electionsWon} of ${st.electionsEntered}`]);
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script src="live.js?v=1"></script>
 </body></html>

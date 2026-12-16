@@ -23,7 +23,7 @@ const place=(x,y)=>{[x,y]=clamp(x,y);bar.style.left=x+"px";bar.style.top=y+"px";
 const setMin=v=>{bar.classList.toggle("min",v);m.textContent=v?"+":"–"};
 const sv=JSON.parse(localStorage.getItem("barPos")||"null");
 setMin(!!(sv&&sv.min));
-const home=()=>{if(sv)place(sv.x,sv.y);else place((innerWidth-bar.offsetWidth)/2,innerHeight-bar.offsetHeight-6)};home();setTimeout(home,300);
+const home=()=>{if(sv)place(sv.x,sv.y);else place((innerWidth-bar.offsetWidth)/2,innerHeight-bar.offsetHeight-6)};home();if(window.AB)AB.pre.push(home);else setTimeout(home,300);
 m.onclick=e=>{e.stopPropagation();setMin(!bar.classList.contains("min"));place(bar.offsetLeft,bar.offsetTop);save()};
 let dx=0,dy=0;
 g.addEventListener("pointerdown",e=>{e.preventDefault();g.setPointerCapture(e.pointerId);dx=e.clientX-bar.offsetLeft;dy=e.clientY-bar.offsetTop;bar.classList.add("drag")});

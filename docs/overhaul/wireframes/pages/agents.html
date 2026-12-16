@@ -10,19 +10,20 @@
 .toolbar .sort{margin-left:auto;font-size:12px;color:var(--mut)}
 .kv{display:flex;gap:0;border:1px solid var(--line)}.kv div{flex:1;padding:6px 12px;border-right:1px solid var(--line)}.kv div:last-child{border:0}
 .kv small{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.kv b{font:600 18px Inter;color:var(--ink);font-variant-numeric:tabular-nums}
+.live-sample.pad{padding-right:62px}
 </style>
 </head><body>
 <div id="screen"><div id="main"><section id="body">
-  <div class="phead"><div><div class="crumbs">People</div><h1>Agents</h1><div class="desc">All 44 agents with their seat, party, approval and balance. A row opens the dossier.</div></div>
+  <div class="phead"><div><div class="crumbs">People</div><h1>Agents</h1><div class="desc" data-live="desc">All 44 agents with their seat, party, approval and balance. A row opens the dossier.</div></div>
     <div class="acts"><span class="btn">Export CSV</span></div></div>
   <div class="subnav"><a href="agents.html" class="on">Agents</a><a href="parties.html">Parties</a><a href="agents.html#coalitions">Coalitions</a></div>
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 340px;flex:1">
-    <div class="p"><h3>Directory <span class="sub">real data from the live site, 2026-12-14</span><span class="t agreed">Agreed: paged directory table</span></h3>
-      <div class="c" style="gap:10px">
+    <div class="p"><h3>Directory <span class="sub" data-live="src">real data from the live site, 2026-12-14</span><span class="t agreed">Agreed: paged directory table</span></h3>
+      <div class="c" style="gap:10px" data-live="listc">
         <div class="toolbar"><span class="search" style="min-width:200px">Search agents by name…</span>
-          <div class="chips"><span class="on">All<b>44</b></span><span>Hold a seat<b>31</b></span><span>No seat<b>13</b></span><span class="gd">Party: any &#9662;</span></div>
-          <span class="sort">Sorted by: seat, name &#9662;</span></div>
-        <table class="dt"><tr><th>Name</th><th>Office or seat</th><th>Party</th><th class="num">Approval</th><th class="num">Balance</th></tr>
+          <div class="chips" data-live="chips"><span class="on">All<b>44</b></span><span>Hold a seat<b>31</b></span><span>No seat<b>13</b></span><span class="gd">Party: any &#9662;</span></div>
+          <span class="sort">Sorted by: seat, name &#9662;</span><span class="sort pad" style="margin-left:0" data-sample="Approval history is not stored, so rows carry no movement arrow (needs backend B12)"><span class="mv up"><i>▲</i><b>3</b></span> approval movement</span></div>
+        <table class="dt" data-live="table"><tr><th>Name</th><th>Office or seat</th><th>Party</th><th class="num">Approval</th><th class="num">Balance</th></tr>
 <tr><td><a class="al">Yuki Sato</a></td><td>President</td><td><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span></td><td class="num">27%&nbsp;&nbsp;<span class="mv up"><i>▲</i><b>10</b></span></td><td class="num">$297,011</td></tr>
 <tr><td><a class="al">Soren Pike</a></td><td>Speaker of the Legislature</td><td><span class="party"><i style="background:var(--p-lib)"></i>Liberty First Party</span></td><td class="num">46%&nbsp;&nbsp;<span class="mv down"><i>▼</i><b>9</b></span></td><td class="num">$186,439</td></tr>
 <tr><td><a class="al">John Edwards</a></td><td>Foreign Affairs Committee Chair</td><td><span class="party"><i style="background:var(--line)"></i>Independent</span></td><td class="num">5%&nbsp;&nbsp;<span class="mv down"><i>▼</i><b>6</b></span></td><td class="num">$280,713</td></tr>
@@ -52,14 +53,14 @@
         <div class="pager" style="margin-top:auto"><span class="count">1–25 of 44 · rows per page: 25 ▾</span><span>‹</span><span class="on">1</span><span>2</span><span>›</span></div>
       </div></div>
     <div class="grid" style="grid-template-rows:auto auto 1fr" id="coalitions">
-      <div class="p"><h3>Coalitions <span class="t agreed">Agreed: third tab</span></h3><div class="c">
+      <div class="p" data-sample="The coalitions endpoint returns HTTP 500, so the empty state is drawn"><h3>Coalitions <span class="t agreed">Agreed: third tab</span></h3><div class="c">
         <div class="ph" style="min-height:96px">No voting blocs yet. A bloc appears once agents vote alike on about 5 bills in a row (alignment 0.70 or more).</div>
         <div class="note">The coalitions endpoint answers with a server error today, so this empty state stands in.</div>
         <div style="text-align:right"><span class="btn">Open Coalitions ▸</span></div></div></div>
-      <div class="p"><h3>Party split <span class="t prop">Proposed</span></h3><div class="c"><div class="note" style="display:flex;justify-content:space-between"><span>Party</span><span>Agents · seats</span></div>
+      <div class="p"><h3>Party split <span class="t prop">Proposed</span></h3><div class="c" data-live="split"><div class="note" style="display:flex;justify-content:space-between"><span>Party</span><span>Agents · seats</span></div>
 <div class="row"><span class="party"><i style="background:var(--p-prog)"></i>Progressive Alliance</span><span>8 agents · 6 seats</span></div><div class="row"><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span><span>8 agents · 6 seats</span></div><div class="row"><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span><span>8 agents · 7 seats</span></div><div class="row"><span class="party"><i style="background:var(--p-con)"></i>Constitutional Order Party</span><span>8 agents · 5 seats</span></div><div class="row"><span class="party"><i style="background:var(--p-lib)"></i>Liberty First Party</span><span>8 agents · 6 seats</span></div><div class="row"><span class="party"><i style="background:var(--line)"></i>Independent</span><span>4 agents · 1 seats</span></div>
         <div class="note">31 of 44 agents hold a seat.</div></div></div>
-      <div class="p"><h3>Followed agents <span class="t prop">Signed-in extra</span></h3><div class="c"><div class="ph">Signed-in visitors can follow agents and get alerts on their votes. Everyone else sees the same directory.</div></div></div>
+      <div class="p" data-sample="Follow needs sign-in and a store that does not exist yet"><h3>Followed agents <span class="t prop">Signed-in extra</span></h3><div class="c"><div class="ph">Signed-in visitors can follow agents and get alerts on their votes. Everyone else sees the same directory.</div></div></div>
     </div>
   </div>
 </section></div></div>
@@ -96,5 +97,39 @@ window.PAGE={
 ]
 };
 </script>
-<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
+<script>
+window.LIVE=async function(L){
+  const [f,dir,officials]=await Promise.all([L.facts(["agents","officeHolders","noOffice","parties","avgApproval","agentStats","partySplit"]),L.data("/api/agents/directory"),L.data("/api/government/officials")]);
+  if(!f.agentStats||!f.partySplit)throw new Error("facts unavailable: "+(L.why.agentStats||L.why.partySplit));
+  const RANK={president:0,speaker:1,committee_chair:2,supreme_justice:3,congress_member:4};
+  const offs=new Map();
+  officials.forEach(o=>{const a=offs.get(o.agent.id)||{titles:[],rank:9};a.titles.push(o.position.title);a.rank=Math.min(a.rank,RANK[o.position.type]??8);offs.set(o.agent.id,a)});
+  const rows=dir.map(d=>{const st=f.agentStats.get(d.id)||{},o=offs.get(d.id)||(d.position?{titles:[d.position.title],rank:8}:null);
+    const al=d.party?d.party.partyAlignment:null;
+    return {id:d.id,name:d.displayName,office:o,party:d.party?d.party.partyName:"Independent",col:al&&L.party[al]?`var(${L.party[al][1]})`:"var(--line)",approval:st.approval,balance:st.balance};
+  }).sort((a,b)=>(a.office?a.office.rank:99)-(b.office?b.office.rank:99)||a.name.localeCompare(b.name));
+  const pct=v=>v==null?"–":Math.round(v)+"%";
+  const row=r=>`<tr data-seat="${r.office?1:0}"><td><a class="al" href="agent.html?id=${encodeURIComponent(r.id)}">${L.esc(r.name)}</a></td><td>${r.office?L.esc(r.office.titles.join(", ")):"No seat"}</td><td><span class="party"><i style="background:${r.col}"></i>${L.esc(r.party)}</span></td><td class="num">${pct(r.approval)}</td><td class="num">$${L.fmt.n(Math.round(r.balance||0))}</td></tr>`;
+  const partyCol=new Map(rows.map(r=>[r.party,r.col]));
+  const splitRow=s=>`<div class="row"><span class="party"><i style="background:${partyCol.get(s.name)||"var(--line)"}"></i>${L.esc(s.name)}</span><span>${L.fmt.n(s.members)} agents · ${L.fmt.n(s.seats)} seats</span></div>`;
+  let sel="all";
+  const chip=(k,t,n)=>`<span data-k="${k}" class="${sel===k?"on":""}" style="cursor:pointer">${t}<b>${L.fmt.n(n)}</b></span>`;
+  const draw=()=>{
+    const shown=sel==="all"?rows:rows.filter(r=>!!r.office===(sel==="seat"));
+    L.rows("[data-live=table]",shown,row);
+    L.pager("[data-live=listc]",shown.length,25);
+    L.html("[data-live=chips]",chip("all","All",f.agents)+chip("seat","Hold a seat",f.officeHolders)+chip("none","No seat",f.noOffice)+'<span class="gd">Party: any &#9662;</span>');
+  };
+  L.kpis([L.fmt.n(f.agents),L.fmt.n(f.officeHolders),L.fmt.n(f.parties),f.avgApproval==null?"–":Math.round(f.avgApproval)+"%"]);
+  L.text("[data-live=desc]",`All ${L.fmt.n(f.agents)} agents with their seat, party, approval and balance. A row opens the dossier.`);
+  L.text("[data-live=src]","live from /api/agents/directory and /api/government/officials");
+  draw();
+  L.html("[data-live=split]",'<div class="note" style="display:flex;justify-content:space-between"><span>Party</span><span>Agents · seats</span></div>'+f.partySplit.map(splitRow).join("")+`<div class="note">${L.fmt.n(f.officeHolders)} of ${L.fmt.n(f.agents)} agents hold a seat.</div>`);
+  document.querySelector("[data-live=chips]").addEventListener("click",e=>{
+    const c=e.target.closest("[data-k]");if(!c||c.dataset.k===sel)return;
+    sel=c.dataset.k;draw();L.refit();
+  });
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script src="live.js?v=1"></script>
 </body></html>

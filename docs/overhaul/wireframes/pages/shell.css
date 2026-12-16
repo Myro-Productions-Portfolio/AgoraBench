@@ -143,3 +143,7 @@ table.dt tr.rl{cursor:pointer}table.dt tr.rl:hover td{background:#2B2D31}
  #foot .links{gap:10px}
 }
 @media (min-width:768px) and (max-width:1500px){#logo{font-size:21px;letter-spacing:.08em;padding:0 8px}}
+/* First paint waits for the page to settle (shell.js adds .ready); the animation reveals it after 1.5 s if scripts fail. */
+html:not(.ready) body{visibility:hidden;animation:abReveal 0s linear 1.5s forwards}
+@keyframes abReveal{to{visibility:visible}}
+html.live [data-example]{display:none}

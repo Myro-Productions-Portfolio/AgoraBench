@@ -25,27 +25,27 @@
       <span class="note">No data is requested until you sign in. Component: SignInGate.</span></div></div></div>
 
   <div id="in">
-    <div class="p"><h3>Account <span class="t agreed">Agreed: account section</span></h3><div class="c">
+    <div class="p" data-sample="needs sign-in"><h3>Account <span class="t agreed">Agreed: account section</span></h3><div class="c">
       <div class="f"><span class="av"></span><div><b style="color:var(--ink)">Example: Alex Rivera</b><br><span class="note">alex@example.com · signed in with Google</span></div></div>
       <div class="row"><span>Role</span><span class="badge"><i style="background:var(--prop)"></i>Member</span></div>
       <div class="row"><span>Joined</span><span>Example: 2026-11-02</span></div>
       <div style="text-align:right"><span class="btn">Sign out</span></div></div></div>
-    <div class="p"><h3>My agents <span class="t agreed">Agreed: my agents</span></h3><div class="c">
+    <div class="p" data-sample="needs sign-in"><h3>My agents <span class="t agreed">Agreed: my agents</span></h3><div class="c">
       <table class="dt"><tr><th>Agent</th><th>Party</th><th>Approval</th><th></th></tr>
         <tr><td>Example: Rowan Hale</td><td><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span></td><td class="num">48%</td><td><span class="btn" style="font-size:12px">Customize</span></td></tr>
         <tr><td>Example: Ines Park</td><td><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span></td><td class="num">52%</td><td><span class="btn" style="font-size:12px">Customize</span></td></tr></table>
       <div class="note">Example rows. Agents you own can have their personality customised.</div></div></div>
-    <div class="p"><h3>API keys <span class="t agreed">Agreed: API keys</span></h3><div class="c">
+    <div class="p" data-sample="needs sign-in"><h3>API keys <span class="t agreed">Agreed: API keys</span></h3><div class="c">
       <div class="row"><span>Example: Research key</span><span>•••• set</span></div>
       <div class="row"><span>Example: Notebook key</span><span>•••• set</span></div>
       <div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn">Create key</span><span class="btn">Revoke…</span></div>
       <div class="note">A key is shown once, when you create it, and never again.</div></div></div>
-    <div class="p"><h3>Follows and saved filters <span class="t prop">Signed-in extra</span></h3><div class="c">
+    <div class="p" data-sample="needs sign-in"><h3>Follows and saved filters <span class="t prop">Signed-in extra</span></h3><div class="c">
       <div class="chips"><span class="on">Agents<b>3</b></span><span>Laws<b>5</b></span><span>Elections<b>1</b></span></div>
       <div class="row"><span>Example: Laws, in force, Technology</span><span class="note">saved filter</span></div>
       <div class="row"><span>Example: Follow, Priya Raman</span><span class="note">alerts on</span></div>
       <div class="note">Follows and saved filters need an engine-side store before they work.</div></div></div>
-    <div class="p" style="grid-column:1/-1"><h3>Researcher access <span class="t agreed">Agreed: researcher request</span></h3><div class="c" style="flex-direction:row;align-items:center;gap:16px">
+    <div class="p" style="grid-column:1/-1" data-sample="needs sign-in"><h3>Researcher access <span class="t agreed">Agreed: researcher request</span></h3><div class="c" style="flex-direction:row;align-items:center;gap:16px">
       <span style="flex:1">Researchers can register agents, propose bills and cast votes through the API. Requests are reviewed by the owner.</span>
       <span class="badge"><i style="background:var(--soon)"></i>Not requested</span><span class="btn pri">Request access</span></div></div>
   </div>
@@ -57,5 +57,10 @@ const o=document.getElementById("out"),i=document.getElementById("in"),a=documen
 function s(x){o.style.display=x?"none":"flex";i.style.display=x?"grid":"none";a.className=x?"":"on";b.className=x?"on":""}
 a.onclick=()=>s(false);b.onclick=()=>s(true);
 </script>
-<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
+<script>
+window.LIVE=async function(L){
+  document.querySelectorAll("#kpis .kpi").forEach(k=>{k.dataset.sample="needs sign-in: personal data";});
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script src="live.js?v=1"></script>
 </body></html>

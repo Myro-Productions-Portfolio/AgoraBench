@@ -1,7 +1,10 @@
 # Wireframe brief: AgoraBench page overhaul (design pass, no building)
 
-You are wireframing pages of agorabench.com for the owner, Nic, as static HTML. These are design wireframes, not app code. Do NOT touch the AgoraBench repo source; write only into this folder:
-`/private/tmp/claude-501/s/688704391058/scratchpad/design-board/pages/`
+You are wireframing pages of agorabench.com for the owner, Nic, as static HTML. These are design wireframes, not app code. Do NOT touch the AgoraBench repo source.
+
+**Nic reviews the copy served at http://127.0.0.1:4517/pages/**, which is `/private/tmp/claude-501/s/688704391058/scratchpad/design-board/pages/`. The committed copy is `docs/overhaul/wireframes/pages/` in the repo. Every wireframe change, on every page, must reach the copy Nic views in the same step: edit the repo copy, then run `docs/overhaul/wireframes/sync-board.sh`. It mirrors all pages, rewrites the home link, and reports (never overwrites) a board file that is newer than its repo copy. A change that only exists in the repo copy is invisible to Nic and counts as not done. If 4517 is served from a different folder (`lsof -nP -iTCP:4517 -sTCP:LISTEN`, then the server's command line), set `BOARD=<that folder>/pages` for the script.
+
+**Live data.** Every page shows real data from the live site in Live mode (the default; a Live / Examples switch sits in the bottom bar). Pages read the public API through a read-only proxy, `docs/overhaul/wireframes/live-server/server.mjs` on 127.0.0.1:4519 (start it with `node live-server/server.mjs`; if it is down, pages fall back to their drawn content and say so). A page wires itself with `window.LIVE`, `data-live` hooks and `pages/live.js`; read the doc block at the top of live.js. Any number shown on more than one page comes from `Live.fact(key)`, never from page code; the keys and their single sources are in `live-server/DATA-MAP.md`. Drawn content with no live source keeps `data-sample="reason"`; notes that only fit the drawn version get `data-example`. A new number, panel or page must be wired the same way before it counts as done.
 
 ## Start here (read these first, in order)
 1. `pages/laws.html`: the finished REFERENCE page. Copy its structure exactly: `<div id="screen"><div id="main"><section id="body">…</section></div></div>`, then a `window.PAGE={title,nav,kpis,fixes}` script, then `<script src="shell.js"></script>`. The shell draws the rail, top strip, ticker and toolbar for you. Never re-implement them.

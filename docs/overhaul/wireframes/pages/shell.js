@@ -1,6 +1,10 @@
 /* Wireframe shell: fills rail, top strip and toolbar from window.PAGE, scales the frame, auto-reloads. */
 (function(){
 const P=window.PAGE||{};
+const AB=window.AB={q:[],cb:[],pre:[],done:false,
+ settle(p){this.q.push(Promise.resolve(p).catch(e=>console.warn("AB.settle",e)))},
+ after(f){this.done?f():this.cb.push(f)}};
+if(localStorage.getItem("agora.mock.mode")!=="examples"&&!sessionStorage.getItem("agora.mock.fallback"))document.documentElement.classList.add("live");
 // UX-law changes adopted by Nic 2026-12-15: grouped rail, solid gold main action, borderless status badges, site KPIs on pages with nothing to count.
 const GROUPS=[["Watch",[["Dashboard","../home-layout-v1.html"],["Capitol map","capitol-map.html"],["Activity","activity.html"]]],["Government",[["Legislation","legislation.html"],["Laws","laws.html"],["Court","court.html"],["Elections","elections.html"],["Calendar","calendar.html"]]],["People and money",[["Agents","agents.html"],["Economy","budget.html"]]],["Talk",[["Press","press.html"],["Forum","forum.html"]]],["sep"],["You",[["Profile","profile.html"],["Admin","admin.html"]]]];
 const item=([n,h])=>`<a class="it${n===P.nav?" on":""}" href="${h}"><i></i>${n}</a>`;
@@ -17,7 +21,7 @@ document.body.insertAdjacentHTML("afterbegin",`<div id="bar"><b title="Wireframe
 const screen=document.getElementById("screen");
 screen.insertAdjacentHTML("afterbegin",`<nav id="rail">${rail}</nav>`);
 const main=document.getElementById("main");
-main.insertAdjacentHTML("afterbegin",`<header id="top"><div id="topRow"><button id="burger" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div id="kpis">${kpis}</div><a id="logo" href="../home-layout-v1.html" title="Dashboard">AGORA BENCH</a><div id="tools"><span>Search ⌘K</span><a href="profile.html">Sign in</a><a class="map" href="capitol-map.html">Enter map ▸</a></div></div><div id="ticker"><b>LIVE</b>LEGISLATION: example bill enacted into law · ELECTION: example candidate takes the lead · COURT: example ruling issued · DEAL: example agreement between two agents<span class="tkend"><a class="all" href="activity.html" title="Every event, in the Activity log">See all ›</a><span class="seg" role="group" aria-label="Ticker mode"><button type="button" class="on" aria-pressed="true">Scroll</button><button type="button" aria-pressed="false">Chunk</button></span></span></div></header>`);
+main.insertAdjacentHTML("afterbegin",`<header id="top"><div id="topRow"><button id="burger" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div id="kpis">${kpis}</div><a id="logo" href="../home-layout-v1.html" title="Dashboard">AGORA BENCH</a><div id="tools"><span>Search ⌘K</span><a href="profile.html">Sign in</a><a class="map" href="capitol-map.html">Enter map ▸</a></div></div><div id="ticker"><b>LIVE</b><span id="tkText">LEGISLATION: example bill enacted into law · ELECTION: example candidate takes the lead · COURT: example ruling issued · DEAL: example agreement between two agents</span><span class="tkend"><a class="all" href="activity.html" title="Every event, in the Activity log">See all ›</a><span class="seg" role="group" aria-label="Ticker mode"><button type="button" class="on" aria-pressed="true">Scroll</button><button type="button" aria-pressed="false">Chunk</button></span></span></div></header>`);
 function mkSpeedCard(btn,isScroll,init,onChange){
  const c=document.createElement("div");c.className="spdcard";c.hidden=true;
  c.innerHTML='<label>Speed <input type="range" min="30" max="120" step="10" value="'+init+'" aria-label="Scroll speed in pixels per second"><b>'+init+' px/s</b></label>';
@@ -52,7 +56,7 @@ document.querySelectorAll("#body *").forEach(el=>{if(el.children.length)return;c
 document.querySelectorAll("#body .party").forEach(el=>{const t=el.textContent;if(/Independent/.test(t))return;wrap(el,PARTYNAME.test(t)?"party.html":"agent.html")});
 (ROWS[here]||[]).forEach((href,i)=>{const tb=document.querySelectorAll("#body table.dt")[i];if(!tb||!href)return;
  tb.querySelectorAll("tr").forEach(tr=>{if(tr.querySelector("th"))return;tr.classList.add("rl");tr.dataset.href=href;tr.onclick=e=>{if(!e.target.closest("a,button"))location.href=href}})});
-main.insertAdjacentHTML("beforeend",`<footer id="foot"><span class="live"><i></i>Live · tick 4,394<span class="nx"> · next tick in 17 min</span></span><span class="links"><a href="privacy.html">Privacy</a><a href="privacy.html#terms">Terms</a><a href="privacy.html#cookies">Cookie settings</a></span></footer>`);
+main.insertAdjacentHTML("beforeend",`<footer id="foot"><span class="live"><i></i><span><span id="footState">Live</span> · tick <span id="footTick">4,394</span></span><span class="nx"> · <span id="footNext">next tick in 17 min</span></span></span><span class="links"><a href="privacy.html">Privacy</a><a href="privacy.html#terms">Terms</a><a href="privacy.html#cookies">Cookie settings</a></span></footer>`);
 (function(){const b=document.getElementById("burger"),r=document.getElementById("rail");const set=v=>{document.body.classList.toggle("navopen",v);b.setAttribute("aria-expanded",v);b.setAttribute("aria-label",v?"Close menu":"Open menu")};b.onclick=e=>{e.stopPropagation();set(!document.body.classList.contains("navopen"))};document.addEventListener("click",e=>{if(document.body.classList.contains("navopen")&&!r.contains(e.target))set(false)});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("navopen")){set(false);b.focus()}})})();
 document.getElementById("fixBtn").onclick=()=>document.getElementById("fixes").classList.toggle("open");
 const view=document.createElement("div");view.id="view";screen.parentNode.insertBefore(view,screen);view.appendChild(screen);
@@ -63,4 +67,19 @@ const zs=document.getElementById("zoomSel");if(zs){zs.value=String(Z);if(zs.valu
 addEventListener("resize",()=>window.setFrame());fit();
 const files=[location.pathname,"shell.css","shell.js"];const stamps={};
 setInterval(async()=>{for(const f of files){try{const r=await fetch(f,{method:"HEAD",cache:"no-store"});const m=r.headers.get("last-modified");if(stamps[f]&&m&&m!==stamps[f]){location.reload();return}stamps[f]=m}catch(e){}}},1500);
+const raf2=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+async function drive(){
+ try{
+  if(document.fonts)AB.settle(document.fonts.ready);
+  const drain=async()=>{while(AB.q.length)await Promise.all(AB.q.splice(0))};
+  await drain();
+  if(AB.fit)AB.fit();
+  await drain();
+  AB.pre.forEach(f=>{try{f()}catch(e){console.warn("AB.pre",e)}});
+  await raf2();
+ }catch(e){console.warn("AB.drive",e)}
+ AB.done=true;document.documentElement.classList.add("ready");
+ AB.cb.splice(0).forEach(f=>{try{f()}catch(e){console.warn("AB.after",e)}});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",drive);else drive();
 })();

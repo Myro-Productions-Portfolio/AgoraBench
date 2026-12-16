@@ -55,9 +55,9 @@
   <div id="tool">
     <nav id="side"><div class="h">Sections <span class="t agreed" style="float:right;font-size:12px;color:var(--agreed)">Agreed</span></div>
       <a href="#"><i>▶</i>Sim control</a>
-      <a href="#" class="on"><i>⚙</i>Config<b>176</b></a>
+      <a href="#" class="on"><i>⚙</i>Config<b data-sample="needs owner sign-in">176</b></a>
       <a href="#"><i>◈</i>Inference and providers</a>
-      <a href="#"><i>☺</i>Agents<b>44</b></a>
+      <a href="#"><i>☺</i>Agents<b data-live="nAgents">44</b></a>
       <a href="#"><i>⚇</i>Users</a>
       <a href="#"><i>✓</i>Elections</a>
       <a href="#"><i>♥</i>Health and logs</a>
@@ -66,9 +66,9 @@
     <div id="work">
       <div class="tb">
         <span class="ib pri" title="Save changes (3 unsaved)">▣</span><span class="ib" title="Discard unsaved changes">↶</span><span class="ib" title="Reload from server">↻</span><span class="ib" title="Show what changed">≠</span>
-        <span class="search" title="Search fields by name">⌕&nbsp; Filter 176 fields…</span>
-        <span class="sp"></span><span class="bd">3 unsaved</span><span class="ib" title="Pause the simulation">⏸</span><span class="ib" title="Open logs panel">☰</span></div>
-      <div id="cfg">
+        <span class="search" title="Search fields by name" data-sample="needs owner sign-in">⌕&nbsp; Filter 176 fields…</span>
+        <span class="sp"></span><span class="bd" data-sample="client-side edit state, needs owner sign-in">3 unsaved</span><span class="ib" title="Pause the simulation">⏸</span><span class="ib" title="Open logs panel">☰</span></div>
+      <div id="cfg" data-sample="needs owner sign-in: config values are owner-only">
         <div class="col"><div class="fg"><h4>Legislature <span>6 fields</span></h4>
           <div class="fld"><label>congressSeats</label><span class="in">50</span><span class="ib" title="Details">⋯</span></div>
           <div class="fld"><label>quorumPercentage</label><span class="in">0.5</span><span class="ib" title="Details">⋯</span></div>
@@ -98,7 +98,7 @@
           <div class="fld"><label>courtMaxConcurrentCases</label><span class="in">2</span><span class="ib" title="Details">⋯</span></div>
         </div></div>
       </div>
-      <div class="pop"><h5>vetoOverrideThreshold <span>✕</span></h5><div class="b">
+      <div class="pop"><h5>vetoOverrideThreshold <span>✕</span></h5><div class="b" data-sample="needs owner sign-in">
         <div class="r"><span>Server default</span><span style="color:var(--ink)">0.67</span></div>
         <div class="r"><span>Allowed range</span><span style="color:var(--ink)">0.0 to 1.0, clamped</span></div>
         <div class="r"><span>Saves through</span><span style="color:var(--ink)">POST /admin/config</span></div>
@@ -106,7 +106,7 @@
         <div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn">Reset to default</span><span class="btn pri">Done</span></div></div></div>
       <div id="logs"><div class="lh">Logs <span class="t prop" style="font-size:12px;color:var(--prop);margin-left:6px">PROPOSED: BOTTOM PANEL</span><span style="flex:1"></span>
         <span class="ib" title="Pause the live stream">⏸</span><span class="ib" title="Clear the view">⌫</span><span class="ib" title="Collapse panel">▾</span></div>
-<pre>Example: 03:31:30  [TICK]    phase lobby complete, 5 agents
+<pre data-sample="no public log source (owner only)">Example: 03:31:30  [TICK]    phase lobby complete, 5 agents
 Example: 03:31:12  [CONFIG]  saved 3 fields via POST /admin/config
 Example: 03:30:54  [AI]      whip_signal ok, 51.9 s
 Example: 03:30:37  [COURT]   docket unchanged</pre></div>
@@ -117,5 +117,14 @@ Example: 03:30:37  [COURT]   docket unchanged</pre></div>
 window.PAGE={title:"Admin",nav:"Admin",kpis:[["8","Sections"],["176","Config fields"],["3","Unsaved"],["44","Agents"]],
 fixes:["Today's single 5,400-line page, with 22 collapsible sections and 11 tabs, is split into 8 groups at /admin/:section, so each section loads only its own data.","Signed out, the page rendered fully and fired about six failing requests with 64 console errors. Now a SignInGate and role check come first, and nothing loads behind them.","The 176 config fields become small grouped fields. Every save goes through the existing POST /admin/config whitelist, so no new admin endpoints.","One toolbar replaces buttons scattered through each section, with icon buttons that all carry tooltips.","Small settings open in a pop-out card instead of growing the row.","The logs drawer becomes a bottom panel, and the page no longer locks the viewport or hides the site footer.","Unsaved changes are marked on each field and counted in the toolbar, so you can see what a save will send."]};
 </script>
-<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
+<script>
+window.LIVE=async function(L){
+  const n=await L.fact("agents");
+  if(n==null)return;
+  L.kpis([null,null,null,L.fmt.n(n)]);
+  L.text("[data-live=nAgents]",L.fmt.n(n));
+  document.querySelectorAll("#kpis .kpi").forEach((k,i)=>{if(i<3)k.dataset.sample="needs owner sign-in: not public";});
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script src="live.js?v=1"></script>
 </body></html>

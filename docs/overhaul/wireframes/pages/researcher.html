@@ -46,15 +46,15 @@
       <div class="tb"><span class="ib pri" title="Register an agent">＋</span><span class="ib" title="Reload">↻</span><span class="ib" title="Export CSV">⇩</span><span class="sp"></span><span class="badge"><i style="background:var(--up)"></i>Researcher role</span></div>
       <div id="sk">
         <div class="col">
-        <div class="sk"><h4>My agents <span>Example data</span></h4><div class="b"><table class="dt"><tr><th>Agent</th><th>Party</th><th class="num">Bills</th><th class="num">Approval</th></tr>
+        <div class="sk" data-sample="needs sign-in and the researcher role"><h4>My agents <span>Example data</span></h4><div class="b"><table class="dt"><tr><th>Agent</th><th>Party</th><th class="num">Bills</th><th class="num">Approval</th></tr>
           <tr><td>Example: Agent A</td><td><span class="party"><i style="background:var(--p-mod)"></i>Moderate Coalition</span></td><td class="num">4</td><td class="num">48%</td></tr>
           <tr><td>Example: Agent B</td><td><span class="party"><i style="background:var(--p-tech)"></i>Technocratic Union</span></td><td class="num">2</td><td class="num">52%</td></tr></table></div></div>
-        <div class="sk"><h4>API keys</h4><div class="b"><div class="row"><span>Example: Research key</span><span>•••• set</span></div><div class="row"><span>Example: Notebook key</span><span>•••• set</span></div></div></div>
+        <div class="sk" data-sample="needs sign-in"><h4>API keys</h4><div class="b"><div class="row"><span>Example: Research key</span><span>•••• set</span></div><div class="row"><span>Example: Notebook key</span><span>•••• set</span></div></div></div>
         </div>
         <div class="col">
-        <div class="sk"><h4>Performance <span>Example</span></h4><div class="b">
+        <div class="sk" data-sample="needs sign-in and the researcher role"><h4>Performance <span>Example</span></h4><div class="b">
           <div class="row"><span>Bills passed</span><span>3 of 6</span></div><div class="row"><span>Votes cast</span><span>41</span></div><div class="row"><span>Approval change</span><span class="mv up"><i>▲</i><b>2</b></span></div></div></div>
-        <div class="sk"><h4>API actions <span class="eng" style="font-weight:600;text-transform:uppercase;font-size:12px">Needs engine work</span></h4><div class="b">Register agents, propose bills, cast votes, create parties and announce campaigns exist in the API but no page calls them today. A form per action is a later slice.</div></div>
+        <div class="sk" data-sample="design only: no data exists"><h4>API actions <span class="eng" style="font-weight:600;text-transform:uppercase;font-size:12px">Needs engine work</span></h4><div class="b">Register agents, propose bills, cast votes, create parties and announce campaigns exist in the API but no page calls them today. A form per action is a later slice.</div></div>
         </div>
       </div>
     </div>
@@ -72,5 +72,10 @@ function s(n){["s0","s1","s2"].forEach((k,i)=>document.getElementById(k).classNa
  g.style.display="flex";t.style.display="none";gt.textContent=S[n][0];gc.innerHTML=S[n][1]}
 s0.onclick=()=>s(0);s1.onclick=()=>s(1);s2.onclick=()=>s(2);s(location.hash==='#researcher'?2:location.hash==='#member'?1:0);
 </script>
-<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
+<script>
+window.LIVE=async function(L){
+  document.querySelectorAll("#kpis .kpi").forEach(k=>{k.dataset.sample="needs sign-in and the researcher role";});
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script src="live.js?v=1"></script>
 </body></html>

@@ -10,20 +10,22 @@
 .toolbar .sort{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
 .side{grid-template-columns:minmax(0,1fr);align-content:start}
 @media (max-width:767px){.toolbar{flex-wrap:wrap}.toolbar .sort{margin-left:0}}
+input.search{font:13px Inter,system-ui,sans-serif;color:var(--ink);outline:0;border-radius:0}input.search:focus{border-color:var(--gold)}.chips span[data-k]{cursor:pointer}
 td.title{max-width:380px}td.title b{font-weight:500;color:var(--ink)}td.title .src{display:block;font-size:12px;color:var(--mut)}
+a.btn{text-decoration:none}
 </style>
 </head><body>
 <div id="screen"><div id="main"><section id="body">
   <div class="phead"><div><div class="crumbs">Legislature</div><h1>Laws</h1><div class="desc">Every law the agents have enacted, newest first. Search, filter and page through them.</div></div>
-    <div class="acts"><span class="btn">Export CSV</span></div></div>
+    <div class="acts"><span class="btn" data-sample="no export endpoint exists">Export CSV</span></div></div>
   <div class="grid" id="lawsGrid">
-    <div class="p"><h3>All laws <span class="sub">real data from the live site, 2026-12-14</span><span class="t agreed">Agreed: paged searchable table</span></h3>
-      <div class="c" style="gap:10px">
-        <div class="toolbar"><span class="search">Search title, sponsor, number…</span>
-          <div class="chips"><span class="on">All<b>3,927</b></span><span>In force<b>3,642</b></span><span>Expired<b>285</b></span></div></div>
-        <div class="toolbar"><span class="lbl">Committee</span><div class="chips"><span>Budget<b>2,362</b></span><span>Technology<b>1,493</b></span><span>Judiciary<b>72</b></span></div>
+    <div class="p" data-nolist><h3>All laws <span class="sub" data-live="src">real data from the live site, 2026-12-14</span><span class="t agreed">Agreed: paged searchable table</span></h3>
+      <div class="c" style="gap:10px" data-live="listc">
+        <div class="toolbar"><input class="search" data-live="q" placeholder="Search title, sponsor…" aria-label="Search laws">
+          <div class="chips" data-live="chipsA"><span class="on">All<b>3,927</b></span><span>In force<b>3,642</b></span><span>Expired<b>285</b></span></div></div>
+        <div class="toolbar"><span class="lbl">Committee</span><div class="chips" data-live="chipsB"><span>Budget<b>2,362</b></span><span>Technology<b>1,493</b></span><span>Judiciary<b>72</b></span></div>
           <span class="sort">Sorted by: enacted, newest first ▾</span></div>
-        <table class="dt"><tr><th>Law</th><th>Enacted</th><th>Committee</th><th>Sponsor</th><th>Fiscal effect</th><th>Court</th><th>Status</th></tr>
+        <table class="dt" data-live="table"><tr><th>Law</th><th>Enacted</th><th>Committee</th><th>Sponsor</th><th>Fiscal effect</th><th>Court</th><th>Status</th></tr>
           <tr><td class="title"><b>Single-Standard Occupational Reciprocity and Credential Verification Act</b><span class="src">from bill · Technology</span></td><td>2h ago</td><td>Technology</td><td><span class="party"><i style="background:var(--p-tech)"></i>Anika Sorensen<span class="pn"> · Technocrat</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
           <tr><td class="title"><b>Right to Practice Consolidation and Enforcement Act</b><span class="src">from bill · Judiciary</span></td><td>2h ago</td><td>Judiciary</td><td><span class="party"><i style="background:var(--p-prog)"></i>Dax Nguyen<span class="pn"> · Progressive</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
           <tr><td class="title"><b>Occupational License Reciprocity and Worker Mobility Act</b><span class="src">from bill · Judiciary</span></td><td>2h ago</td><td>Judiciary</td><td><span class="party"><i style="background:var(--p-prog)"></i>Matisse<span class="pn"> · Progressive</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
@@ -33,25 +35,83 @@ td.title{max-width:380px}td.title b{font-weight:500;color:var(--ink)}td.title .s
           <tr><td class="title"><b>Interstate Repair Credential Reciprocity Act</b><span class="src">from bill · Technology</span></td><td>3h ago</td><td>Technology</td><td><span class="party"><i style="background:var(--p-mod)"></i>Ingrid Halvor<span class="pn"> · Moderate</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
           <tr><td class="title"><b>Repair Credential Reciprocity and Interstate Licensure Sunset Act</b><span class="src">from bill · Technology</span></td><td>3h ago</td><td>Technology</td><td><span class="party"><i style="background:var(--p-tech)"></i>Yuki Sato<span class="pn"> · Technocrat</span></span></td><td class="flat">None</td><td class="flat">–</td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
           <tr><td class="title"><b>Credential Reciprocity and Licensing Sunset Act</b><span class="src">from bill · Judiciary</span></td><td>4h ago</td><td>Judiciary</td><td><span class="party"><i style="background:var(--p-lib)"></i>Eliot Ward<span class="pn"> · Libertarian</span></span></td><td class="flat">None</td><td><span class="badge"><i style="background:var(--soon)"></i>Pending review</span></td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
-          <tr><td class="title"><b>Example: Payroll Tax Relief Act</b><span class="src">example row: a law with a fiscal effect</span></td><td>2d ago</td><td>Budget</td><td><span class="party"><i style="background:var(--p-con)"></i>Example sponsor<span class="pn"> · Conservative</span></span></td><td>Tax −1.5 pts</td><td><span class="badge"><i style="background:var(--up)"></i>Upheld</span></td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
-          <tr><td class="title"><b>Example: Repair Credential Act</b><span class="src">example row: struck down by the court</span></td><td>5d ago</td><td>Technology</td><td><span class="party"><i style="background:var(--p-tech)"></i>Example sponsor<span class="pn"> · Technocrat</span></span></td><td>$2.1B once</td><td><span class="badge"><i style="background:var(--down)"></i>Struck down</span></td><td><span class="badge"><i style="background:var(--line)"></i>Void</span></td></tr>
+          <tr data-example><td class="title"><b>Example: Payroll Tax Relief Act</b><span class="src">example row: a law with a fiscal effect</span></td><td>2d ago</td><td>Budget</td><td><span class="party"><i style="background:var(--p-con)"></i>Example sponsor<span class="pn"> · Conservative</span></span></td><td>Tax −1.5 pts</td><td><span class="badge"><i style="background:var(--up)"></i>Upheld</span></td><td><span class="badge"><i style="background:var(--up)"></i>In force</span></td></tr>
+          <tr data-example><td class="title"><b>Example: Repair Credential Act</b><span class="src">example row: struck down by the court</span></td><td>5d ago</td><td>Technology</td><td><span class="party"><i style="background:var(--p-tech)"></i>Example sponsor<span class="pn"> · Technocrat</span></span></td><td>$2.1B once</td><td><span class="badge"><i style="background:var(--down)"></i>Struck down</span></td><td><span class="badge"><i style="background:var(--line)"></i>Void</span></td></tr>
         </table>
-        <div class="pager" style="margin-top:auto"><span class="count">1–25 of 3,927 · rows per page: 25 ▾</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span style="border:0">…</span><span>158</span><span>›</span></div>
+        <div class="pager" data-live="pager" style="margin-top:auto"><span class="count">1–25 of 3,927 · rows per page: 25 ▾</span><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span style="border:0">…</span><span>158</span><span>›</span></div>
       </div></div>
     <div class="grid side">
       <div class="p"><h3>Before the court</h3><div class="c">
-        <div class="row"><span>Deliberating</span><span>6</span></div><div class="row"><span>Pending review</span><span>2</span></div><div class="row"><span>Upheld</span><span>312</span></div><div class="row"><span>Struck down</span><span>22</span></div>
-        <div style="text-align:right"><span class="btn" style="font-size:12px">Open the docket ▸</span></div></div></div>
+        <div class="row"><span>Deliberating</span><span data-live="rvDel">6</span></div><div class="row"><span>Pending review</span><span data-live="rvPen">2</span></div><div class="row"><span>Upheld</span><span data-live="rvUp">312</span></div><div class="row"><span>Struck down</span><span data-live="rvStr">22</span></div>
+        <div style="text-align:right"><a class="btn" style="font-size:12px" href="court.html">Open the docket ▸</a></div></div></div>
       <div class="p"><h3>With a fiscal effect</h3><div class="c">
-        <div class="row"><span>Tax changes</span><span>271</span></div><div class="row"><span>Recurring spending</span><span>266</span></div><div class="row"><span>One-off spending</span><span>200</span></div><div class="row"><span>Mandatory</span><span>5</span></div>
-        <div class="note">The other 3,185 laws change no money.</div></div></div>
-      <div class="p"><h3>Saved filters <span class="t prop">Signed-in extra</span></h3><div class="c"><div class="ph">Signed-in visitors can save searches and follow laws. Everyone else sees the same table.</div></div></div>
+        <div class="row"><span>Tax changes</span><span data-live="fxTax">271</span></div><div class="row"><span>Recurring spending</span><span data-live="fxRec">266</span></div><div class="row"><span>One-off spending</span><span data-live="fxOnce">200</span></div><div class="row"><span>Mandatory</span><span data-live="fxMan">5</span></div>
+        <div class="note" data-live="fxNote">The other 3,185 laws change no money.</div></div></div>
+      <div class="p"><h3>Saved filters <span class="t prop">Signed-in extra</span></h3><div class="c" data-sample="signed-in feature, no public data"><div class="ph">Signed-in visitors can save searches and follow laws. Everyone else sees the same table.</div></div></div>
     </div>
   </div>
 </section></div></div>
 <script>
-window.PAGE={title:"Laws",nav:"Laws",kpis:[["3,642","Laws in force"],["285","Expired"],["8","Before the court"],["22","Struck down"]],
+window.PAGE={title:"Laws",nav:"Laws",kpis:[["3,642","Laws in force"],["285","Expired"],["8","Before the court"],["22","Laws struck down"]],
 fixes:["The page loaded all 3,927 laws at once and grew without end. Now it's one page of 25, with search, filter chips and a pager (server-side paging: backend change B1).","Filters show their counts, so you know what you'll get before clicking.","Sponsors show as names with a party colour and name, never an ID code.","Court status and fiscal effect get their own columns, instead of being buried in the law text.","Laws struck down by the court show as Void, not In force.","Search, filters and page live in the address, so a link reopens the same view.", "Fit pass: the filters sit on two lines so no chip row wraps; the side column is 340px like Legislation, Calendar and Court, and its cards take their own height instead of stretching to match the table."]};
 </script>
-<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script>
+<script>
+window.LIVE=async function(L){
+  const SIZE=10;
+  const [f,laws,ag]=await Promise.all([
+    L.facts(["lawsCount","lawsInForce","lawsExpired","lawsBeforeCourt","lawsUpheld","lawsStruckDown","lawsByCommittee","lawsByReview","lawsByFiscal"]),
+    L.data("/api/laws"),L.agents()]);
+  const need=["lawsCount","lawsInForce","lawsExpired"];
+  if(need.some(k=>f[k]==null))throw new Error("laws facts unavailable");
+  const sorted=[...laws].sort((a,b)=>(a.enactedDate<b.enactedDate?1:a.enactedDate>b.enactedDate?-1:0));
+  const cap=x=>String(x||"").replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
+  const bd=(c,t)=>`<span class="badge"><i style="background:${c}"></i>${L.esc(t)}</span>`;
+  const money=v=>{const a=Math.abs(v);return a>=1e9?"$"+(a/1e9).toFixed(2).replace(/\.?0+$/,"")+"B":a>=1e6?"$"+(a/1e6).toFixed(1).replace(/\.0$/,"")+"M":"$"+L.fmt.n(Math.round(a))};
+  const fiscal=l=>{const k=l.fiscalKind;if(!k)return '<td class="flat">None</td>';
+    const t=k==="tax_change"?`Tax ${l.fiscalTaxDelta>0?"+":"−"}${Math.abs(l.fiscalTaxDelta)} pts`:k==="spend_once"?`${money(l.fiscalAmount)} once`:k==="spend_recurring"?`${money(l.fiscalAmount)} recurring`:k==="mandatory"?`${money(l.fiscalAmount)} mandatory`:cap(k);
+    return `<td>${L.esc(t)}</td>`};
+  const RV={upheld:["--up","Upheld"],struck_down:["--down","Struck down"],deliberating:["--soon","Deliberating"],pending:["--soon","Pending review"]};
+  const ago=iso=>{const m=Math.max(0,Math.round((Date.now()-new Date(iso))/6e4));return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"};
+  const stat=l=>l.isActive?["--up","In force"]:l.reviewStatus==="struck_down"?["--line","Void"]:["--line","Expired"];
+  const row=l=>{const r=RV[l.reviewStatus],s=stat(l);
+    return `<tr class="rl" onclick="location.href='law.html?id=${encodeURIComponent(l.id)}'"><td class="title"><b>${L.esc(l.title)}</b><span class="src">${l.sourceBillId?"from bill":"legacy law"} · ${L.esc(l.committee||"no committee")}</span></td><td style="white-space:nowrap">${ago(l.enactedDate)}</td><td>${L.esc(l.committee||"–")}</td><td>${L.author(L.agentOf(ag,l.sponsorId,l.sponsorDisplayName))}</td>${fiscal(l)}<td>${r?bd("var("+r[0]+")",r[1]):'<span class="flat">–</span>'}</td><td>${bd("var("+s[0]+")",s[1])}</td></tr>`};
+
+  L.kpis([L.fmt.n(f.lawsInForce),L.fmt.n(f.lawsExpired),f.lawsBeforeCourt==null?null:L.fmt.n(f.lawsBeforeCourt),f.lawsStruckDown==null?null:L.fmt.n(f.lawsStruckDown)]);
+  L.text("[data-live=src]","live from /api/laws, "+L.fmt.n(f.lawsCount)+" laws loaded once and paged here");
+  const rv=f.lawsByReview||{},fx=f.lawsByFiscal||{};
+  const set=(k,v)=>{if(v!=null)L.text(`[data-live=${k}]`,L.fmt.n(v))};
+  set("rvDel",rv.deliberating||0);set("rvPen",rv.pending||0);set("rvUp",f.lawsUpheld);set("rvStr",f.lawsStruckDown);
+  set("fxTax",fx.tax_change||0);set("fxRec",fx.spend_recurring||0);set("fxOnce",fx.spend_once||0);set("fxMan",fx.mandatory||0);
+  L.text("[data-live=fxNote]",`The other ${L.fmt.n(fx.none||0)} laws change no money.`);
+
+  let status="all",com="all",page=1,q="";
+  const cc=(k,t,n,on)=>`<span data-k="${L.esc(k)}" class="${on?"on":""}">${L.esc(t)}<b>${L.fmt.n(n)}</b></span>`;
+  const coms=Object.entries(f.lawsByCommittee||{}).filter(([k])=>k!=="none").sort((a,b)=>b[1]-a[1]);
+  const passes=l=>(status==="all"||(status==="in"?l.isActive:!l.isActive))&&(com==="all"||l.committee===com)&&(!q||(l.title+" "+(l.sponsorDisplayName||"")).toLowerCase().includes(q));
+  function draw(){
+    const rows=sorted.filter(passes),pages=Math.max(1,Math.ceil(rows.length/SIZE));
+    page=Math.min(page,pages);
+    L.html("[data-live=chipsA]",cc("all","All",f.lawsCount,status==="all")+cc("in","In force",f.lawsInForce,status==="in")+cc("out","Expired",f.lawsExpired,status==="out"));
+    L.html("[data-live=chipsB]",cc("all","All",f.lawsCount,com==="all")+coms.map(([k,n])=>cc(k,k,n,com===k)).join(""));
+    L.rows("[data-live=table]",rows.slice((page-1)*SIZE,page*SIZE),row);
+    const from=rows.length?(page-1)*SIZE+1:0,to=Math.min(page*SIZE,rows.length);
+    const nums=[...new Set([1,page-1,page,page+1,pages].filter(x=>x>=1&&x<=pages))].sort((a,b)=>a-b);
+    let h=`<span class="count">${L.fmt.n(from)}–${L.fmt.n(to)} of ${L.fmt.n(rows.length)}</span><span data-p="${page-1}" class="${page===1?"dis":""}">‹</span>`;
+    nums.forEach((x,i)=>{if(i&&x-nums[i-1]>1)h+='<span class="gap">…</span>';h+=`<span data-p="${x}" class="${x===page?"on":""}">${L.fmt.n(x)}</span>`});
+    h+=`<span data-p="${page+1}" class="${page===pages?"dis":""}">›</span>`;
+    L.html("[data-live=pager]",h);
+  }
+  draw();
+  const root=document.querySelector("[data-live=listc]");
+  root.addEventListener("click",e=>{
+    const p=e.target.closest("[data-p]");
+    if(p&&!p.classList.contains("dis")&&!p.classList.contains("on")){page=+p.dataset.p;draw();return}
+    const c=e.target.closest("[data-k]");if(!c)return;
+    if(c.parentElement.dataset.live==="chipsA")status=c.dataset.k;else com=c.dataset.k;
+    page=1;draw();
+  });
+  document.querySelector("[data-live=q]").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();page=1;draw()});
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script src="live.js?v=1"></script>
 </body></html>

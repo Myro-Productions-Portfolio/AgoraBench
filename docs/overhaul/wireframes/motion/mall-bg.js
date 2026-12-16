@@ -40,7 +40,7 @@
     function inPoly(r, px, py) { var c = false; for (var a = 0, b = r.length - 2; a < r.length; b = a, a += 2) { if ((r[a + 1] > py) !== (r[b + 1] > py) && px < (r[b] - r[a]) * (py - r[a + 1]) / (r[b + 1] - r[a + 1]) + r[a]) c = !c; } return c; }
     var keyIdx = {};
     places.forEach(function (p) { for (var k = 0; k < bl.length; k++) if (inPoly(bl[k], p.x, p.y)) { keyIdx[k] = 1; } });
-    function mk(list, only) { var P = new Path2D(); list.forEach(function (r, k) { if (only && !!keyIdx[k] !== only.v) return; P.moveTo(r[0], r[1]); for (var j = 2; j < r.length; j += 2) P.lineTo(r[j], r[j + 1]); P.closePath(); }); return P; }
+    function mk(list, only) { var P = new Path2D(); list.forEach(function (r, k) { if (only && (keyIdx[k] ? 1 : 0) !== only.v) return; P.moveTo(r[0], r[1]); for (var j = 2; j < r.length; j += 2) P.lineTo(r[j], r[j + 1]); P.closePath(); }); return P; }
     W_ = {
       NX: NX, NY: NY, edges: edges, adj: adj, places: places, byId: byId, ext: d.ext,
       rings: { bld: bl, park: pk, water: wt, keyIdx: keyIdx },

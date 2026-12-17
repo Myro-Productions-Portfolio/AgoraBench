@@ -121,7 +121,11 @@ nul
 
 # ── AI assistants & local tooling ────────────────────────────
 # CLAUDE.md is tracked on purpose (project coding standards)
-.claude/
+# .claude/ is ignored except the project skills tracked on purpose
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/overhaul-visual-check/
 .superpowers/
 .ds-sync/
 ds-bundle/

@@ -19,6 +19,8 @@
     "deploy": "{ pnpm run build && { mv /tmp/agorabench.log /tmp/agorabench.log.1 2>/dev/null || true; } && pnpm run restart && sleep 3 && { pnpm run purge-cache || echo '[deploy] WARNING: cache purge failed (non-fatal) — check CF_API_TOKEN'; }; } >> /tmp/agorabench-deploy.log 2>&1",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:sheet": "tsx tests/e2e/contact-sheet.ts",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint src/ --ext .ts,.tsx",
     "lint:fix": "eslint src/ --ext .ts,.tsx --fix",
@@ -67,6 +69,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.20.0",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/forms": "^0.5.10",
     "@tailwindcss/typography": "^0.5.16",
     "@testing-library/jest-dom": "^6.6.3",

@@ -52,6 +52,11 @@ if docker inspect "$PG_CONTAINER" >/dev/null 2>&1 && docker inspect molt-gov-red
 else
   docker compose up -d postgres redis >/dev/null
 fi
+bound="$(docker port "$PG_CONTAINER" 5432/tcp | sed 's/.*-> //')"
+if [ -z "$bound" ] || grep -qv '^127\.0\.0\.1:' <<<"$bound"; then
+  echo "refusing: $PG_CONTAINER is published beyond loopback ($(tr '\n' ' ' <<<"$bound")); recreate it with: docker compose up -d postgres redis" >&2
+  exit 1
+fi
 for _ in $(seq 1 30); do
   if docker exec "$PG_CONTAINER" pg_isready -U "$PG_USER" -d postgres >/dev/null 2>&1; then break; fi
   sleep 2

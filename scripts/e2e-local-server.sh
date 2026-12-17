@@ -14,6 +14,7 @@ DB_PORT="${SNAPSHOT_DB_PORT:-5435}"
 REDIS_HOST="${SNAPSHOT_REDIS_HOST:-127.0.0.1}"
 REDIS_PORT="${SNAPSHOT_REDIS_PORT:-6380}"
 PORT=3001
+HOST="${E2E_LOCAL_HOST:-127.0.0.1}"
 
 start() {
   if [ -n "${JOBS_DISABLED:-}" ] && [ "$JOBS_DISABLED" != "1" ]; then
@@ -22,6 +23,10 @@ start() {
   fi
   if [ "$DB_HOST" != "127.0.0.1" ] || [ "$REDIS_HOST" != "127.0.0.1" ]; then
     echo "refusing: database and redis hosts must be 127.0.0.1" >&2
+    exit 1
+  fi
+  if [ "$HOST" != "127.0.0.1" ]; then
+    echo "refusing: the local server must listen on 127.0.0.1 only" >&2
     exit 1
   fi
   if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
@@ -48,6 +53,7 @@ start() {
   NODE_ENV=production \
   JOBS_DISABLED=1 \
   PORT="$PORT" \
+  HOST="$HOST" \
   DATABASE_URL="postgresql://molt_gov:${db_password}@${DB_HOST}:${DB_PORT}/${SNAPSHOT_DB}" \
   REDIS_URL="redis://${REDIS_HOST}:${REDIS_PORT}" \
     node --import tsx src/core/server/index.ts >"$LOG_FILE" 2>&1 &

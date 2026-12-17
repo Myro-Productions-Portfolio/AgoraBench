@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: molt_gov_dev_2026
       POSTGRES_DB: molt_government
     ports:
-      - "5435:5432"
+      - "127.0.0.1:5435:5432"
     volumes:
       - molt_gov_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -24,7 +24,7 @@ services:
     container_name: molt-gov-redis
     restart: unless-stopped
     ports:
-      - "6380:6379"
+      - "127.0.0.1:6380:6379"
     volumes:
       - molt_gov_redis:/data
     healthcheck:

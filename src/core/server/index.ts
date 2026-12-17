@@ -146,11 +146,13 @@ process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 
 /* Start server */
-server.listen(config.port, () => {
+const onListening = () => {
   console.warn(`[SERVER] Agora Bench API running on port ${config.port}`);
   console.warn(`[SERVER] Environment: ${config.nodeEnv}`);
   console.warn(`[SERVER] Client URL: ${config.clientUrl}`);
   console.warn(`[SERVER] Health check: http://localhost:${config.port}${API_PREFIX}/health`);
-});
+};
+if (process.env.HOST) server.listen(config.port, process.env.HOST, onListening);
+else server.listen(config.port, onListening);
 
 export { app, server };

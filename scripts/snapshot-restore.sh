@@ -4,6 +4,7 @@
 set -euo pipefail
 
 REMOTE_HOST="${SNAPSHOT_REMOTE_HOST:-BobClaws-Mac-mini}"
+# shellcheck disable=SC2088  # expanded by the remote shell
 REMOTE_DIR='~/backups/agorabench'
 CACHE_DIR="${AGORABENCH_SNAPSHOT_DIR:-$HOME/.cache/agorabench-snapshots}"
 PG_CONTAINER="molt-gov-postgres"
@@ -22,30 +23,36 @@ fi
 mkdir -p "$CACHE_DIR"
 chmod 700 "$CACHE_DIR"
 
-newest_line="$(ssh -o BatchMode=yes "$REMOTE_HOST" "ls -l $REMOTE_DIR/agorabench-*.dump" | sort -k9 | tail -n 1)"
-remote_size="$(awk '{print $5}' <<<"$newest_line")"
-remote_path="$(awk '{print $NF}' <<<"$newest_line")"
-dump_name="$(basename "$remote_path")"
-local_dump="$CACHE_DIR/$dump_name"
-
-if [ -z "$dump_name" ] || [ -z "$remote_size" ]; then
-  echo "no dump found in $REMOTE_DIR on $REMOTE_HOST" >&2
-  exit 1
-fi
-
-local_size=0
-[ -f "$local_dump" ] && local_size="$(wc -c <"$local_dump" | tr -d ' ')"
-
-if [ "$local_size" = "$remote_size" ]; then
-  echo "[snapshot] local copy already matches newest dump: $dump_name"
+if [ -n "${SNAPSHOT_LOCAL_DUMP:-}" ]; then
+  local_dump="$SNAPSHOT_LOCAL_DUMP"
+  dump_name="$(basename "$local_dump")"
+  remote_size="$(wc -c <"$local_dump" | tr -d ' ')"
 else
-  echo "[snapshot] copying $dump_name ($remote_size bytes)"
-  scp -q -o BatchMode=yes "$REMOTE_HOST:$remote_path" "$local_dump.part"
-  mv "$local_dump.part" "$local_dump"
-  chmod 600 "$local_dump"
-fi
+  newest_line="$(ssh -o BatchMode=yes "$REMOTE_HOST" "ls -l $REMOTE_DIR/agorabench-*.dump" | sort -k9 | tail -n 1)"
+  remote_size="$(awk '{print $5}' <<<"$newest_line")"
+  remote_path="$(awk '{print $NF}' <<<"$newest_line")"
+  dump_name="$(basename "$remote_path")"
+  local_dump="$CACHE_DIR/$dump_name"
 
-find "$CACHE_DIR" -name 'agorabench-*.dump' ! -name "$dump_name" -delete
+  if [ -z "$dump_name" ] || [ -z "$remote_size" ]; then
+    echo "no dump found in $REMOTE_DIR on $REMOTE_HOST" >&2
+    exit 1
+  fi
+
+  local_size=0
+  [ -f "$local_dump" ] && local_size="$(wc -c <"$local_dump" | tr -d ' ')"
+
+  if [ "$local_size" = "$remote_size" ]; then
+    echo "[snapshot] local copy already matches newest dump: $dump_name"
+  else
+    echo "[snapshot] copying $dump_name ($remote_size bytes)"
+    scp -q -o BatchMode=yes "$REMOTE_HOST:$remote_path" "$local_dump.part"
+    mv "$local_dump.part" "$local_dump"
+    chmod 600 "$local_dump"
+  fi
+
+  find "$CACHE_DIR" -name 'agorabench-*.dump' ! -name "$dump_name" -delete
+fi
 
 if docker inspect "$PG_CONTAINER" >/dev/null 2>&1 && docker inspect molt-gov-redis >/dev/null 2>&1; then
   docker start "$PG_CONTAINER" molt-gov-redis >/dev/null
@@ -73,22 +80,30 @@ if [ "$db_exists" = "1" ] && [ -f "$STATE_FILE" ] && [ "$(cat "$STATE_FILE")" = 
 fi
 
 echo "[snapshot] restoring into $SNAPSHOT_DB"
+rm -f "$STATE_FILE"
 psql_admin -c "DROP DATABASE IF EXISTS $SNAPSHOT_DB WITH (FORCE)" >/dev/null
 psql_admin -c "CREATE DATABASE $SNAPSHOT_DB" >/dev/null
 
 restore_log="$(mktemp)"
 trap 'rm -f "$restore_log"' EXIT
-if ! docker exec -i "$PG_CONTAINER" pg_restore -U "$PG_USER" -d "$SNAPSHOT_DB" --no-owner --no-privileges <"$local_dump" 2>"$restore_log"; then
-  echo "[snapshot] pg_restore reported errors (first lines):" >&2
-  head -n 5 "$restore_log" | cut -c1-200 >&2
-fi
-
-tables="$(docker exec -i "$PG_CONTAINER" psql -U "$PG_USER" -d "$SNAPSHOT_DB" -tA -c "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public'")"
-agents="$(docker exec -i "$PG_CONTAINER" psql -U "$PG_USER" -d "$SNAPSHOT_DB" -tA -c "SELECT count(*) FROM agents")"
-if [ "$tables" -lt 20 ] || [ "$agents" -lt 1 ]; then
-  echo "[snapshot] restore looks incomplete: $tables tables, $agents agents" >&2
+fail() {
+  echo "[snapshot] restore failed: $1" >&2
+  [ -s "$restore_log" ] && head -n 5 "$restore_log" | cut -c1-200 >&2
   exit 1
+}
+
+if ! docker exec -i "$PG_CONTAINER" pg_restore -U "$PG_USER" -d "$SNAPSHOT_DB" --no-owner --no-privileges --exit-on-error <"$local_dump" 2>"$restore_log"; then
+  fail "pg_restore returned an error"
+fi
+[ -s "$restore_log" ] && fail "pg_restore wrote errors"
+
+expected="$(docker exec -i "$PG_CONTAINER" pg_restore -l <"$local_dump" 2>"$restore_log" | grep -c ' TABLE DATA public ' || true)"
+[ -s "$restore_log" ] && fail "could not read the dump table of contents"
+tables="$(docker exec -i "$PG_CONTAINER" psql -U "$PG_USER" -d "$SNAPSHOT_DB" -tA -c "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'")"
+agents="$(docker exec -i "$PG_CONTAINER" psql -U "$PG_USER" -d "$SNAPSHOT_DB" -tA -c "SELECT count(*) FROM agents")"
+if [ "$expected" -lt 1 ] || [ "$tables" != "$expected" ] || [ "$agents" -lt 1 ]; then
+  fail "incomplete: $tables public tables restored, $expected in the dump, $agents agents"
 fi
 
 printf '%s' "$stamp" >"$STATE_FILE"
-echo "[snapshot] restored $dump_name: $tables tables, $agents agents"
+echo "[snapshot] restored $dump_name: $tables/$expected public tables, $agents agents"

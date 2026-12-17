@@ -54,6 +54,7 @@ start() {
   JOBS_DISABLED=1 \
   PORT="$PORT" \
   HOST="$HOST" \
+  CORS_ORIGINS="http://127.0.0.1:$PORT" \
   DATABASE_URL="postgresql://molt_gov:${db_password}@${DB_HOST}:${DB_PORT}/${SNAPSHOT_DB}" \
   REDIS_URL="redis://${REDIS_HOST}:${REDIS_PORT}" \
     node --import tsx src/core/server/index.ts >"$LOG_FILE" 2>&1 &

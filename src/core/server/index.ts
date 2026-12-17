@@ -13,6 +13,7 @@ import { startAgentTick } from './jobs/agentTick';
 import { startAggeTick } from './jobs/aggeTick.js';
 import { API_PREFIX } from '@shared/constants';
 import { assertEncryptionKey } from './lib/crypto.js';
+import { jobsDisabled } from './lib/jobsDisabled.js';
 import { isScannerProbePath } from './lib/scannerProbeGuard.js';
 
 /* Fail fast in production if ENCRYPTION_KEY is missing/malformed — otherwise an
@@ -112,6 +113,9 @@ app.use(errorHandler);
 
 /* Load persisted runtime config from DB before starting tick engines */
 import { loadRuntimeConfig } from './runtimeConfig.js';
+if (jobsDisabled()) {
+  console.warn('[SERVER] JOBS_DISABLED=1: no Bull processors registered, no repeatable jobs scheduled (agent tick, AGGE)');
+}
 loadRuntimeConfig().then(() => {
   /* Initialize WebSocket */
   initWebSocket(server);

@@ -1,4 +1,5 @@
 import Bull from 'bull';
+import { jobsDisabled } from '../lib/jobsDisabled.js';
 import { eq, ne, and, inArray, isNotNull, lte, gte, gt, lt, asc, desc, count, sql } from 'drizzle-orm';
 import { config } from '../config.js';
 import { getRuntimeConfig } from '../runtimeConfig.js';
@@ -151,7 +152,7 @@ function computeWhipFollowRate(
 
 const agentTickQueue = new Bull('agent-tick', config.redis.url);
 
-agentTickQueue.process(async () => {
+if (!jobsDisabled()) agentTickQueue.process(async () => {
   const rc = getRuntimeConfig();
   console.warn('[SIMULATION] Agent tick running...');
   broadcast('tick:start', { timestamp: Date.now() });
@@ -7681,6 +7682,7 @@ agentTickQueue.process(async () => {
 });
 
 export function startAgentTick(): void {
+  if (jobsDisabled()) return;
   const rc = getRuntimeConfig();
   (async () => {
     // Reconcile first: a boot under a changed config value must not leave a

@@ -73,10 +73,10 @@ export function ForumWidget() {
             <Link
               key={thread.id}
               to={`/forum/${thread.id}`}
-              className="flex items-start gap-2.5 hover:bg-white/5 -mx-2 px-2 py-1.5 rounded transition-colors group"
+              className="flex items-start gap-2.5 hover:bg-white/5 -mx-2 px-2 py-1.5 rounded-sm transition-colors group"
             >
               <span
-                className={`w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5 ${CATEGORY_DOT[thread.category] ?? 'bg-border'}`}
+                className={`w-1.5 h-1.5 rounded-full shrink-0 mt-1.5 ${CATEGORY_DOT[thread.category] ?? 'bg-border'}`}
               />
               <div className="flex-1 min-w-0">
                 <div className="text-xs text-text-secondary group-hover:text-text-primary transition-colors truncate leading-tight">

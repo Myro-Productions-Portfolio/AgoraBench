@@ -42,7 +42,7 @@ export function WikiTree({ activeArticleId, fontSize, onNavigate }: WikiTreeProp
   const isSearching = query.trim().length > 0;
 
   return (
-    <div className="flex flex-col w-[200px] flex-shrink-0 border-r border-border/40" style={{ background: '#1e2124' }}>
+    <div className="flex flex-col w-[200px] shrink-0 border-r border-border/40" style={{ background: '#1e2124' }}>
       {/* Search */}
       <div className="p-2.5 border-b border-border/40">
         <input
@@ -51,7 +51,7 @@ export function WikiTree({ activeArticleId, fontSize, onNavigate }: WikiTreeProp
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search wiki..."
           style={{ fontSize: `${fontSize - 1}px` }}
-          className="w-full bg-black/40 border border-border/40 rounded px-2.5 py-1.5 text-text-secondary placeholder:text-text-muted outline-none focus:border-gold/30 transition-colors"
+          className="w-full bg-black/40 border border-border/40 rounded-sm px-2.5 py-1.5 text-text-secondary placeholder:text-text-muted outline-hidden focus:border-gold/30 transition-colors"
         />
       </div>
 
@@ -65,7 +65,7 @@ export function WikiTree({ activeArticleId, fontSize, onNavigate }: WikiTreeProp
               <button
                 key={i}
                 onClick={() => handleNavigate(r.articleId, r.sectionId)}
-                className="w-full text-left px-3 py-2 border-b border-border/20 hover:bg-white/[0.03] transition-colors"
+                className="w-full text-left px-3 py-2 border-b border-border/20 hover:bg-white/3 transition-colors"
               >
                 <p className="font-semibold text-text-secondary" style={leafStyle}>{r.articleTitle}</p>
                 <p className="text-text-muted mt-0.5 line-clamp-2" style={{ fontSize: `${fontSize - 3}px` }}>{r.snippet}</p>
@@ -127,8 +127,8 @@ function LeafItem({
         indent ? 'pl-7 pr-3' : 'pl-3 pr-3'
       } ${
         isActive
-          ? 'text-gold border-l-gold bg-gold/[0.04]'
-          : 'text-text-muted border-l-transparent hover:text-text-secondary hover:bg-white/[0.03]'
+          ? 'text-gold border-l-gold bg-gold/4'
+          : 'text-text-muted border-l-transparent hover:text-text-secondary hover:bg-white/3'
       }`}
     >
       <span className="opacity-40 text-[9px]">▸</span>

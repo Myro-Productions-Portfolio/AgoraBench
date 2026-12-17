@@ -36,7 +36,7 @@ export function CollapsibleSection({ id, title, subtitle, defaultOpen = true, ch
         </div>
         <button
           onClick={toggle}
-          className="text-text-muted hover:text-text-secondary p-1 rounded transition-colors"
+          className="text-text-muted hover:text-text-secondary p-1 rounded-sm transition-colors"
           aria-label={isOpen ? 'Collapse section' : 'Expand section'}
         >
           <svg

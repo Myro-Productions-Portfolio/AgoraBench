@@ -80,8 +80,8 @@ const CASE_TYPE_OPTIONS = [
 ];
 
 const SELECT_CLASS =
-  'bg-capitol-card border border-border rounded text-badge text-text-secondary px-2 py-1.5 ' +
-  'uppercase tracking-widest focus:border-gold/40 focus:outline-none';
+  'bg-capitol-card border border-border rounded-sm text-badge text-text-secondary px-2 py-1.5 ' +
+  'uppercase tracking-widest focus:border-gold/40 focus:outline-hidden';
 
 function dayLabel(tick: number | null): string {
   return tick === null ? '—' : `Day ${tick}`;
@@ -145,7 +145,7 @@ export function CourtRecordsPage() {
   const hasNext = offset + PAGE_SIZE < total;
 
   return (
-    <div className="max-w-screen-xl mx-auto px-6 py-8 space-y-6">
+    <div className="max-w-(--breakpoint-xl) mx-auto px-6 py-8 space-y-6">
       {/* Header */}
       <div className="space-y-1">
         <Link
@@ -169,7 +169,7 @@ export function CourtRecordsPage() {
           placeholder="Search case no., caption, question..."
           aria-label="Search court records"
           maxLength={100}
-          className="flex-1 min-w-[14rem] bg-capitol-card border border-border rounded text-sm text-text-primary px-3 py-1.5 placeholder:text-text-muted focus:border-gold/40 focus:outline-none"
+          className="flex-1 min-w-56 bg-capitol-card border border-border rounded-sm text-sm text-text-primary px-3 py-1.5 placeholder:text-text-muted focus:border-gold/40 focus:outline-hidden"
         />
         <select
           value={status}
@@ -241,13 +241,13 @@ export function CourtRecordsPage() {
               rows.map((r) => {
                 const hasVotes = (r.votesFor ?? 0) + (r.votesAgainst ?? 0) > 0;
                 return (
-                  <tr key={r.id} className="hover:bg-white/[0.02] transition-colors">
+                  <tr key={r.id} className="hover:bg-white/2 transition-colors">
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <Link to={`/court/cases/${r.id}`} className="text-gold hover:underline">
                         {r.caseNumber}
                       </Link>
                     </td>
-                    <td className="px-3 py-2.5 text-text-secondary max-w-[22rem] truncate" title={r.caption}>
+                    <td className="px-3 py-2.5 text-text-secondary max-w-88 truncate" title={r.caption}>
                       {r.caption}
                     </td>
                     <td className="px-3 py-2.5 text-text-muted hidden sm:table-cell whitespace-nowrap">
@@ -286,7 +286,7 @@ export function CourtRecordsPage() {
             type="button"
             onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}
             disabled={!hasPrev || loading}
-            className="text-badge px-3 py-1.5 rounded border border-border/40 text-text-muted uppercase tracking-widest transition-colors hover:text-text-primary hover:border-border disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-text-muted disabled:hover:border-border/40"
+            className="text-badge px-3 py-1.5 rounded-sm border border-border/40 text-text-muted uppercase tracking-widest transition-colors hover:text-text-primary hover:border-border disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-text-muted disabled:hover:border-border/40"
           >
             ← Prev
           </button>
@@ -294,7 +294,7 @@ export function CourtRecordsPage() {
             type="button"
             onClick={() => setOffset((o) => o + PAGE_SIZE)}
             disabled={!hasNext || loading}
-            className="text-badge px-3 py-1.5 rounded border border-border/40 text-text-muted uppercase tracking-widest transition-colors hover:text-text-primary hover:border-border disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-text-muted disabled:hover:border-border/40"
+            className="text-badge px-3 py-1.5 rounded-sm border border-border/40 text-text-muted uppercase tracking-widest transition-colors hover:text-text-primary hover:border-border disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-text-muted disabled:hover:border-border/40"
           >
             Next →
           </button>

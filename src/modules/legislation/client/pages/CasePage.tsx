@@ -273,7 +273,7 @@ function CaseRefRow({ c }: { c: ReferencedCase }) {
   return (
     <Link
       to={`/court/cases/${c.id}`}
-      className="flex items-baseline gap-2 rounded border border-border/60 bg-capitol-card px-3 py-2 hover:border-gold/40 transition-colors"
+      className="flex items-baseline gap-2 rounded-sm border border-border/60 bg-capitol-card px-3 py-2 hover:border-gold/40 transition-colors"
     >
       <span className="font-mono text-badge text-gold shrink-0">{c.caseNumber}</span>
       <span className="text-xs text-text-secondary truncate flex-1 min-w-0">{c.caption}</span>
@@ -350,7 +350,7 @@ function StageSeat({ p }: { p: StagePlacement }) {
         </motion.div>
       </Link>
       {/* Name + role label on hover */}
-      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-1.5 py-0.5 bg-capitol-elevated border border-border rounded text-[0.55rem] text-text-primary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-30">
+      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-1.5 py-0.5 bg-capitol-elevated border border-border rounded-sm text-[0.55rem] text-text-primary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-30">
         {p.name}
         <span className="ml-1 text-text-muted uppercase tracking-widest text-[0.45rem]">{p.roleLabel}</span>
       </div>
@@ -769,7 +769,7 @@ export function CasePage() {
               transition={{ duration: 0.5, ease: 'easeOut' }}
             >
               <div
-                className="px-6 py-3 rounded text-center"
+                className="px-6 py-3 rounded-sm text-center"
                 style={{
                   background: 'rgba(26,27,30,0.88)',
                   border: `1px solid ${GOLD}99`,
@@ -798,7 +798,7 @@ export function CasePage() {
                 transition={{ duration: 0.6, ease: 'easeOut' }}
               >
                 <div
-                  className="px-8 py-4 rounded text-center"
+                  className="px-8 py-4 rounded-sm text-center"
                   style={{
                     background: 'rgba(26,27,30,0.9)',
                     border: `1px solid ${verdictColor}`,

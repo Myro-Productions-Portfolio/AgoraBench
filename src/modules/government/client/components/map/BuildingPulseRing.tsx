@@ -11,7 +11,7 @@ export function BuildingPulseRing({ pulse }: BuildingPulseRingProps) {
       {pulse && (
         <motion.div
           key={pulse.triggeredAt}
-          className="absolute inset-0 rounded pointer-events-none"
+          className="absolute inset-0 rounded-sm pointer-events-none"
           initial={{ opacity: 0.7, scale: 1 }}
           animate={{ opacity: 0, scale: 1.35 }}
           exit={{ opacity: 0 }}

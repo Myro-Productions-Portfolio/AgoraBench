@@ -151,7 +151,7 @@ function CompareStatCard({
 const TIER_CHIP: Record<string, string> = {
   A: 'text-green-400 bg-green-900/20 border-green-700/30',
   B: 'text-gold bg-gold/10 border-gold/30',
-  C: 'text-text-muted bg-white/[0.03] border-border',
+  C: 'text-text-muted bg-white/3 border-border',
 };
 
 function GapBadge({ m }: { m: ScoreboardMetric }) {
@@ -235,7 +235,7 @@ function MixBars({ entries, colorClass }: { entries: { name: string; share: numb
             <span className="text-text-secondary truncate pr-2">{e.name}</span>
             <span className="text-text-muted font-mono shrink-0">{(e.share * 100).toFixed(1)}%</span>
           </div>
-          <div className="h-2 rounded-full bg-white/[0.04] overflow-hidden">
+          <div className="h-2 rounded-full bg-white/4 overflow-hidden">
             <div className={`h-full rounded-full ${colorClass}`} style={{ width: `${Math.max(1, e.share * 100)}%` }} />
           </div>
         </div>
@@ -402,7 +402,7 @@ export function DivergencePage() {
       </div>
 
       {!reality && (
-        <div className="rounded border border-yellow-700/30 bg-yellow-900/10 px-4 py-2.5 text-sm text-yellow-300">
+        <div className="rounded-sm border border-yellow-700/30 bg-yellow-900/10 px-4 py-2.5 text-sm text-yellow-300">
           Reality reference data is still backfilling — comparisons below show sim state only until the first pull completes.
         </div>
       )}
@@ -500,7 +500,7 @@ export function DivergencePage() {
       {/* Program continuity */}
       <Section title="Program Continuity" subtitle="Seeded programs and their funding status since T0 — has the AI government kept them funded?">
         {data.programContinuity.length > 0 ? (
-          <div className="rounded border border-border overflow-x-auto overflow-y-auto max-h-[760px]">
+          <div className="rounded-sm border border-border overflow-x-auto overflow-y-auto max-h-[760px]">
             <table className="w-full text-sm">
               <thead className="sticky top-0 z-10">
                 <tr className="border-b border-border bg-capitol-deep/60">
@@ -511,7 +511,7 @@ export function DivergencePage() {
               </thead>
               <tbody>
                 {data.programContinuity.map((p, i) => (
-                  <tr key={p.lawId} className={`border-b border-border/40 last:border-0 ${i % 2 === 1 ? 'bg-white/[0.01]' : ''}`}>
+                  <tr key={p.lawId} className={`border-b border-border/40 last:border-0 ${i % 2 === 1 ? 'bg-white/1' : ''}`}>
                     <td className="px-4 py-2">
                       <Link to={`/laws/${p.lawId}`} className="text-gold hover:underline">{p.name}</Link>
                     </td>

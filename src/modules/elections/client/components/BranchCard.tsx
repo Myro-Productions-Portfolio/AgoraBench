@@ -62,7 +62,7 @@ export function BranchCard({
 
       {/* Official */}
       {notModeled ? (
-        <div className="flex items-center gap-2.5 p-3 bg-black/20 rounded mb-3">
+        <div className="flex items-center gap-2.5 p-3 bg-black/20 rounded-sm mb-3">
           <div className="w-10 h-10 rounded-full bg-capitol-deep border-2 border-dashed border-border flex items-center justify-center font-serif text-xs font-bold text-text-muted">
             &mdash;
           </div>
@@ -72,7 +72,7 @@ export function BranchCard({
           </div>
         </div>
       ) : vacant ? (
-        <div className="flex items-center gap-2.5 p-3 bg-black/20 rounded mb-3">
+        <div className="flex items-center gap-2.5 p-3 bg-black/20 rounded-sm mb-3">
           <div className="w-10 h-10 rounded-full bg-capitol-deep border-2 border-dashed border-border flex items-center justify-center font-serif text-xs font-bold text-text-muted">
             &mdash;
           </div>
@@ -82,7 +82,7 @@ export function BranchCard({
           </div>
         </div>
       ) : (
-        <div className="flex items-center gap-2.5 p-3 bg-black/20 rounded mb-3">
+        <div className="flex items-center gap-2.5 p-3 bg-black/20 rounded-sm mb-3">
           <div className="w-10 h-10 rounded-full bg-capitol-deep border-2 border-gold flex items-center justify-center font-serif text-xs font-bold text-gold">
             {officialInitials}
           </div>

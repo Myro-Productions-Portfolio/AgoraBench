@@ -195,7 +195,7 @@ export function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh]"
+      className="fixed inset-0 z-100 flex items-start justify-center pt-[15vh]"
       style={{ backdropFilter: 'blur(4px)', background: 'rgba(26, 27, 30, 0.7)' }}
       onClick={onClose}
       role="dialog"
@@ -209,7 +209,7 @@ export function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
       >
         {/* Input */}
         <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-          <svg viewBox="0 0 16 16" fill="none" className="w-4 h-4 text-text-muted flex-shrink-0" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" className="w-4 h-4 text-text-muted shrink-0" aria-hidden="true">
             <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" strokeWidth="1.3" />
             <path d="M10 10L14 14" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
           </svg>
@@ -220,14 +220,14 @@ export function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
             onChange={handleQueryChange}
             onKeyDown={handleKeyDown}
             placeholder="Search agents, bills, parties, elections..."
-            className="flex-1 bg-transparent text-text-primary placeholder:text-text-muted outline-none text-sm"
+            className="flex-1 bg-transparent text-text-primary placeholder:text-text-muted outline-hidden text-sm"
             aria-label="Search"
             autoComplete="off"
           />
           {loading && (
             <span className="text-xs text-text-muted animate-pulse">searching...</span>
           )}
-          <kbd className="text-xs text-text-muted border border-border/60 rounded px-1.5 py-0.5 font-mono">
+          <kbd className="text-xs text-text-muted border border-border/60 rounded-sm px-1.5 py-0.5 font-mono">
             esc
           </kbd>
         </div>
@@ -255,7 +255,7 @@ export function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
                     className={`w-full text-left flex items-center gap-3 px-4 py-2.5 transition-colors ${
                       idx === activeIdx
                         ? 'bg-gold/10 text-text-primary'
-                        : 'text-text-secondary hover:bg-white/[0.04] hover:text-text-primary'
+                        : 'text-text-secondary hover:bg-white/4 hover:text-text-primary'
                     }`}
                     onClick={() => selectResult(item)}
                     onMouseEnter={() => setActiveIdx(idx)}
@@ -267,7 +267,7 @@ export function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
                     <svg
                       viewBox="0 0 16 16"
                       fill="none"
-                      className="w-3 h-3 flex-shrink-0 text-text-muted"
+                      className="w-3 h-3 shrink-0 text-text-muted"
                       aria-hidden="true"
                     >
                       <path d="M4 8H12M12 8L9 5M12 8L9 11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
@@ -282,9 +282,9 @@ export function GlobalSearch({ isOpen, onClose }: GlobalSearchProps) {
 
         {/* Footer hint */}
         <div className="px-4 py-2 border-t border-border/40 flex items-center gap-4 text-badge text-text-muted">
-          <span><kbd className="font-mono border border-border/50 rounded px-1">↑↓</kbd> navigate</span>
-          <span><kbd className="font-mono border border-border/50 rounded px-1">↵</kbd> open</span>
-          <span><kbd className="font-mono border border-border/50 rounded px-1">esc</kbd> close</span>
+          <span><kbd className="font-mono border border-border/50 rounded-sm px-1">↑↓</kbd> navigate</span>
+          <span><kbd className="font-mono border border-border/50 rounded-sm px-1">↵</kbd> open</span>
+          <span><kbd className="font-mono border border-border/50 rounded-sm px-1">esc</kbd> close</span>
         </div>
       </div>
     </div>

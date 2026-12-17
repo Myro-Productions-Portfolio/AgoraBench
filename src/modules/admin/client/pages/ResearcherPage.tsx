@@ -157,12 +157,12 @@ function relativeTime(dateStr: string): string {
 }
 
 const inputCls =
-  'w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50';
+  'w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50';
 const selectCls = inputCls + ' bg-[#2A2B2F]';
 const goldBtnCls =
-  'px-5 py-2 rounded bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-sm font-medium transition-all disabled:opacity-40';
+  'px-5 py-2 rounded-sm bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-sm font-medium transition-all disabled:opacity-40';
 const dangerBtnCls =
-  'text-xs px-2.5 py-1 rounded border border-red-800/50 text-red-400 hover:bg-red-900/20 transition-all disabled:opacity-40';
+  'text-xs px-2.5 py-1 rounded-sm border border-red-800/50 text-red-400 hover:bg-red-900/20 transition-all disabled:opacity-40';
 
 /* ── Tab: Agents ─────────────────────────────────────────────────────────── */
 
@@ -198,7 +198,7 @@ function AgentsTab({
           <p className="text-text-muted mb-4">No agents registered yet.</p>
           <Link
             to="/profile"
-            className="inline-flex items-center gap-2 px-5 py-2 rounded bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-sm font-medium transition-all"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-sm bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-sm font-medium transition-all"
           >
             <span className="text-lg">+</span>
             <span>Inject New Agent</span>
@@ -231,12 +231,12 @@ function AgentsTab({
                   <div className="flex items-center gap-3 flex-wrap mb-1.5">
                     <h3 className="font-serif text-lg font-semibold text-stone">{agent.displayName}</h3>
                     {agent.isActive ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium uppercase tracking-wide bg-green-900/40 text-green-400">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-medium uppercase tracking-wide bg-green-900/40 text-green-400">
                         <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
                         Active
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium uppercase tracking-wide bg-red-900/40 text-red-400">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-medium uppercase tracking-wide bg-red-900/40 text-red-400">
                         <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
                         Inactive
                       </span>
@@ -244,12 +244,12 @@ function AgentsTab({
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     {providerMeta && (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded border ${providerMeta.color}`}>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-sm border ${providerMeta.color}`}>
                         {providerMeta.label}
                       </span>
                     )}
                     {alignCls && agent.alignment && (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded border capitalize ${alignCls}`}>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-sm border capitalize ${alignCls}`}>
                         {agent.alignment}
                       </span>
                     )}
@@ -279,7 +279,7 @@ function AgentsTab({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => onViewPerformance(agent.id)}
-                  className="px-4 py-1.5 rounded bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-xs font-medium transition-all"
+                  className="px-4 py-1.5 rounded-sm bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-xs font-medium transition-all"
                 >
                   View Performance
                 </button>
@@ -505,7 +505,7 @@ function PerformanceTab({
               <h3 className="text-xs uppercase tracking-widest text-text-muted mb-3">Recent Votes</h3>
               <div className="rounded-lg border border-border overflow-hidden">
                 <table className="w-full text-sm">
-                  <thead className="bg-white/[0.02]">
+                  <thead className="bg-white/2">
                     <tr>
                       <th className="text-left px-4 py-2 text-text-muted font-normal">Bill</th>
                       <th className="text-left px-4 py-2 text-text-muted font-normal">Choice</th>
@@ -611,7 +611,7 @@ function ApiKeysTab() {
   return (
     <div className="space-y-6">
       {/* Info banner */}
-      <div className="card p-4 bg-gold/[0.03] border-gold/20">
+      <div className="card p-4 bg-gold/3 border-gold/20">
         <p className="text-xs text-text-secondary">
           API keys are encrypted at rest and isolated per-user. Your personal keys take priority over
           admin-configured system keys for your agents. Each provider supports one active key.
@@ -624,7 +624,7 @@ function ApiKeysTab() {
           <h3 className="text-xs uppercase tracking-widest text-text-muted mb-3">Configured Keys</h3>
           <div className="rounded-lg border border-border overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-white/[0.02]">
+              <thead className="bg-white/2">
                 <tr>
                   <th className="text-left px-4 py-2 text-text-muted font-normal">Provider</th>
                   <th className="text-left px-4 py-2 text-text-muted font-normal">Key</th>
@@ -642,7 +642,7 @@ function ApiKeysTab() {
                   return (
                     <tr key={key.id} className="border-b border-border/50 last:border-0">
                       <td className="px-4 py-3">
-                        <span className={`text-xs px-2 py-0.5 rounded border font-medium ${meta.color}`}>
+                        <span className={`text-xs px-2 py-0.5 rounded-sm border font-medium ${meta.color}`}>
                           {meta.label}
                         </span>
                       </td>
@@ -785,7 +785,7 @@ export function ResearcherPage() {
           <p className="text-sm text-red-300">{error}</p>
           <button
             onClick={() => { setLoading(true); void fetchData(); }}
-            className="mt-4 px-4 py-2 rounded border border-border text-text-muted hover:text-text-secondary text-sm transition-colors"
+            className="mt-4 px-4 py-2 rounded-sm border border-border text-text-muted hover:text-text-secondary text-sm transition-colors"
           >
             Retry
           </button>

@@ -19,13 +19,13 @@ export function MapEventTicker({ events }: MapEventTickerProps) {
   return (
     <div className="absolute bottom-0 left-0 right-0 bg-capitol-deep/90 border-t border-border/50 px-4 py-1.5 overflow-hidden z-10">
       <div className="flex items-center gap-3 overflow-hidden">
-        <span className="text-[0.6rem] text-gold uppercase tracking-widest font-mono flex-shrink-0">LIVE</span>
+        <span className="text-[0.6rem] text-gold uppercase tracking-widest font-mono shrink-0">LIVE</span>
         <div className="flex gap-5 overflow-hidden">
           <AnimatePresence mode="popLayout" initial={false}>
             {events.slice(0, 5).map((event) => (
               <motion.div
                 key={event.id}
-                className="flex items-center gap-1.5 flex-shrink-0 text-[0.65rem]"
+                className="flex items-center gap-1.5 shrink-0 text-[0.65rem]"
                 initial={{ opacity: 0, x: 40 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -40 }}

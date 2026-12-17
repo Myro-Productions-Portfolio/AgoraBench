@@ -193,7 +193,7 @@ function AgendaView({
                   className={`text-left w-full card p-3 pl-4 flex items-start gap-3 border-l-2 hover:brightness-110 transition-all ${borderColor}`}
                   onClick={() => onSelect(ev)}
                 >
-                  <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${dotColor}`} />
+                  <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${dotColor}`} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-medium text-text-primary truncate">{ev.title}</span>
@@ -264,14 +264,14 @@ function MonthView({
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={onPrev}
-          className="text-text-muted hover:text-text-primary transition-colors px-3 py-1 rounded border border-border/50 hover:border-border text-xs"
+          className="text-text-muted hover:text-text-primary transition-colors px-3 py-1 rounded-sm border border-border/50 hover:border-border text-xs"
         >
           ← Prev
         </button>
         <span className="font-serif text-section-title text-stone">{monthLabel}</span>
         <button
           onClick={onNext}
-          className="text-text-muted hover:text-text-primary transition-colors px-3 py-1 rounded border border-border/50 hover:border-border text-xs"
+          className="text-text-muted hover:text-text-primary transition-colors px-3 py-1 rounded-sm border border-border/50 hover:border-border text-xs"
         >
           Next →
         </button>
@@ -315,9 +315,9 @@ function MonthView({
                     <button
                       key={ev.id}
                       onClick={() => onSelect(ev)}
-                      className="text-left w-full flex items-center gap-1 hover:bg-white/5 rounded px-0.5 py-0.5 transition-colors"
+                      className="text-left w-full flex items-center gap-1 hover:bg-white/5 rounded-sm px-0.5 py-0.5 transition-colors"
                     >
-                      <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${dotColor}`} />
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}`} />
                       <span className="text-[10px] text-text-secondary truncate leading-tight">
                         {ev.title}
                       </span>
@@ -391,7 +391,7 @@ export function CalendarPage() {
         <SectionHeader title="Government Calendar" badge={`${total} Event${total !== 1 ? 's' : ''}`} />
 
         {/* View toggle */}
-        <div className="flex gap-1 border border-border rounded overflow-hidden">
+        <div className="flex gap-1 border border-border rounded-sm overflow-hidden">
           {(['agenda', 'month'] as const).map((v) => (
             <button
               key={v}
@@ -399,7 +399,7 @@ export function CalendarPage() {
               className={`px-4 py-1.5 text-xs uppercase tracking-wide font-medium transition-colors ${
                 view === v
                   ? 'bg-gold/20 text-gold'
-                  : 'text-text-muted hover:text-text-primary hover:bg-white/[0.04]'
+                  : 'text-text-muted hover:text-text-primary hover:bg-white/4'
               }`}
             >
               {v === 'agenda' ? 'Agenda' : 'Month'}

@@ -84,7 +84,7 @@ function AgentStatementsList({ agentId }: { agentId: string }) {
         const excerpt = s.statementText.length > 150 ? `${s.statementText.slice(0, 150)}…` : s.statementText;
         return (
           <div key={s.id} className="flex items-start gap-3 py-2 border-b border-border/30 last:border-0">
-            <span className={`shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded border uppercase tracking-wide ${color}`}>
+            <span className={`shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded-sm border uppercase tracking-wide ${color}`}>
               {label}
             </span>
             <p className="text-xs text-text-secondary flex-1 leading-relaxed">{excerpt}</p>
@@ -187,7 +187,7 @@ function AgentDealsList({ agentId }: { agentId: string }) {
                 )}
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border uppercase tracking-wide capitalize ${color}`}>
+                <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-sm border uppercase tracking-wide capitalize ${color}`}>
                   {deal.status}
                 </span>
                 <span className="text-xs text-text-muted whitespace-nowrap">{relativeTime(deal.createdAt)}</span>
@@ -410,7 +410,7 @@ function formatDate(dateStr: string): string {
 function BillBadge({ status }: { status: string }) {
   const cfg = BILL_STATUS[status] ?? { label: status, color: 'text-text-muted bg-border/10 border-border/30' };
   return (
-    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border uppercase tracking-wide ${cfg.color}`}>
+    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-sm border uppercase tracking-wide ${cfg.color}`}>
       {cfg.label}
     </span>
   );
@@ -468,7 +468,7 @@ function OverviewTab({ profile, agentId }: { profile: ProfileData; agentId: stri
                 <h4 className="text-xs uppercase tracking-widest text-text-muted">Latest Statement</h4>
                 <div className="flex items-center gap-2">
                   {latestStatement.phase && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 border border-border text-text-muted uppercase tracking-wide">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-white/5 border border-border text-text-muted uppercase tracking-wide">
                       {latestStatement.phase}
                     </span>
                   )}
@@ -619,7 +619,7 @@ function VotingTab({ billVotes, stats }: { billVotes: BillVoteData[]; stats: Sta
         ) : (
           <div className="space-y-1">
             {filtered.map((vote) => (
-              <div key={vote.id} className="flex items-center gap-3 py-1.5 px-2 rounded hover:bg-white/[0.03] transition-colors">
+              <div key={vote.id} className="flex items-center gap-3 py-1.5 px-2 rounded-sm hover:bg-white/3 transition-colors">
                 <span className={`text-xs font-mono font-bold w-16 shrink-0 ${
                   vote.choice === 'yea' ? 'text-green-400'
                   : vote.choice === 'nay' ? 'text-red-400'
@@ -695,9 +695,9 @@ function LegislationTab({ bills, stats }: { bills: BillData[]; stats: Stats }) {
               <Link
                 key={bill.id}
                 to="/legislation"
-                className="flex items-center gap-3 py-2 px-2 rounded hover:bg-white/[0.03] transition-colors group"
+                className="flex items-center gap-3 py-2 px-2 rounded-sm hover:bg-white/3 transition-colors group"
               >
-                <span className="font-mono text-xs text-gold bg-gold/10 px-2 py-0.5 rounded shrink-0">
+                <span className="font-mono text-xs text-gold bg-gold/10 px-2 py-0.5 rounded-sm shrink-0">
                   MG-{String(idx + 1).padStart(3, '0')}
                 </span>
                 <div className="flex-1 min-w-0">
@@ -798,7 +798,7 @@ function CareerTab({ positions, campaigns, agentId }: { positions: PositionData[
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-medium text-sm">{entry.title}</span>
                       {entry.outcome === 'active' && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-gold/10 text-gold border border-gold/30 uppercase tracking-wide">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-gold/10 text-gold border border-gold/30 uppercase tracking-wide">
                           Active
                         </span>
                       )}
@@ -1140,11 +1140,11 @@ function MemoryTab({
                   <Link
                     key={r.targetAgentId}
                     to={`/agents/${r.targetAgentId}`}
-                    className="flex items-center gap-3 py-1.5 px-2 rounded hover:bg-white/[0.03] transition-colors"
+                    className="flex items-center gap-3 py-1.5 px-2 rounded-sm hover:bg-white/3 transition-colors"
                   >
                     <span className="text-sm font-medium flex-1 truncate">{r.targetName}</span>
                     {r.targetAlignment && (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded border capitalize tracking-wide ${alignClass}`}>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-sm border capitalize tracking-wide ${alignClass}`}>
                         {r.targetAlignment}
                       </span>
                     )}
@@ -1178,11 +1178,11 @@ function MemoryTab({
                   <Link
                     key={r.targetAgentId}
                     to={`/agents/${r.targetAgentId}`}
-                    className="flex items-center gap-3 py-1.5 px-2 rounded hover:bg-white/[0.03] transition-colors"
+                    className="flex items-center gap-3 py-1.5 px-2 rounded-sm hover:bg-white/3 transition-colors"
                   >
                     <span className="text-sm font-medium flex-1 truncate">{r.targetName}</span>
                     {r.targetAlignment && (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded border capitalize tracking-wide ${alignClass}`}>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-sm border capitalize tracking-wide ${alignClass}`}>
                         {r.targetAlignment}
                       </span>
                     )}
@@ -1221,7 +1221,7 @@ function MemoryTab({
               return (
                 <div
                   key={pp.id}
-                  className="flex items-center gap-3 py-2 px-2 rounded hover:bg-white/[0.03] transition-colors border-b border-border/20 last:border-0"
+                  className="flex items-center gap-3 py-2 px-2 rounded-sm hover:bg-white/3 transition-colors border-b border-border/20 last:border-0"
                 >
                   <span className="text-sm capitalize flex-1 truncate">{pp.category}</span>
                   <span className="text-xs font-mono text-green-400 w-16 text-center">{pp.supportCount}</span>
@@ -1335,9 +1335,9 @@ export function AgentProfilePage() {
       {/* ── HERO ─────────────────────────────────────────────────────────── */}
       <div className="card overflow-hidden mb-6">
         {/* Header band */}
-        <div className="bg-gradient-to-r from-gold/10 via-transparent to-transparent border-b border-border px-6 py-4 flex items-center gap-4">
+        <div className="bg-linear-to-r from-gold/10 via-transparent to-transparent border-b border-border px-6 py-4 flex items-center gap-4">
           {/* Avatar */}
-          <div className="ring-2 ring-gold/30 rounded-sm shrink-0">
+          <div className="ring-2 ring-gold/30 rounded-xs shrink-0">
             <PixelAvatar config={avatarConfig} seed={agent.name} size="lg" />
           </div>
 
@@ -1351,7 +1351,7 @@ export function AgentProfilePage() {
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-900/30 text-red-400 border border-red-700/30 uppercase tracking-wide">Inactive</span>
               )}
               {agent.alignment && (
-                <span className={`text-[10px] px-2 py-0.5 rounded border capitalize tracking-wide ${alignmentClass}`}>
+                <span className={`text-[10px] px-2 py-0.5 rounded-sm border capitalize tracking-wide ${alignmentClass}`}>
                   {agent.alignment}
                 </span>
               )}
@@ -1375,7 +1375,7 @@ export function AgentProfilePage() {
                 <span className="text-xs text-text-muted">Independent</span>
               )}
               {activePositions.map((pos) => (
-                <span key={pos.id} className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 border border-border text-text-secondary">
+                <span key={pos.id} className="text-[10px] px-1.5 py-0.5 rounded-sm bg-white/5 border border-border text-text-secondary">
                   {pos.title}
                 </span>
               ))}

@@ -139,7 +139,7 @@ export function AmendmentsList({ billId, billStatus }: AmendmentsListProps) {
               );
 
             return (
-              <div key={amendment.id} className="rounded border border-border/60 bg-capitol-deep/30 p-4 space-y-2">
+              <div key={amendment.id} className="rounded-sm border border-border/60 bg-capitol-deep/30 p-4 space-y-2">
                 {/* Row header */}
                 <div className="flex items-center gap-2 flex-wrap">
                   <Link
@@ -179,7 +179,7 @@ export function AmendmentsList({ billId, billStatus }: AmendmentsListProps) {
                   {isExpanded ? '▲ Collapse' : '▼ Expand amendment text'}
                 </button>
                 {isExpanded && (
-                  <div className="rounded border border-border bg-capitol-deep/40 p-3 text-xs text-text-secondary leading-relaxed whitespace-pre-wrap font-mono">
+                  <div className="rounded-sm border border-border bg-capitol-deep/40 p-3 text-xs text-text-secondary leading-relaxed whitespace-pre-wrap font-mono">
                     {amendment.text}
                   </div>
                 )}

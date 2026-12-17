@@ -47,7 +47,7 @@ export function ChoroplethMap({
             fill={colorForState(fips)}
             stroke="#15161A"
             strokeWidth={0.6}
-            className="cursor-pointer transition-colors duration-150 motion-reduce:transition-none hover:opacity-80 [&:focus]:outline-none [&:focus-visible]:stroke-gold-bright [&:focus-visible]:[stroke-width:2px]"
+            className="cursor-pointer transition-colors duration-150 motion-reduce:transition-none hover:opacity-80 focus:outline-hidden focus-visible:stroke-gold-bright focus-visible:stroke-[2px]"
             onClick={() => onSelect(fips)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {

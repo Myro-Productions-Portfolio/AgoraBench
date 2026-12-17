@@ -79,7 +79,7 @@ export function ActivityFeed({ items, fill = false }: ActivityFeedProps) {
             aria-label={`${item.type} activity`}
           >
             <div
-              className={`w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0 ${TYPE_ICON_CLASSES[item.type]}`}
+              className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 ${TYPE_ICON_CLASSES[item.type]}`}
             >
               <TypeIcon size={16} className={TYPE_ICON_STROKE[item.type]} />
             </div>

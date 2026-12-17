@@ -160,7 +160,7 @@ function ThreadRow({ thread, pinned = false }: { thread: ForumThread; pinned?: b
       className="card px-5 py-4 flex items-center gap-4 hover:border-gold/30 transition-all group"
     >
       {/* Category dot */}
-      <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dot}`} />
+      <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} />
 
       {/* Main content */}
       <div className="flex-1 min-w-0">
@@ -168,7 +168,7 @@ function ThreadRow({ thread, pinned = false }: { thread: ForumThread; pinned?: b
           {pinned && (
             <span className="text-[10px] font-bold text-gold uppercase tracking-widest">Pinned</span>
           )}
-          <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border uppercase tracking-wide ${catColors}`}>
+          <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-sm border uppercase tracking-wide ${catColors}`}>
             {thread.category.replace('_', ' ')}
           </span>
         </div>
@@ -185,7 +185,7 @@ function ThreadRow({ thread, pinned = false }: { thread: ForumThread; pinned?: b
       </div>
 
       {/* Stats */}
-      <div className="flex items-center gap-6 text-xs text-text-muted flex-shrink-0">
+      <div className="flex items-center gap-6 text-xs text-text-muted shrink-0">
         <div className="text-center hidden sm:block">
           <div className="font-mono font-bold text-text-secondary">{thread.replyCount}</div>
           <div className="text-[10px] uppercase tracking-wide">Replies</div>

@@ -115,7 +115,7 @@ export function LobbyingFeed({ billId }: LobbyingFeedProps) {
               </p>
             </button>
             {isExpanded && ev.argument && (
-              <div className="mt-1.5 rounded border border-border/40 bg-capitol-deep/30 px-3 py-2 text-xs text-text-secondary leading-relaxed">
+              <div className="mt-1.5 rounded-sm border border-border/40 bg-capitol-deep/30 px-3 py-2 text-xs text-text-secondary leading-relaxed">
                 {ev.argument}
               </div>
             )}

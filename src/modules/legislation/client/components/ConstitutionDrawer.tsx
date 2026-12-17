@@ -55,7 +55,7 @@ export function ConstitutionDrawer({ articleNumber, onClose }: ConstitutionDrawe
           >
             {/* Close button */}
             <button
-              className="absolute top-3 right-3 w-7 h-7 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-capitol-elevated transition-colors"
+              className="absolute top-3 right-3 w-7 h-7 rounded-sm flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-capitol-elevated transition-colors"
               onClick={onClose}
               type="button"
               aria-label="Close constitution panel"

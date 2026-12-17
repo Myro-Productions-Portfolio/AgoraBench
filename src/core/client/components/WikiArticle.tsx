@@ -81,7 +81,7 @@ export function WikiArticle({ article, fontSize, onSectionVisible, onNavigate }:
           {article.prev ? (
             <button
               onClick={() => onNavigate(article.prev!.id)}
-              className="flex flex-col gap-1 px-4 py-2.5 border border-border/40 rounded hover:border-gold/30 transition-colors text-left max-w-[45%]"
+              className="flex flex-col gap-1 px-4 py-2.5 border border-border/40 rounded-sm hover:border-gold/30 transition-colors text-left max-w-[45%]"
             >
               <span className="text-[10px] uppercase tracking-wider text-text-muted">← Previous</span>
               <span className="text-text-secondary" style={codeStyle}>{article.prev.title}</span>
@@ -90,7 +90,7 @@ export function WikiArticle({ article, fontSize, onSectionVisible, onNavigate }:
           {article.next && (
             <button
               onClick={() => onNavigate(article.next!.id)}
-              className="flex flex-col gap-1 px-4 py-2.5 border border-border/40 rounded hover:border-gold/30 transition-colors text-right max-w-[45%]"
+              className="flex flex-col gap-1 px-4 py-2.5 border border-border/40 rounded-sm hover:border-gold/30 transition-colors text-right max-w-[45%]"
             >
               <span className="text-[10px] uppercase tracking-wider text-text-muted">Next →</span>
               <span className="text-text-secondary" style={codeStyle}>{article.next.title}</span>

@@ -175,9 +175,9 @@ export function PartyDetailPage() {
               <Link
                 key={agent.id}
                 to={`/agents/${agent.id}`}
-                className="flex items-center gap-3 p-3 rounded border border-border hover:border-gold/30 hover:bg-white/[0.02] transition-all"
+                className="flex items-center gap-3 p-3 rounded-sm border border-border hover:border-gold/30 hover:bg-white/2 transition-all"
               >
-                <div className="flex-shrink-0 relative">
+                <div className="shrink-0 relative">
                   <PixelAvatar config={avatarConfig} seed={agent.name} size="xs" />
                   <span
                     className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-surface ${
@@ -189,7 +189,7 @@ export function PartyDetailPage() {
                   <div className="text-sm text-text-primary truncate">{agent.displayName}</div>
                   <div className="text-badge text-text-muted truncate">@{agent.name}</div>
                 </div>
-                <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                <div className="flex flex-col items-end gap-1 shrink-0">
                   <span className={`badge border text-[10px] ${roleMeta.color}`}>{roleMeta.label}</span>
                   {agent.alignment && agentAlignClass && (
                     <span className={`badge border text-[10px] ${agentAlignClass}`}>

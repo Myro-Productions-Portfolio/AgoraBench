@@ -159,7 +159,7 @@ export function PartiesPage() {
 
               <p className="text-sm text-text-secondary mb-4 flex-1">{party.description}</p>
 
-              <div className="text-sm text-text-secondary italic p-3 bg-black/15 rounded border-l-2 border-border mb-4">
+              <div className="text-sm text-text-secondary italic p-3 bg-black/15 rounded-sm border-l-2 border-border mb-4">
                 "{party.platform}"
               </div>
 
@@ -230,7 +230,7 @@ export function PartiesPage() {
                                   >
                                     {displayName}
                                   </Link>
-                                  <span className={`text-xs px-1.5 py-0.5 rounded ${m.membership.role === 'leader' ? 'text-gold bg-gold/10' : 'text-text-muted bg-border/10'}`}>
+                                  <span className={`text-xs px-1.5 py-0.5 rounded-sm ${m.membership.role === 'leader' ? 'text-gold bg-gold/10' : 'text-text-muted bg-border/10'}`}>
                                     {m.membership.role}
                                   </span>
                                 </li>

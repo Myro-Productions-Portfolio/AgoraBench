@@ -394,7 +394,7 @@ const CityMapViewport = forwardRef<CityMapHandle, CityMapViewportProps>(
     return (
       <div
         ref={containerRef}
-        className="relative h-[65vh] overflow-hidden rounded border border-border/60 bg-black/40"
+        className="relative h-[65vh] overflow-hidden rounded-sm border border-border/60 bg-black/40"
       >
         <canvas
           ref={canvasRef}
@@ -420,7 +420,7 @@ function MapButton({ onClick, label, children }: { onClick: () => void; label: s
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="rounded border border-border/60 bg-black/20 px-2 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-border transition-colors"
+      className="rounded-sm border border-border/60 bg-black/20 px-2 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-border transition-colors"
     >
       {children}
     </button>
@@ -429,7 +429,7 @@ function MapButton({ onClick, label, children }: { onClick: () => void; label: s
 
 function Stat({ label, value, accent }: { label: string; value: string; accent?: string }) {
   return (
-    <div className="rounded border border-border/60 bg-black/20 px-3 py-2">
+    <div className="rounded-sm border border-border/60 bg-black/20 px-3 py-2">
       <p className="text-[10px] uppercase tracking-widest text-text-muted">{label}</p>
       <p className={`text-sm font-semibold tabular-nums ${accent ?? 'text-text-primary'}`}>{value}</p>
     </div>
@@ -441,10 +441,10 @@ function ValveStat({ label, value, range }: { label: string; value: number; rang
   const barColor = value > 0 ? 'bg-green-400/70' : 'bg-red-400/70';
   const frac = Math.min(1, Math.abs(value) / range);
   return (
-    <div className="rounded border border-border/60 bg-black/20 px-3 py-2">
+    <div className="rounded-sm border border-border/60 bg-black/20 px-3 py-2">
       <p className="text-[10px] uppercase tracking-widest text-text-muted">{label}</p>
       <p className={`text-sm font-semibold tabular-nums ${color}`}>{fmtSigned(value)}</p>
-      <div className="mt-1 h-1 rounded bg-white/[0.06] relative overflow-hidden" aria-hidden="true">
+      <div className="mt-1 h-1 rounded-sm bg-white/6 relative overflow-hidden" aria-hidden="true">
         {value !== 0 && (
           <div
             className={`absolute top-0 h-full ${barColor}`}

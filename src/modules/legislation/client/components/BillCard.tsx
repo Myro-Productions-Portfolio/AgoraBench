@@ -167,7 +167,7 @@ export function BillCard({
           {fullText && (
             <div>
               <div className="text-xs text-text-muted uppercase tracking-wide mb-1.5">Full Text</div>
-              <pre className="text-xs text-text-secondary font-mono bg-black/20 rounded border border-border p-3 overflow-y-auto max-h-[200px] whitespace-pre-wrap leading-relaxed">
+              <pre className="text-xs text-text-secondary font-mono bg-black/20 rounded-sm border border-border p-3 overflow-y-auto max-h-[200px] whitespace-pre-wrap leading-relaxed">
                 {fullText}
               </pre>
             </div>

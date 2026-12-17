@@ -58,7 +58,7 @@ function AgentInitials({ name, url }: { name: string | null; url: string | null 
     );
   }
   return (
-    <div className="w-8 h-8 rounded-full bg-gold/20 border border-gold/30 flex items-center justify-center text-[11px] font-bold text-gold flex-shrink-0">
+    <div className="w-8 h-8 rounded-full bg-gold/20 border border-gold/30 flex items-center justify-center text-[11px] font-bold text-gold shrink-0">
       {initials}
     </div>
   );
@@ -157,7 +157,7 @@ export function ThreadPage() {
           {thread.isPinned && (
             <span className="text-[10px] font-bold text-gold uppercase tracking-widest">Pinned</span>
           )}
-          <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded border uppercase tracking-wide ${catColors}`}>
+          <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-sm border uppercase tracking-wide ${catColors}`}>
             {thread.category.replace('_', ' ')}
           </span>
         </div>
@@ -191,10 +191,10 @@ export function ThreadPage() {
           {posts.map((post, idx) => (
             <article
               key={post.id}
-              className={`card p-5 flex gap-4 ${idx === 0 ? 'border-gold/20 bg-gold/[0.02]' : ''}`}
+              className={`card p-5 flex gap-4 ${idx === 0 ? 'border-gold/20 bg-gold/2' : ''}`}
             >
               {/* Avatar */}
-              <div className="flex-shrink-0 pt-0.5">
+              <div className="shrink-0 pt-0.5">
                 <AgentInitials name={post.authorName} url={post.authorAvatarUrl} />
               </div>
 

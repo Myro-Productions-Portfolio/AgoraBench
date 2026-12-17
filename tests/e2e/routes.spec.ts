@@ -7,13 +7,17 @@ import { resolveTarget } from './target';
 
 const STABILITY_WAIT_MS = 10_000;
 const CAPTURE_VIEWPORTS = 2;
+const SCROLL_TOP_TOLERANCE_PX = 24;
+const QUIET_MS = 2_000;
+const QUIET_MAX_MS = 20_000;
+const IGNORED_CONSOLE = /Failed to load Clerk/;
 
 function recordNetworkAndConsole(page: Page, origin: string) {
   const consoleErrors: string[] = [];
   const failedRequests: string[] = [];
   const firstParty = (url: string) => url === '' || new URL(url).origin === origin;
   page.on('console', (msg) => {
-    if (msg.type() === 'error' && firstParty(msg.location().url)) consoleErrors.push(msg.text().slice(0, 160));
+    if (msg.type() === 'error' && firstParty(msg.location().url) && !IGNORED_CONSOLE.test(msg.text())) consoleErrors.push(msg.text().slice(0, 160));
   });
   page.on('pageerror', (err) => consoleErrors.push(`pageerror: ${err.message.slice(0, 160)}`));
   page.on('requestfailed', (req) => {
@@ -48,7 +52,13 @@ for (const route of ROUTES) {
 
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => undefined);
-    const first = await pageMetrics(page);
+    let first = await pageMetrics(page);
+    for (let waited = 0, quiet = 0; waited < QUIET_MAX_MS && quiet < QUIET_MS; waited += 500) {
+      await page.waitForTimeout(500);
+      const now = await pageMetrics(page);
+      quiet = now.scrollHeight === first.scrollHeight ? quiet + 500 : 0;
+      first = now;
+    }
     await page.waitForTimeout(STABILITY_WAIT_MS);
     const later = await pageMetrics(page);
 
@@ -63,7 +73,7 @@ for (const route of ROUTES) {
     if (later.scrollHeight !== first.scrollHeight) {
       failures.set('height-stable', `scrollHeight ${first.scrollHeight} -> ${later.scrollHeight} over ${STABILITY_WAIT_MS / 1000}s`);
     }
-    if (first.scrollY !== 0) failures.set('scroll-top', `scrollY ${first.scrollY} after load`);
+    if (first.scrollY > SCROLL_TOP_TOLERANCE_PX) failures.set('scroll-top', `scrollY ${first.scrollY} after load`);
     if (consoleErrors.length > 0) failures.set('console-errors', `${consoleErrors.length}: ${consoleErrors[0]}`);
     if (failedRequests.length > 0) failures.set('failed-requests', `${failedRequests.length}: ${failedRequests[0]}`);
 

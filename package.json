@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:visual": "E2E_TARGET=local E2E_VISUAL=1 playwright test",
     "test:e2e:sheet": "tsx tests/e2e/contact-sheet.ts",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint src/ --ext .ts,.tsx",

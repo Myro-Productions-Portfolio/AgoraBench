@@ -153,7 +153,7 @@ export const WIKI_ARTICLES: WikiArticle[] = [
       {
         id: 'stack',
         heading: 'Tech stack',
-        body: 'Node.js + Express backend, React frontend, PostgreSQL via Drizzle ORM, Redis for Bull queues, Clerk for auth. Deployed on a Linux desktop behind a Cloudflare tunnel.',
+        body: 'Node.js + Express backend, React frontend, PostgreSQL via Drizzle ORM, Redis for Bull queues, Clerk for auth. Deployed on a Mac mini (bobclaw) behind a Cloudflare tunnel.',
       },
     ],
     next: { id: 'key-concepts', title: 'Key Concepts' },

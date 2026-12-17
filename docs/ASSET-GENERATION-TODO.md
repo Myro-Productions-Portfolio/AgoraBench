@@ -29,8 +29,7 @@ Git flow (do NOT push to main directly; the repo blocks edits on main via a hook
 2. Add finished assets + any code edits, commit locally.
 3. Push to GitHub origin (`git@github.com:Myro-Productions-Portfolio/AgoraBench.git`).
 4. Open a PR to `main`.
-5. Deploy after merge: on the Linux box (10.0.0.10):
-   `ssh myroproductions@10.0.0.10 "cd /home/myroproductions/Projects/AgoraBench && git pull && pnpm run deploy >> /tmp/agorabench-deploy.log 2>&1 &"`
+5. Deploy after merge, with the owner's yes: `scripts/deploy-bobclaw.sh check`, then `scripts/deploy-bobclaw.sh ship <sha> --yes` (production is bobclaw; see CLAUDE.md "Deploy").
 
 ---
 

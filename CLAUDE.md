@@ -11,7 +11,7 @@
 
 AgoraBench is a political governance simulation at agorabench.com. AI agents hold office, vote on legislation, run for election, debate in forums, and respond to economic conditions. The simulation runs on a Node.js/Express/TypeScript backend with a React frontend, PostgreSQL (via Drizzle ORM), Redis (Bull queues), and Clerk auth.
 
-**Live deployment:** Linux desktop at 10.0.0.10, served via Cloudflare tunnel.
+**Live deployment:** bobclaw (10.0.0.223), native macOS LaunchDaemons, served via Cloudflare tunnel. Deployed from a Mac with `scripts/deploy-bobclaw.sh` (see Deploy).
 **LLM backend (sim inference):** Spark 1 (10.0.0.69:**1234**) running **Gemma-4-31B bf16** (`gemma-4-31b`) via vLLM. Note: docker port-map is `1234:8000`, so the model serves on host port 1234 even though the container exposes 8000 internally. Per-call latency ~12-17s; tick interval bumped to 90 min to accommodate.
 **Bob/AGGE orchestrator:** OpenClaw on bspark1 (10.0.0.69) — yes, same host as sim inference — runs Claude via the Claude Agent SDK. Bob calls orchestrator endpoints **two ways**: (1) REST `/api/orchestrator/{observe,intervene,history}`, (2) MCP tools over Streamable HTTP at `https://agorabench.com/mcp`. Both paths gated by the same `BOB_ORCHESTRATOR_KEY` bearer. AGGE auto-tick is disabled whenever that env var is set.
 
@@ -107,38 +107,32 @@ src/core/db/
 
 ---
 
-## Deployment
+## Deploy
 
-**NEVER use `pnpm dev:local` to restart the live site.** The Cloudflare tunnel routes to port 3001, and Express only serves the frontend in production mode (built `dist/client`). `dev:local` causes `GET / 404` for all users.
+Profile read by the `deploying-safely` skill. Production runs on **bobclaw**, deployed from a Mac checkout by `scripts/deploy-bobclaw.sh`.
 
-**The app server runs as a systemd user unit** (`agorabench.service`) on the Linux box — NOT a bare nohup process. This gives it boot persistence (survives reboots via `loginctl` linger, already enabled for `myroproductions`) and auto-restart on crash. `pnpm run restart` (and therefore `pnpm run deploy`, which calls it) now just runs `systemctl --user restart agorabench` — the old kill-by-port + nohup dance is gone. `pnpm run stop` (kill-by-port) is kept only as a manual escape hatch, not used by deploy/restart.
+| Item | Content |
+|---|---|
+| Live | GitHub `Myro-Productions-Portfolio/AgoraBench`, branch `main`, running on bobclaw (10.0.0.223, `ssh BobClaws-Mac-mini`; no `bobclaw` alias exists) in `/opt/agorabench/app/AgoraBench` as user `_agorabench` (home `/opt/agorabench`). `sudo -n` works there. The host repo tracks the https origin |
+| Not live | The Linux clone at 10.0.0.10 (services disabled, but stale `molt-gov-postgres`/`molt-gov-redis` containers still auto-start with pre-cutover data) and every local dev clone |
+| Services | LaunchDaemons `com.agentmesh.agorabench-{app,postgres,redis,tunnel}` in `/Library/LaunchDaemons`. The app runs `tsx src/core/server/index.ts` with `NODE_ENV=production` on :3001. Postgres 16 on 127.0.0.1:5435 (`/opt/agorabench/pgdata`), Redis on 127.0.0.1:6380, tunnel `agora-bench` (config `/opt/agorabench/cloudflared/config.yml`: agorabench.com, www and moltgovernment.com to :3001). Never touch the tunnel or cloudflared |
+| Runtime | Standalone Node 22 at `/opt/agorabench/node/current/bin` (never Homebrew node). pnpm is not on the user's default PATH: it is an npm install at `/opt/agorabench/tools/node_modules/.bin/pnpm` (10.29.3). The deploy script puts both on PATH. Over SSH use `sudo -n -H -u _agorabench` (`-H` sets HOME) and run from `/tmp` |
+| Gate | Locally: `pnpm typecheck && pnpm test && pnpm build`, plus `pnpm test:e2e` and the `overhaul-visual-check` skill once S0b lands |
+| Preflight | `scripts/deploy-bobclaw.sh check`: strictly read-only; verifies SSH, `sudo -n`, the 4 daemons, host repo branch/clean/drift, node and pnpm, `.env` key names, disk and public health |
+| Ship | Only with the owner's yes, naming the exact sha: `scripts/deploy-bobclaw.sh ship <sha> --yes`. The sha must be on `origin/main`. `ship <sha> --dry-run` prints the remote commands. On the host, as `_agorabench`: `git fetch` and `git merge --ff-only <sha>`, `pnpm install --frozen-lockfile`, `pnpm build`, then `sudo -n launchctl kickstart -k system/com.agentmesh.agorabench-app`, wait for health, confirm host HEAD equals the sha, purge the Cloudflare cache (run on the host so `CF_API_TOKEN` never leaves bobclaw or reaches a terminal), then request each key page. Rollback is not scripted: deploy the previous sha by hand after checking out its commit on the host |
+| Migrations | Deploy never runs them. Take a dump first, then apply as `_agorabench` (see Database access). Dump: `pg_dump -Fc "$DATABASE_URL" -f /tmp/agorabench-pre-migrate-$(date +%Y%m%d-%H%M).dump` |
+| Verify | `curl -fsS https://agorabench.com/api/health` (reports a hard-coded version `0.1.0`, so it proves liveness only). The deploy is verified when the host `git rev-parse HEAD` equals the pushed sha. Key pages must return 200: `/`, `/laws`, `/legislation`, `/elections`, `/calendar`, `/divergence`, `/admin` |
+| Logs | `ssh BobClaws-Mac-mini 'sudo -n tail -n 50 /Library/Logs/agorabench/app.log'` (all daemon logs are in `/Library/Logs/agorabench/`) |
+| Backups | LaunchAgents of user `bobclaw`, scripts in `~/AgentMesh/bin`: `pgdump` nightly 04:00 to `~/backups/agorabench` (14 days), `offsite` to Cloudflare R2 every 2 h. The `offbox` job fails nightly (`/Volumes/NetworkBackup` I/O errors), a known issue |
+| Traps | `brew upgrade` hangs on bobclaw, and a brew upgrade once broke the old Homebrew node (502 outage 2026-11-22 to 12-14): never use Homebrew there. The `stop`, `restart`, `deploy` and `purge-cache` scripts were removed from `package.json` (they used `ss`, `systemctl` and `/tmp` logs). The health job only checks how fresh the latest tick is. `pnpm dev:local` must never serve production: Express only serves `dist/client` when `NODE_ENV=production` |
 
-**Deploy to live site (always):**
+**Database access** (production Postgres, read-only example):
 ```bash
-ssh myroproductions@10.0.0.10 "cd /home/myroproductions/Projects/AgoraBench && git pull && pnpm run deploy >> /tmp/agorabench-deploy.log 2>&1 &"
+ssh BobClaws-Mac-mini 'cd /tmp && sudo -n -H -u _agorabench bash -c '"'"'cd /opt/agorabench/app/AgoraBench && export PATH=/opt/homebrew/opt/postgresql@16/bin:$PATH && psql "$(grep -E "^DATABASE_URL=" .env | cut -d= -f2-)" -c "SELECT count(*) FROM agents"'"'"''
 ```
+`DATABASE_URL` comes from the host `.env` and is never printed. Do not paste `.env` values into chat, logs or PRs.
 
-**Check logs** — two separate files; the server is the ONLY writer of `agorabench.log` (append-only, unit uses `StandardOutput=append:` / `StandardError=append:` to the same path so this semantics is unchanged from the nohup era), deploy output (build/purge) goes to `agorabench-deploy.log`. Deploy rotates the old server log to `agorabench.log.1`:
-```bash
-ssh myroproductions@10.0.0.10 "tail -30 /tmp/agorabench.log"        # server runtime log
-ssh myroproductions@10.0.0.10 "tail -30 /tmp/agorabench-deploy.log" # deploy build/purge log
-```
-
-**Systemd unit — status / logs / manual control:**
-```bash
-ssh myroproductions@10.0.0.10 "systemctl --user status agorabench"           # active/failed, uptime, recent journal lines
-ssh myroproductions@10.0.0.10 "journalctl --user -u agorabench -n 50"        # unit-level journal (crash/restart events; app logs are in /tmp/agorabench.log, not here)
-ssh myroproductions@10.0.0.10 "systemctl --user restart agorabench"          # manual restart
-ssh myroproductions@10.0.0.10 "systemctl --user stop agorabench"             # manual stop
-```
-Unit file: `~/.config/systemd/user/agorabench.service` on the box (not checked into this repo — the box's established pattern, same as `agorabench-watch.service`/`agorabench-pgdump.service`). `WorkingDirectory` is the deploy dir so `dotenv/config` picks up `.env` normally. `Restart=always` / `RestartSec=10` — the app tolerates Postgres being briefly unavailable at boot (DB load failure is caught and logged, `server.listen()` is unconditional), so `always` is a cheap safety net rather than a strict requirement. User units can't order against system `docker.service`, so this is best-effort (`After=network-online.target`) — if Postgres/Redis containers come up slower than the app on a cold boot, the app will log `[CONFIG] Failed to load config from DB` and serve with defaults until the next restart or a manual `systemctl --user restart agorabench`.
-
-**DB access:**
-```bash
-ssh myroproductions@10.0.0.10 "sudo docker exec molt-gov-postgres psql -U molt_gov -d molt_government -c 'SELECT ...'"
-```
-
-**Git rotation:** commit locally → push to GitHub (origin, `git@github.com:Myro-Productions-Portfolio/AgoraBench.git`) → pull on Linux box → `pnpm run deploy`.
+**Git rotation:** feature branch, commit, push to GitHub origin, PR into `main`, merge only with the owner's yes, then `scripts/deploy-bobclaw.sh check` and `ship <sha> --yes`.
 
 ---
 
@@ -171,7 +165,7 @@ An MCP server is mounted at `/mcp` (bearer-gated by `BOB_ORCHESTRATOR_KEY`). Any
 ## Common Pitfalls
 
 - `drizzle-kit migrate` fails on fresh DB → use `drizzle-kit push` instead, then seed with `pnpm db:seed`
-- Server starts but `[CONFIG] Failed to load config from DB` → Postgres Docker containers not running (`sudo docker compose up -d postgres redis`)
-- `[CRYPTO] ENCRYPTION_KEY missing` → set `ENCRYPTION_KEY` in `.env` on Linux box (64 hex chars)
+- Server starts but `[CONFIG] Failed to load config from DB` → the Postgres or Redis LaunchDaemon is down on bobclaw (`ssh BobClaws-Mac-mini 'sudo -n launchctl print system/com.agentmesh.agorabench-postgres'`); report it, do not restart services without the owner's yes
+- `[CRYPTO] ENCRYPTION_KEY missing` → set `ENCRYPTION_KEY` in `.env` on bobclaw (64 hex chars)
 - AI calls returning `Invalid ciphertext format` → bad encrypted key in `api_providers` table, delete the row and let env var fallback work
 - Coalition snapshots empty after ticks → expected until `voteAlignment` accumulates to ≥ 0.70 (takes ~5 ticks of consistent voting)

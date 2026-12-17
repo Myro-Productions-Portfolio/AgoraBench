@@ -135,7 +135,7 @@ Registry hygiene (ran): results hosted on `*.surge.sh` (for example `shadcn-toke
 | ID | File | Problem | Change |
 |---|---|---|---|
 | R1 | `~/.claude/skills/graphify/SKILL.md` line 3 | Description fires on any codebase question; 32 KB; installs from PyPI at run time | Narrow to "only on /graphify, or when `graphify-out/` exists and the question is architecture" |
-| R2 | deploying-safely SKILL + AgoraBench `CLAUDE.md` line 110 | Deploy profile describes Linux box; production moved to bobclaw 2026-10-19 | Rewrite the Deploy section for bobclaw (repo, branch, build/test commands, health URL, key pages) before shipping |
+| R2 | deploying-safely SKILL + AgoraBench `CLAUDE.md` line 110 | Deploy profile describes Linux box; production moved to bobclaw 2026-10-19 | Done in S0a: the CLAUDE.md `## Deploy` section now describes production on bobclaw (repo, branch, build/test commands, health URL, key pages), deployed by `scripts/deploy-bobclaw.sh` |
 | R3 | `~/.claude/skills/web-dev/SKILL.md` | Vanilla HTML/CSS/JS plus dead dashboard/Gitea; triggers on "build a website" | Remove dead calls, or add "Not for React/shadcn projects" to the description |
 | R4 | frontend-design plugin SKILL (cache) | "Avoid defaults" opposes a shadcn rebuild; plugin cache edits get overwritten | Do not edit; add an AgoraBench CLAUDE.md rule that the overhaul uses shadcn tokens and direction comes from `docs/overhaul/` |
 | R5 | `~/.claude/commands/memory-audit.md` lines 7, 62 | Hardcoded memory path | Derive from the session's auto-memory dir |

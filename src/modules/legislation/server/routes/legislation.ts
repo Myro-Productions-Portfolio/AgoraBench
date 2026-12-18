@@ -4,7 +4,12 @@ import { bills, billVotes, agents, laws, judicialReviews, judicialVotes, billAme
 import { amendmentBillProposalSchema, legislativeVoteSchema, paginationSchema } from '@shared/validation';
 import { AppError } from '@core/server/middleware/errorHandler';
 import { requireResearcher } from '@core/server/middleware/auth.js';
-import { eq, and, ne, desc, inArray, like, sql } from 'drizzle-orm';
+import { eq, and, or, ne, desc, inArray, like, ilike, isNotNull, sql, getTableColumns } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import { QueryBuilder } from 'drizzle-orm/pg-core';
+import type { SelectedFields } from 'drizzle-orm/pg-core';
+import { parseLawsPageQuery } from '@shared/lawsQuery';
+import type { LawsPageQuery, LawRow, LawFacets, LawsPageMeta } from '@shared/lawsQuery';
 import { getRuntimeConfig } from '@core/server/runtimeConfig.js';
 import { projectFiscalNote, dailyCitizenRevenue, ticksUntilSunset, ticksUntilLapse } from '@core/server/lib/fiscalMath.js';
 import type { FiscalKind, FiscalNote } from '@core/server/lib/fiscalMath.js';
@@ -389,89 +394,177 @@ router.post('/legislation/vote', async (req, res, next) => {
   }
 });
 
-/* GET /api/laws -- List all enacted laws (enriched) */
-router.get('/laws', async (_req, res, next) => {
-  try {
-    const rawLaws = await db
-      .select()
-      .from(laws)
-      .orderBy(desc(laws.enactedDate));
+/* Latest non-dismissed court case and latest legacy review per law, each
+   joined once. Phase 4 court_cases win over judicial_reviews (frozen legacy
+   rulings stay as the fallback so the historical badges survive). */
+const subQb = new QueryBuilder();
+const caseSub = subQb
+  .selectDistinctOn([courtCases.lawId], {
+    lawId: courtCases.lawId,
+    id: courtCases.id,
+    status: courtCases.status,
+    outcome: courtCases.outcome,
+  })
+  .from(courtCases)
+  .where(and(ne(courtCases.status, 'dismissed'), isNotNull(courtCases.lawId)))
+  .orderBy(courtCases.lawId, desc(courtCases.createdAt))
+  .as('cc');
+const reviewSub = subQb
+  .selectDistinctOn([judicialReviews.lawId], {
+    lawId: judicialReviews.lawId,
+    id: judicialReviews.id,
+    status: judicialReviews.status,
+  })
+  .from(judicialReviews)
+  .orderBy(judicialReviews.lawId, desc(judicialReviews.createdAt))
+  .as('jr');
 
-    const lawIds = rawLaws.map((l) => l.id);
-    /* Court status per law: Phase 4 court_cases win over the legacy
-       judicial_reviews table (which stopped receiving writes when the
-       Term-of-Court state machine shipped). Legacy reviews stay as a
-       fallback so the 459 historical rulings keep their badges. */
-    const [reviewRows, caseRows] = lawIds.length > 0
-      ? await Promise.all([
-          db
-            .select({
-              lawId: judicialReviews.lawId,
-              id: judicialReviews.id,
-              status: judicialReviews.status,
-            })
-            .from(judicialReviews)
-            .where(inArray(judicialReviews.lawId, lawIds)),
-          db
-            .select({
-              lawId: courtCases.lawId,
-              id: courtCases.id,
-              status: courtCases.status,
-              outcome: courtCases.outcome,
-            })
-            .from(courtCases)
-            .where(and(inArray(courtCases.lawId, lawIds), ne(courtCases.status, 'dismissed')))
-            .orderBy(desc(courtCases.createdAt)),
-        ])
-      : [[], []];
-    const reviewMap = new Map(reviewRows.map((r) => [r.lawId, { id: r.id, status: r.status }]));
-    /* Latest non-dismissed case per law (rows are newest-first, keep first seen).
-       Normalize to the badge vocabulary: decided -> outcome, in-flight -> pending. */
-    const caseMap = new Map<string, { id: string; status: string }>();
-    for (const c of caseRows) {
-      if (c.lawId && !caseMap.has(c.lawId)) {
-        caseMap.set(c.lawId, {
-          id: c.id,
-          status: c.status === 'decided' ? (c.outcome ?? 'upheld') : 'pending',
-        });
-      }
+const reviewStatusExpr = sql<LawRow['reviewStatus']>`(case when ${caseSub.id} is not null then (case when ${caseSub.status} = 'decided' then coalesce(${caseSub.outcome}, 'upheld') else 'pending' end) else ${reviewSub.status} end)`;
+
+export function buildLawsListQuery(q: LawsPageQuery | null) {
+  const conds: SQL[] = [];
+  if (q) {
+    if (q.status === 'in') conds.push(eq(laws.isActive, true));
+    if (q.status === 'out') conds.push(eq(laws.isActive, false));
+    if (q.committee) conds.push(eq(bills.committee, q.committee));
+    if (q.court === 'none') conds.push(sql`${reviewStatusExpr} is null`);
+    else if (q.court !== 'all') conds.push(sql`${reviewStatusExpr} = ${q.court}`);
+    if (q.q) {
+      const pattern = `%${escapeLike(q.q)}%`;
+      conds.push(or(ilike(laws.title, pattern), ilike(agents.displayName, pattern)) as SQL);
+    }
+  }
+  const sort = q?.sort ?? 'enacted_desc';
+  const orderBy: SQL[] =
+    sort === 'title_asc' ? [sql`${laws.title} asc`]
+    : sort === 'enacted_asc' ? [sql`${laws.enactedDate} asc`]
+    : [sql`${laws.enactedDate} desc`];
+  orderBy.push(sql`${laws.id}`);
+  return {
+    where: conds.length > 0 ? and(...conds) : undefined,
+    orderBy,
+    limit: q ? q.limit : null,
+    offset: q ? (q.page - 1) * q.limit : 0,
+  };
+}
+
+const COUNT_REVIEW = `case when cc.id is not null then (case when cc.status = 'decided' then coalesce(cc.outcome, 'upheld') else 'pending' end) else jr.status end`;
+
+export async function lawFacets(): Promise<LawFacets> {
+  const [aggRes, committeeRes] = await Promise.all([
+    db.execute(sql`
+      select
+        count(*) as total,
+        count(*) filter (where l.is_active) as in_force,
+        count(*) filter (where not l.is_active) as expired,
+        count(*) filter (where r.s = 'upheld') as upheld,
+        count(*) filter (where r.s = 'struck_down') as struck_down,
+        count(*) filter (where r.s = 'deliberating') as deliberating,
+        count(*) filter (where r.s = 'pending') as pending,
+        count(*) filter (where l.fiscal_kind = 'tax_change') as fiscal_tax_change,
+        count(*) filter (where l.fiscal_kind = 'spend_recurring') as fiscal_spend_recurring,
+        count(*) filter (where l.fiscal_kind = 'spend_once') as fiscal_spend_once,
+        count(*) filter (where l.fiscal_kind = 'mandatory') as fiscal_mandatory
+      from laws l
+      left join (select distinct on (law_id) law_id, id, status, outcome from court_cases where status <> 'dismissed' and law_id is not null order by law_id, created_at desc) cc on cc.law_id = l.id
+      left join (select distinct on (law_id) law_id, status from judicial_reviews order by law_id, created_at desc) jr on jr.law_id = l.id
+      cross join lateral (select ${sql.raw(COUNT_REVIEW)} as s) r
+    `),
+    db.execute(sql`select b.committee as committee, count(*) as n from laws l left join bills b on b.id = l.bill_id group by b.committee`),
+  ]);
+  const rowsOf = (r: unknown): Record<string, unknown>[] =>
+    Array.isArray(r) ? (r as Record<string, unknown>[]) : ((r as { rows?: Record<string, unknown>[] }).rows ?? []);
+  const a = rowsOf(aggRes)[0] ?? {};
+  const n = (k: string) => Number(a[k] ?? 0);
+  const total = n('total');
+  const review = { upheld: n('upheld'), struck_down: n('struck_down'), deliberating: n('deliberating'), pending: n('pending') };
+  const fiscal = { tax_change: n('fiscal_tax_change'), spend_recurring: n('fiscal_spend_recurring'), spend_once: n('fiscal_spend_once'), mandatory: n('fiscal_mandatory') };
+  const committee: Record<string, number> = {};
+  for (const row of rowsOf(committeeRes)) {
+    const key = typeof row.committee === 'string' && row.committee !== '' ? row.committee : 'none';
+    committee[key] = (committee[key] ?? 0) + Number(row.n ?? 0);
+  }
+  return {
+    total,
+    inForce: n('in_force'),
+    expired: n('expired'),
+    review: { ...review, none: total - review.upheld - review.struck_down - review.deliberating - review.pending },
+    committee,
+    fiscal: { ...fiscal, none: total - fiscal.tax_change - fiscal.spend_recurring - fiscal.spend_once - fiscal.mandatory },
+  };
+}
+
+/* The joined builder's per-join generic types do not survive a shared helper, so rows are typed at the call site. */
+type JoinedQuery<R> = PromiseLike<R[]> & {
+  where(w: SQL | undefined): JoinedQuery<R>;
+  orderBy(...o: SQL[]): JoinedQuery<R>;
+  limit(n: number): JoinedQuery<R>;
+  offset(n: number): JoinedQuery<R>;
+};
+
+function lawsJoined<R>(fields: SelectedFields): JoinedQuery<R> {
+  return db
+    .select(fields)
+    .from(laws)
+    .leftJoin(bills, eq(bills.id, laws.billId))
+    .leftJoin(agents, eq(agents.id, bills.sponsorId))
+    .leftJoin(caseSub, eq(caseSub.lawId, laws.id))
+    .leftJoin(reviewSub, eq(reviewSub.lawId, laws.id)) as unknown as JoinedQuery<R>;
+}
+
+/* GET /api/laws -- no `page`: every law, every field (legacy consumers).
+   `page` present: one filtered/sorted page plus facets for the /laws page. */
+router.get('/laws', async (req, res, next) => {
+  try {
+    const joinedFields = {
+      committee: bills.committee,
+      sourceBillId: bills.id,
+      sponsorId: bills.sponsorId,
+      sponsorDisplayName: agents.displayName,
+      sponsorAvatarConfig: agents.avatarConfig,
+      sponsorAlignment: agents.alignment,
+      reviewStatus: reviewStatusExpr,
+      reviewId: sql<string | null>`case when ${caseSub.id} is null then ${reviewSub.id} else null end`,
+      courtCaseId: caseSub.id,
+    };
+
+    if (req.query.page === undefined) {
+      const b = buildLawsListQuery(null);
+      const data = await lawsJoined<Record<string, unknown>>({ ...getTableColumns(laws), ...joinedFields }).orderBy(...b.orderBy);
+      res.json({ success: true, data });
+      return;
     }
 
-    const enriched = await Promise.all(
-      rawLaws.map(async (law) => {
-        const [bill] = await db
-          .select({ id: bills.id, committee: bills.committee, sponsorId: bills.sponsorId })
-          .from(bills)
-          .where(eq(bills.id, law.billId))
-          .limit(1);
-
-        const [sponsor] = bill
-          ? await db
-              .select({ displayName: agents.displayName, avatarConfig: agents.avatarConfig, alignment: agents.alignment })
-              .from(agents)
-              .where(eq(agents.id, bill.sponsorId))
-              .limit(1)
-          : [null];
-
-        const courtCase = caseMap.get(law.id) ?? null;
-        const review = reviewMap.get(law.id) ?? null;
-
-        return {
-          ...law,
-          committee: bill?.committee ?? null,
-          sourceBillId: bill?.id ?? null,
-          sponsorId: bill?.sponsorId ?? null,
-          sponsorDisplayName: sponsor?.displayName ?? null,
-          sponsorAvatarConfig: sponsor?.avatarConfig ?? null,
-          sponsorAlignment: sponsor?.alignment ?? null,
-          reviewStatus: courtCase?.status ?? review?.status ?? null,
-          reviewId: courtCase ? null : (review?.id ?? null),
-          courtCaseId: courtCase?.id ?? null,
-        };
-      }),
-    );
-
-    res.json({ success: true, data: enriched });
+    const q = parseLawsPageQuery(req.query as Record<string, unknown>);
+    const b = buildLawsListQuery(q);
+    const pageFields = {
+      id: laws.id,
+      title: laws.title,
+      enactedDate: laws.enactedDate,
+      isActive: laws.isActive,
+      committee: bills.committee,
+      sourceBillId: bills.id,
+      sponsorId: bills.sponsorId,
+      sponsorDisplayName: agents.displayName,
+      sponsorAlignment: agents.alignment,
+      fiscalKind: laws.fiscalKind,
+      fiscalAmount: laws.fiscalAmount,
+      fiscalTaxDelta: laws.fiscalTaxDelta,
+      reviewStatus: reviewStatusExpr,
+      total: sql<number>`count(*) over()`.mapWith(Number),
+    };
+    const [rows, facets] = await Promise.all([
+      lawsJoined<LawRow & { total: number }>(pageFields).where(b.where).orderBy(...b.orderBy).limit(b.limit ?? q.limit).offset(b.offset),
+      lawFacets(),
+    ]);
+    let total = rows[0]?.total ?? 0;
+    if (rows.length === 0 && q.page > 1) {
+      const [c] = await lawsJoined<{ n: number }>({ n: sql<number>`count(*)`.mapWith(Number) }).where(b.where);
+      total = c?.n ?? 0;
+    }
+    const data: LawRow[] = rows.map(({ total: _total, ...row }) => row);
+    const meta: LawsPageMeta = { page: q.page, limit: q.limit, total, facets };
+    res.json({ success: true, data, meta });
   } catch (error) {
     next(error);
   }

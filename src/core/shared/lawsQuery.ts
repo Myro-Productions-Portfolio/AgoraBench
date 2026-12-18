@@ -52,6 +52,7 @@ const DEFAULT_LIMIT = 25;
 const MAX_LIMIT = 100;
 const MAX_Q = 100;
 const MAX_COMMITTEE = 50;
+const MAX_PAGE = 1_000_000;
 
 function str(v: unknown): string {
   return typeof v === 'string' ? v : '';
@@ -70,7 +71,7 @@ function oneOf<T extends string>(v: unknown, allowed: readonly T[], fallback: T)
 export function parseLawsPageQuery(raw: Record<string, unknown>): LawsPageQuery {
   const committee = str(raw.committee).trim().slice(0, MAX_COMMITTEE);
   return {
-    page: Math.max(1, int(raw.page, 1)),
+    page: Math.min(MAX_PAGE, Math.max(1, int(raw.page, 1))),
     limit: Math.min(MAX_LIMIT, Math.max(1, int(raw.limit, DEFAULT_LIMIT))),
     q: str(raw.q).trim().slice(0, MAX_Q),
     status: oneOf(raw.status, STATUSES, 'all'),

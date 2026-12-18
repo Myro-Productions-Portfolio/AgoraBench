@@ -109,6 +109,8 @@ test('the new look leaves with the page; legacy pages keep their values', async 
 
   await page.goto('/laws', { waitUntil: 'load' });
   await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => undefined);
+  await page.locator('.border-border').first().waitFor();
+  await page.locator('.rounded-lg').first().waitFor();
   const legacy = await page.evaluate(() => {
     const el = document.querySelector('.border-border');
     const rounded = document.querySelector('.rounded-lg');

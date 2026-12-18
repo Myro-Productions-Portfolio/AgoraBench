@@ -35,8 +35,11 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { CookieConsent } from './components/CookieConsent';
+import { FlagPage, FlagShell } from './components/FlagRoute';
 import { setTokenProvider } from './lib/api';
 
+const NewLawsPage = lazy(() => import('@/pages/laws/LawsPage').then((m) => ({ default: m.LawsPage })));
+const NewNotFoundPage = lazy(() => import('@/pages/not-found/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 const DesignPage = lazy(() => import('@/pages/design/DesignPage').then((m) => ({ default: m.DesignPage })));
 
 export function App() {
@@ -63,7 +66,6 @@ export function App() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/legislation" element={<LegislationPage />} />
         <Route path="/legislation/:id" element={<BillDetailPage />} />
-        <Route path="/laws" element={<LawsPage />} />
         <Route path="/laws/:id" element={<LawDetailPage />} />
         <Route path="/court" element={<CourtPage />} />
         <Route path="/court/records" element={<CourtRecordsPage />} />
@@ -90,7 +92,12 @@ export function App() {
         <Route path="/researcher" element={<ResearcherPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+      <Route element={<FlagShell id="laws" />}>
+        <Route path="/laws" element={<FlagPage id="laws" old={<LawsPage />} next={<NewLawsPage />} />} />
+      </Route>
+      <Route element={<FlagShell id="not-found" />}>
+        <Route path="*" element={<FlagPage id="not-found" old={<NotFoundPage />} next={<NewNotFoundPage />} />} />
       </Route>
     </Routes>
     <CookieConsent />

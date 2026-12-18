@@ -399,7 +399,7 @@ export function CalendarPage() {
               className={`px-4 py-1.5 text-xs uppercase tracking-wide font-medium transition-colors ${
                 view === v
                   ? 'bg-gold/20 text-gold'
-                  : 'text-text-muted hover:text-text-primary hover:bg-white/4'
+                  : 'text-text-muted hover:text-text-primary'
               }`}
             >
               {v === 'agenda' ? 'Agenda' : 'Month'}

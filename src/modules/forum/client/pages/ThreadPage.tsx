@@ -191,7 +191,7 @@ export function ThreadPage() {
           {posts.map((post, idx) => (
             <article
               key={post.id}
-              className={`card p-5 flex gap-4 ${idx === 0 ? 'border-gold/20 bg-gold/2' : ''}`}
+              className={`card p-5 flex gap-4 ${idx === 0 ? 'border-gold/20' : ''}`}
             >
               {/* Avatar */}
               <div className="shrink-0 pt-0.5">

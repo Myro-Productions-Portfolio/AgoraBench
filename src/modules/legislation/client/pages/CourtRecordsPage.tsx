@@ -241,7 +241,7 @@ export function CourtRecordsPage() {
               rows.map((r) => {
                 const hasVotes = (r.votesFor ?? 0) + (r.votesAgainst ?? 0) > 0;
                 return (
-                  <tr key={r.id} className="hover:bg-white/2 transition-colors">
+                  <tr key={r.id} className="transition-colors">
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <Link to={`/court/cases/${r.id}`} className="text-gold hover:underline">
                         {r.caseNumber}

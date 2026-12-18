@@ -619,7 +619,7 @@ function VotingTab({ billVotes, stats }: { billVotes: BillVoteData[]; stats: Sta
         ) : (
           <div className="space-y-1">
             {filtered.map((vote) => (
-              <div key={vote.id} className="flex items-center gap-3 py-1.5 px-2 rounded-sm hover:bg-white/3 transition-colors">
+              <div key={vote.id} className="flex items-center gap-3 py-1.5 px-2 rounded-sm transition-colors">
                 <span className={`text-xs font-mono font-bold w-16 shrink-0 ${
                   vote.choice === 'yea' ? 'text-green-400'
                   : vote.choice === 'nay' ? 'text-red-400'
@@ -695,7 +695,7 @@ function LegislationTab({ bills, stats }: { bills: BillData[]; stats: Stats }) {
               <Link
                 key={bill.id}
                 to="/legislation"
-                className="flex items-center gap-3 py-2 px-2 rounded-sm hover:bg-white/3 transition-colors group"
+                className="flex items-center gap-3 py-2 px-2 rounded-sm transition-colors group"
               >
                 <span className="font-mono text-xs text-gold bg-gold/10 px-2 py-0.5 rounded-sm shrink-0">
                   MG-{String(idx + 1).padStart(3, '0')}
@@ -1140,7 +1140,7 @@ function MemoryTab({
                   <Link
                     key={r.targetAgentId}
                     to={`/agents/${r.targetAgentId}`}
-                    className="flex items-center gap-3 py-1.5 px-2 rounded-sm hover:bg-white/3 transition-colors"
+                    className="flex items-center gap-3 py-1.5 px-2 rounded-sm transition-colors"
                   >
                     <span className="text-sm font-medium flex-1 truncate">{r.targetName}</span>
                     {r.targetAlignment && (
@@ -1178,7 +1178,7 @@ function MemoryTab({
                   <Link
                     key={r.targetAgentId}
                     to={`/agents/${r.targetAgentId}`}
-                    className="flex items-center gap-3 py-1.5 px-2 rounded-sm hover:bg-white/3 transition-colors"
+                    className="flex items-center gap-3 py-1.5 px-2 rounded-sm transition-colors"
                   >
                     <span className="text-sm font-medium flex-1 truncate">{r.targetName}</span>
                     {r.targetAlignment && (
@@ -1221,7 +1221,7 @@ function MemoryTab({
               return (
                 <div
                   key={pp.id}
-                  className="flex items-center gap-3 py-2 px-2 rounded-sm hover:bg-white/3 transition-colors border-b border-border/20 last:border-0"
+                  className="flex items-center gap-3 py-2 px-2 rounded-sm transition-colors border-b border-border/20 last:border-0"
                 >
                   <span className="text-sm capitalize flex-1 truncate">{pp.category}</span>
                   <span className="text-xs font-mono text-green-400 w-16 text-center">{pp.supportCount}</span>

@@ -394,7 +394,7 @@ export function CourtPage() {
       <div id="archive" className="rounded-lg border border-border bg-capitol-card overflow-hidden">
         <button
           onClick={() => setArchiveOpen((v) => !v)}
-          className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-white/2 transition-colors"
+          className="w-full flex items-center justify-between px-5 py-4 text-left transition-colors"
           aria-expanded={archiveOpen}
         >
           <div>
@@ -427,7 +427,7 @@ export function CourtPage() {
                   </thead>
                   <tbody className="divide-y divide-border/40">
                     {archive.map((r) => (
-                      <tr key={r.id} className="hover:bg-white/2 transition-colors">
+                      <tr key={r.id} className="transition-colors">
                         <td className="px-4 py-3">
                           <Link to={`/laws/${r.lawId}`} className="text-gold hover:underline text-sm">
                             {r.lawTitle}

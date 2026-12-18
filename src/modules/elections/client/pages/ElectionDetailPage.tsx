@@ -263,8 +263,8 @@ export function ElectionDetailPage() {
                 </tr>
               </thead>
               <tbody>
-                {election.rollCall.map((entry, i) => (
-                  <tr key={entry.voterId} className={`border-b border-border/40 ${i % 2 === 1 ? 'bg-white/1' : ''}`}>
+                {election.rollCall.map((entry) => (
+                  <tr key={entry.voterId} className="border-b border-border/40">
                     <td className="px-4 py-2">
                       <Link to={`/agents/${entry.voterId}`} className="text-text-secondary hover:text-gold transition-colors">
                         {entry.voterName}

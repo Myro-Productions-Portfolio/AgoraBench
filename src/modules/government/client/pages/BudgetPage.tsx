@@ -329,8 +329,8 @@ export function BudgetPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.activePrograms.map((p, i) => (
-                  <tr key={p.lawId} className={`border-b border-border/40 last:border-0 ${i % 2 === 1 ? 'bg-white/1' : ''}`}>
+                {data.activePrograms.map((p) => (
+                  <tr key={p.lawId} className="border-b border-border/40 last:border-0">
                     <td className="px-4 py-2">
                       <Link to={`/laws/${p.lawId}`} className="text-gold hover:underline">{p.name}</Link>
                     </td>

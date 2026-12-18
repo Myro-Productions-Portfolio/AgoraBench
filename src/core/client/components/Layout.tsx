@@ -389,7 +389,7 @@ export function Layout() {
                       `flex items-center gap-1.5 px-5 h-full text-nav-link font-medium uppercase tracking-wide border-b-2 transition-all duration-200 ${
                         isActive
                           ? 'text-gold border-gold'
-                          : 'text-text-secondary border-transparent hover:text-text-primary hover:bg-white/3'
+                          : 'text-text-secondary border-transparent hover:text-text-primary'
                       }`
                     }
                   >
@@ -401,7 +401,7 @@ export function Layout() {
                     className={`flex items-center gap-1.5 px-5 h-full text-nav-link font-medium uppercase tracking-wide border-b-2 transition-all duration-200 ${
                       hasActiveSubitem(item)
                         ? 'text-gold border-gold'
-                        : 'text-text-secondary border-transparent hover:text-text-primary hover:bg-white/3'
+                        : 'text-text-secondary border-transparent hover:text-text-primary'
                     }`}
                   >
                     <NavIcon size={14} className="opacity-70" />
@@ -428,8 +428,8 @@ export function Layout() {
                         className={({ isActive }) =>
                           `block px-5 py-3 transition-colors border-b border-border/30 last:border-b-0 ${
                             isActive
-                              ? 'text-gold bg-white/4'
-                              : 'text-text-secondary hover:text-text-primary hover:bg-white/4'
+                              ? 'text-gold'
+                              : 'text-text-secondary hover:text-text-primary'
                           }`
                         }
                       >
@@ -477,7 +477,7 @@ export function Layout() {
             onClick={() => setWikiOpen((prev) => !prev)}
             className={`hidden lg:flex items-center justify-center w-7 h-7 rounded border transition-colors ${
               wikiOpen
-                ? 'border-gold/50 text-gold bg-gold/6'
+                ? 'border-gold/50 text-gold'
                 : 'border-border/50 hover:border-gold/30 text-text-muted hover:text-gold'
             }`}
             aria-label="Open wiki"
@@ -523,11 +523,11 @@ export function Layout() {
                     onClick={() => setToolsOpen(false)}
                     className={({ isActive }) =>
                       `flex items-center gap-3 px-4 py-3 border-b border-border/20 transition-colors ${
-                        isActive ? 'text-gold bg-white/4' : 'text-text-secondary hover:text-text-primary hover:bg-white/4'
+                        isActive ? 'text-gold' : 'text-text-secondary hover:text-text-primary'
                       }`
                     }
                   >
-                    <span className="w-6 h-6 rounded-sm flex items-center justify-center bg-white/6 text-current shrink-0"><FlaskIcon size={15} /></span>
+                    <span className="w-6 h-6 rounded-sm flex items-center justify-center text-current shrink-0"><FlaskIcon size={15} /></span>
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider">Researcher</p>
                       <p className="text-[10px] text-text-muted mt-0.5">Deep analysis & data tools</p>
@@ -539,11 +539,11 @@ export function Layout() {
                       onClick={() => setToolsOpen(false)}
                       className={({ isActive }) =>
                         `flex items-center gap-3 px-4 py-3 border-b border-border/20 transition-colors ${
-                          isActive ? 'text-gold bg-white/4' : 'text-text-secondary hover:text-text-primary hover:bg-white/4'
+                          isActive ? 'text-gold' : 'text-text-secondary hover:text-text-primary'
                         }`
                       }
                     >
-                      <span className="w-6 h-6 rounded-sm flex items-center justify-center bg-white/6 text-current shrink-0"><SettingsIcon size={15} /></span>
+                      <span className="w-6 h-6 rounded-sm flex items-center justify-center text-current shrink-0"><SettingsIcon size={15} /></span>
                       <div>
                         <p className="text-[11px] font-semibold uppercase tracking-wider">Admin</p>
                         <p className="text-[10px] text-text-muted mt-0.5">Simulation controls & config</p>
@@ -556,11 +556,11 @@ export function Layout() {
                     onClick={() => setToolsOpen(false)}
                     className={({ isActive }) =>
                       `flex items-center gap-3 px-4 py-3 transition-colors ${
-                        isActive ? 'text-gold bg-white/4' : 'text-text-secondary hover:text-text-primary hover:bg-white/4'
+                        isActive ? 'text-gold' : 'text-text-secondary hover:text-text-primary'
                       }`
                     }
                   >
-                    <span className="w-6 h-6 rounded-sm flex items-center justify-center bg-white/6 text-current shrink-0"><UserIcon size={15} /></span>
+                    <span className="w-6 h-6 rounded-sm flex items-center justify-center text-current shrink-0"><UserIcon size={15} /></span>
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider">Profile</p>
                       <p className="text-[10px] text-text-muted mt-0.5">Your settings & preferences</p>

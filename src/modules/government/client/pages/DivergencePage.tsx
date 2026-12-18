@@ -151,7 +151,7 @@ function CompareStatCard({
 const TIER_CHIP: Record<string, string> = {
   A: 'text-green-400 bg-green-900/20 border-green-700/30',
   B: 'text-gold bg-gold/10 border-gold/30',
-  C: 'text-text-muted bg-white/3 border-border',
+  C: 'text-text-muted border-border',
 };
 
 function GapBadge({ m }: { m: ScoreboardMetric }) {
@@ -235,7 +235,7 @@ function MixBars({ entries, colorClass }: { entries: { name: string; share: numb
             <span className="text-text-secondary truncate pr-2">{e.name}</span>
             <span className="text-text-muted font-mono shrink-0">{(e.share * 100).toFixed(1)}%</span>
           </div>
-          <div className="h-2 rounded-full bg-white/4 overflow-hidden">
+          <div className="h-2 rounded-full overflow-hidden">
             <div className={`h-full rounded-full ${colorClass}`} style={{ width: `${Math.max(1, e.share * 100)}%` }} />
           </div>
         </div>
@@ -510,8 +510,8 @@ export function DivergencePage() {
                 </tr>
               </thead>
               <tbody>
-                {data.programContinuity.map((p, i) => (
-                  <tr key={p.lawId} className={`border-b border-border/40 last:border-0 ${i % 2 === 1 ? 'bg-white/1' : ''}`}>
+                {data.programContinuity.map((p) => (
+                  <tr key={p.lawId} className="border-b border-border/40 last:border-0">
                     <td className="px-4 py-2">
                       <Link to={`/laws/${p.lawId}`} className="text-gold hover:underline">{p.name}</Link>
                     </td>

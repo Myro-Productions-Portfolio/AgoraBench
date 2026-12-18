@@ -65,7 +65,7 @@ export function WikiTree({ activeArticleId, fontSize, onNavigate }: WikiTreeProp
               <button
                 key={i}
                 onClick={() => handleNavigate(r.articleId, r.sectionId)}
-                className="w-full text-left px-3 py-2 border-b border-border/20 hover:bg-white/3 transition-colors"
+                className="w-full text-left px-3 py-2 border-b border-border/20 transition-colors"
               >
                 <p className="font-semibold text-text-secondary" style={leafStyle}>{r.articleTitle}</p>
                 <p className="text-text-muted mt-0.5 line-clamp-2" style={{ fontSize: `${fontSize - 3}px` }}>{r.snippet}</p>
@@ -127,8 +127,8 @@ function LeafItem({
         indent ? 'pl-7 pr-3' : 'pl-3 pr-3'
       } ${
         isActive
-          ? 'text-gold border-l-gold bg-gold/4'
-          : 'text-text-muted border-l-transparent hover:text-text-secondary hover:bg-white/3'
+          ? 'text-gold border-l-gold'
+          : 'text-text-muted border-l-transparent hover:text-text-secondary'
       }`}
     >
       <span className="opacity-40 text-[9px]">▸</span>

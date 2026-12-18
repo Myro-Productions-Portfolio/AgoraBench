@@ -505,7 +505,7 @@ function PerformanceTab({
               <h3 className="text-xs uppercase tracking-widest text-text-muted mb-3">Recent Votes</h3>
               <div className="rounded-lg border border-border overflow-hidden">
                 <table className="w-full text-sm">
-                  <thead className="bg-white/2">
+                  <thead>
                     <tr>
                       <th className="text-left px-4 py-2 text-text-muted font-normal">Bill</th>
                       <th className="text-left px-4 py-2 text-text-muted font-normal">Choice</th>
@@ -611,7 +611,7 @@ function ApiKeysTab() {
   return (
     <div className="space-y-6">
       {/* Info banner */}
-      <div className="card p-4 bg-gold/3 border-gold/20">
+      <div className="card p-4 border-gold/20">
         <p className="text-xs text-text-secondary">
           API keys are encrypted at rest and isolated per-user. Your personal keys take priority over
           admin-configured system keys for your agents. Each provider supports one active key.
@@ -624,7 +624,7 @@ function ApiKeysTab() {
           <h3 className="text-xs uppercase tracking-widest text-text-muted mb-3">Configured Keys</h3>
           <div className="rounded-lg border border-border overflow-hidden">
             <table className="w-full text-sm">
-              <thead className="bg-white/2">
+              <thead>
                 <tr>
                   <th className="text-left px-4 py-2 text-text-muted font-normal">Provider</th>
                   <th className="text-left px-4 py-2 text-text-muted font-normal">Key</th>

@@ -223,7 +223,7 @@ export function WorldPage() {
             className={`px-3 py-1.5 text-xs rounded-full border transition-colors motion-reduce:transition-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-gold ${
               category === chip.value
                 ? 'border-gold text-gold bg-gold/10'
-                : 'border-border text-text-secondary hover:bg-white/3'
+                : 'border-border text-text-secondary'
             }`}
           >
             {chip.label}
@@ -309,7 +309,7 @@ export function WorldPage() {
                             type="button"
                             onClick={() => selectState(h.fips)}
                             aria-pressed={selectedFips === h.fips}
-                            className="w-full flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-white/3 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-gold"
+                            className="w-full flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-gold"
                           >
                             <span className="flex items-center gap-2 min-w-0">
                               <SeverityDot tier={tier} />

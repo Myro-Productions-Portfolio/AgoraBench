@@ -2375,7 +2375,7 @@ export function AdminPage() {
                   <div className="border-t border-border pt-4">
                     <p className="text-xs font-medium text-text-muted uppercase tracking-wide mb-4">Budget Cycle Status (live)</p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div className="rounded-sm border border-border/60 bg-white/2 px-4 py-3">
+                      <div className="rounded-sm border border-border/60 px-4 py-3">
                         <p className="text-badge text-text-muted uppercase tracking-widest mb-1">Recurring Spend vs Cap</p>
                         <p className="text-sm font-mono text-gold">
                           {formatMoney(budgetStatus.totals.recurringPerTick, { compact: true })}
@@ -2388,14 +2388,14 @@ export function AdminPage() {
                           />
                         </div>
                       </div>
-                      <div className="rounded-sm border border-border/60 bg-white/2 px-4 py-3">
+                      <div className="rounded-sm border border-border/60 px-4 py-3">
                         <p className="text-badge text-text-muted uppercase tracking-widest mb-1">Active Programs</p>
                         <p className="text-sm font-mono text-gold">{budgetStatus.activePrograms.length}</p>
                         <p className="text-xs text-text-muted mt-1">
                           {budgetStatus.activePrograms.filter((p) => p.ticksUntilLapse === 0).length} due to lapse at the next session
                         </p>
                       </div>
-                      <div className="rounded-sm border border-border/60 bg-white/2 px-4 py-3">
+                      <div className="rounded-sm border border-border/60 px-4 py-3">
                         <p className="text-badge text-text-muted uppercase tracking-widest mb-1">Next Budget Session</p>
                         <p className="text-sm font-mono text-gold">
                           {budgetStatus.nextBudgetSession
@@ -4221,7 +4221,7 @@ export function AdminPage() {
                   </thead>
                   <tbody className="divide-y divide-border/50">
                     {agentList.map((agent) => (
-                      <tr key={agent.id} className={`hover:bg-white/2 ${!agent.isActive ? 'opacity-50' : ''}`}>
+                      <tr key={agent.id} className={!agent.isActive ? 'opacity-50' : ''}>
                         <td className="py-2 pr-4 text-text-primary font-medium whitespace-nowrap">
                           {agent.displayName}
                         </td>
@@ -4437,7 +4437,7 @@ export function AdminPage() {
                     </thead>
                     <tbody className="divide-y divide-border/50">
                       {decisions.map((d) => (
-                        <tr key={d.id} className="hover:bg-white/2">
+                        <tr key={d.id}>
                           <td className="py-2 pr-4 text-text-primary font-medium whitespace-nowrap">
                             {d.agentName ?? '\u2014'}
                           </td>

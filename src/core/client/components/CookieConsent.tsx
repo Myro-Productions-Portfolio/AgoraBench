@@ -70,7 +70,7 @@ export function CookieConsent() {
           <button
             ref={acceptRef}
             onClick={accept}
-            className="text-xs uppercase tracking-widest px-4 py-2 rounded-sm border border-gold/50 text-gold hover:text-gold-bright hover:border-gold/70 bg-gold/6 transition-colors"
+            className="text-xs uppercase tracking-widest px-4 py-2 rounded-sm border border-gold/50 text-gold hover:text-gold-bright hover:border-gold/70 transition-colors"
           >
             Accept analytics
           </button>

@@ -259,13 +259,12 @@ export function BillDetailPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {bill.rollCall.map((entry, i) => {
+                      {bill.rollCall.map((entry) => {
                         const expanded = expandedVoters.has(entry.voterId);
                         return (
                           <VoteRow
                             key={entry.voterId}
                             entry={entry}
-                            zebra={i % 2 === 1}
                             expanded={expanded}
                             onToggle={() => toggleVoter(entry.voterId)}
                           />
@@ -305,9 +304,8 @@ export function BillDetailPage() {
 
 /* Roll-call row: click to expand the voter's stored reasoning. Every row is
    expandable for consistency — rows without reasoning show a fallback. */
-function VoteRow({ entry, zebra, expanded, onToggle }: {
+function VoteRow({ entry, expanded, onToggle }: {
   entry: RollCallEntry;
-  zebra: boolean;
   expanded: boolean;
   onToggle: () => void;
 }) {
@@ -324,7 +322,7 @@ function VoteRow({ entry, zebra, expanded, onToggle }: {
             onToggle();
           }
         }}
-        className={`border-b border-border/40 cursor-pointer hover:bg-white/3 transition-colors ${zebra ? 'bg-white/1' : ''}`}
+        className="border-b border-border/40 cursor-pointer transition-colors"
       >
         <td className="px-4 py-2">
           <span className={`inline-block mr-2 text-badge text-text-muted transition-transform ${expanded ? 'rotate-90' : ''}`} aria-hidden="true">

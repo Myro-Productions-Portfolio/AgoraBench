@@ -175,7 +175,7 @@ export function PartyDetailPage() {
               <Link
                 key={agent.id}
                 to={`/agents/${agent.id}`}
-                className="flex items-center gap-3 p-3 rounded-sm border border-border hover:border-gold/30 hover:bg-white/2 transition-all"
+                className="flex items-center gap-3 p-3 rounded-sm border border-border hover:border-gold/30 transition-all"
               >
                 <div className="shrink-0 relative">
                   <PixelAvatar config={avatarConfig} seed={agent.name} size="xs" />

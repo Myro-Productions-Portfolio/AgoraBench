@@ -8,6 +8,8 @@ import { config } from './config.js';
 import { db } from '@db/connection';
 import { runtimeConfigStore } from '@db/schema/index';
 import { eq } from 'drizzle-orm';
+import { DEFAULT_UI_FLAGS, normalizeUiFlags } from '@shared/uiFlags';
+import type { UiFlags } from '@shared/uiFlags';
 
 export type ProviderOverride = 'default' | 'anthropic' | 'openai' | 'google' | 'huggingface' | 'ollama';
 
@@ -261,6 +263,9 @@ export interface RuntimeConfig {
   pollsEnabled: boolean;                     // poll snapshots + serving + ballot/speech injection + UI relabel
   campaignDebateCount: number;               // debates scheduled per campaign window (0-6); 0 = off (recommend 2 at activation)
   debateParticipants: number;                // top-K candidates on each debate stage (2-8)
+
+  /* ---- UI overhaul ---- */
+  uiFlags: UiFlags;                          // per-page Old/New switch, served publicly at GET /api/ui-flags
 }
 
 const DEFAULTS: RuntimeConfig = {
@@ -509,6 +514,9 @@ const DEFAULTS: RuntimeConfig = {
   pollsEnabled: false,
   campaignDebateCount: 0,
   debateParticipants: 4,
+
+  /* UI overhaul */
+  uiFlags: DEFAULT_UI_FLAGS,
 };
 
 let current: RuntimeConfig = { ...DEFAULTS };
@@ -528,6 +536,7 @@ export async function loadRuntimeConfig(): Promise<RuntimeConfig> {
     if (row?.config && typeof row.config === 'object') {
       // Merge DB overrides over defaults — new fields get defaults automatically
       current = { ...DEFAULTS, ...(row.config as Partial<RuntimeConfig>) };
+      current.uiFlags = normalizeUiFlags(current.uiFlags);
       console.warn('[CONFIG] Loaded runtime config from database');
     } else {
       current = { ...DEFAULTS };

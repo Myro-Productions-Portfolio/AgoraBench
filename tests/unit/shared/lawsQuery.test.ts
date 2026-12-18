@@ -29,6 +29,11 @@ describe('parseLawsPageQuery', () => {
     expect(parseLawsPageQuery({ page: '3' }).page).toBe(3);
   });
 
+  it('caps page at 1,000,000', () => {
+    expect(parseLawsPageQuery({ page: '1e15' }).page).toBe(1_000_000);
+    expect(parseLawsPageQuery({ page: '99999999999' }).page).toBe(1_000_000);
+  });
+
   it('caps q at 100 and committee at 50, empty committee is null', () => {
     expect(parseLawsPageQuery({ q: 'x'.repeat(300) }).q).toHaveLength(100);
     expect(parseLawsPageQuery({ committee: 'c'.repeat(80) }).committee).toHaveLength(50);

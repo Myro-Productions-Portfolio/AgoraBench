@@ -15,6 +15,7 @@ import { API_PREFIX } from '@shared/constants';
 import { assertEncryptionKey } from './lib/crypto.js';
 import { jobsDisabled } from './lib/jobsDisabled.js';
 import { isScannerProbePath } from './lib/scannerProbeGuard.js';
+import { apiNotFound, spaFallback } from './lib/notFound.js';
 
 /* Fail fast in production if ENCRYPTION_KEY is missing/malformed — otherwise an
    ephemeral per-restart key silently orphans every stored provider key. */
@@ -72,6 +73,7 @@ app.use(requestLogger);
 
 /* API routes */
 app.use(API_PREFIX, apiRouter);
+app.use(API_PREFIX, apiNotFound);
 
 /* MCP server — bearer-gated Streamable HTTP at /mcp */
 app.use('/mcp', mcpRouter);
@@ -102,10 +104,7 @@ if (config.isProd) {
       }
     },
   }));
-  app.get('*', (_req, res) => {
-    res.setHeader('Cache-Control', 'no-store');
-    res.sendFile(path.join(clientDist, 'index.html'));
-  });
+  app.get('*', spaFallback(clientDist));
 }
 
 /* Error handler (must be last middleware) */

@@ -18,18 +18,17 @@ const CLOCK_KEY = ['frame', 'clock'];
 const WS_REFRESH = { 'tick:complete': [CLOCK_KEY] };
 const MINUTE_REFRESH_MS = 30_000;
 
-function span(mins: number): string {
-  return mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)}h ${mins % 60}m`;
-}
-
 export function clockLine(clock: Clock, now: number) {
-  const state = clock.state === 'paused' ? 'Paused' : clock.state === 'late' ? 'Late' : 'Live';
+  const nextMs = clock.nextTickAt ? Date.parse(clock.nextTickAt) : null;
+  const stale = clock.state === 'live' && nextMs !== null && now > nextMs + clock.intervalMs;
+  const kind: Clock['state'] = stale ? 'late' : clock.state;
+  const state = kind === 'paused' ? 'Paused' : kind === 'late' ? 'Late' : 'Live';
   let next: string | null = null;
-  if (clock.state !== 'paused' && clock.nextTickAt) {
-    const mins = Math.ceil((Date.parse(clock.nextTickAt) - now) / 60_000);
-    next = mins <= 0 ? 'next tick due now' : `next tick in ${span(mins)}`;
+  if (kind !== 'paused' && nextMs !== null) {
+    const mins = Math.ceil((nextMs - now) / 60_000);
+    next = mins <= 0 ? 'next tick due now' : `next tick in ${mins} min`;
   }
-  return { state, tick: `tick ${clock.tick.toLocaleString('en-US')}`, next };
+  return { kind, state, tick: `tick ${clock.tick.toLocaleString('en-US')}`, next };
 }
 
 const DOT: Record<Clock['state'], string> = { live: 'bg-up', paused: 'bg-soon', late: 'bg-down' };
@@ -47,13 +46,14 @@ export function FooterBar() {
     queryKey: CLOCK_KEY,
     queryFn: async () => (await api.get<Clock>('/clock')).data,
     staleTime: 15_000,
+    refetchInterval: 60_000,
   });
   const line = clock ? clockLine(clock, now) : null;
 
   return (
-    <footer className="flex h-7 items-center gap-4 overflow-hidden border-t border-frame bg-rail px-2.5 text-label font-normal normal-case tracking-normal whitespace-nowrap text-muted-foreground md:px-[18px] max-md:gap-2.5">
+    <footer className="flex h-7 items-center gap-4 pointer-coarse:h-11 overflow-hidden border-t border-frame bg-rail px-2.5 text-label font-normal normal-case tracking-normal whitespace-nowrap text-muted-foreground md:px-[18px] max-md:gap-2.5">
       <span className="flex items-center gap-1.5">
-        <span aria-hidden="true" className={cn('block size-2', clock ? DOT[clock.state] : 'bg-divider')} />
+        <span aria-hidden="true" className={cn('block size-2', line ? DOT[line.kind] : 'bg-divider')} />
         {line ? (
           <>
             <span>

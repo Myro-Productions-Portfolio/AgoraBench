@@ -69,7 +69,7 @@ export function TopStrip({
 
       <Link
         to="/"
-        className="min-w-0 justify-self-start overflow-hidden px-0 font-serif text-xl font-bold tracking-[0.12em] whitespace-nowrap text-primary md:justify-self-center md:px-2 min-[1500px]:text-display"
+        className="min-w-0 justify-self-start overflow-hidden px-0 font-serif text-xl font-bold tracking-[0.12em] whitespace-nowrap text-primary md:justify-self-center md:px-2 md:text-display"
       >
         AGORA BENCH
       </Link>

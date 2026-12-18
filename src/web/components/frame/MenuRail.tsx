@@ -133,7 +133,7 @@ export function MobileMenu({
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="left" finalFocus={returnFocusTo} className="w-60 gap-1.5 bg-rail px-2 py-2.5">
+      <SheetContent side="left" finalFocus={returnFocusTo} className="data-[side=left]:w-60 gap-1.5 bg-rail px-2 py-2.5">
         <SheetHeader className="p-0">
           <SheetTitle>Menu</SheetTitle>
         </SheetHeader>

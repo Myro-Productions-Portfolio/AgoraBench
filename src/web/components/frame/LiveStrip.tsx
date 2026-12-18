@@ -171,7 +171,7 @@ export function LiveStrip() {
       role="region"
       aria-label="Live ticker"
       aria-live="off"
-      className="relative flex h-6 items-center gap-2.5 overflow-hidden border-t border-frame bg-background/60 px-2.5 font-mono text-code text-muted-foreground md:px-[18px]"
+      className="relative flex h-6 items-center gap-2.5 overflow-hidden pointer-coarse:h-11 border-t border-frame bg-background/60 px-2.5 font-mono text-code text-muted-foreground md:px-[18px]"
     >
       <b className="shrink-0 bg-live-badge px-1.5 font-sans text-label text-foreground">LIVE</b>
       <div ref={viewportRef} className="min-w-0 flex-1 overflow-hidden whitespace-nowrap">

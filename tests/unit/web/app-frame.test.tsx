@@ -115,6 +115,7 @@ describe('menu rail', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Menu' });
     expect(within(dialog).getByRole('link', { name: 'Laws' })).toBeInTheDocument();
+    expect(dialog.className).toContain('data-[side=left]:w-60');
 
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull());
@@ -150,6 +151,16 @@ describe('footer bar', () => {
     const el = await footer(clock({ state: 'paused' }));
     await waitFor(() => expect(el.textContent).toContain('Paused · tick 4,394'));
     expect(el.textContent).not.toContain('next tick');
+  });
+
+  it('treats a live clock long past its next tick as late', async () => {
+    const el = await footer(clock({ nextTickAt: '2026-12-17T10:00:00Z', intervalMs: 3_600_000 }));
+    await waitFor(() => expect(el.textContent).toContain('Late · tick 4,394 · next tick due now'));
+  });
+
+  it('counts minutes only, even past an hour', async () => {
+    const el = await footer(clock({ nextTickAt: '2026-12-17T13:27:00Z' }));
+    await waitFor(() => expect(el.textContent).toContain('next tick in 87 min'));
   });
 
   it('shows late as due now', async () => {

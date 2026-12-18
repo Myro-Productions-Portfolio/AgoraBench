@@ -187,7 +187,7 @@ function AgentDealsList({ agentId }: { agentId: string }) {
                 )}
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-sm border uppercase tracking-wide capitalize ${color}`}>
+                <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-sm border tracking-wide capitalize ${color}`}>
                   {deal.status}
                 </span>
                 <span className="text-xs text-text-muted whitespace-nowrap">{relativeTime(deal.createdAt)}</span>

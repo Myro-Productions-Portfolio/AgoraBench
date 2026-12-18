@@ -166,11 +166,11 @@ function RevenueSpendingBars({ series }: { series: SeriesPoint[] }) {
         {recent.map((p) => (
           <div key={p.tickNumber} className="flex-1 h-full flex items-end gap-px min-w-[6px]" title={`Tick ${p.tickNumber}: revenue ${fmtM(p.revenue)}, spending ${fmtM(p.spending)}`}>
             <div
-              className="flex-1 bg-green-500/70 rounded-t-sm"
+              className="flex-1 bg-green-500/70 rounded-t-xs"
               style={{ height: `${barHeightPct(p.revenue, maxVal)}%` }}
             />
             <div
-              className="flex-1 bg-red-500/70 rounded-t-sm"
+              className="flex-1 bg-red-500/70 rounded-t-xs"
               style={{ height: `${barHeightPct(p.spending, maxVal)}%` }}
             />
           </div>

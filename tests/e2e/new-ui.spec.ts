@@ -44,7 +44,7 @@ test.describe('new /laws', () => {
     }
     await expect(page.getByRole('button', { name: 'Previous page' })).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Next page' })).toBeEnabled();
-    await expect(page.getByRole('button', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('button', { name: 'Page 1', exact: true })).toHaveAttribute('aria-current', 'page');
     expect(await page.locator('table[aria-label="Laws"] thead tr').count()).toBe(1);
   });
 
@@ -109,7 +109,7 @@ test.describe('new /laws', () => {
     await page.getByRole('button', { name: 'Next page' }).click();
     await expect(page).toHaveURL(/[?&]page=2\b/);
     await expect(pagerText(page)).not.toHaveText(count);
-    await expect(page.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('button', { name: 'Page 2', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(page.locator(ROWS).first().getByRole('link').first()).not.toHaveText(before);
   });
 

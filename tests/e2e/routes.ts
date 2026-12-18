@@ -4,6 +4,7 @@ export interface E2eRoute {
   id: string;
   path: string;
   kind: RouteKind;
+  expectedStatus?: number;
 }
 
 export const ROUTES: E2eRoute[] = [
@@ -38,7 +39,7 @@ export const ROUTES: E2eRoute[] = [
   { id: 'researcher', path: '/researcher', kind: 'list' },
   { id: 'privacy', path: '/privacy', kind: 'list' },
   { id: 'terms', path: '/terms', kind: 'list' },
-  { id: 'not-found', path: '/no-such-page', kind: 'list' },
+  { id: 'not-found', path: '/no-such-page', kind: 'list', expectedStatus: 404 },
 ];
 
 export const HEIGHT_BUDGET_VIEWPORTS: Record<RouteKind, number> = { list: 4, detail: 8 };

@@ -97,6 +97,12 @@ describe('menu rail', () => {
     expect(within(rail2).getByRole('link', { name: 'Laws' })).toHaveAttribute('aria-current', 'true');
   });
 
+  it('gives the body grid an explicit single column so wide content cannot widen the frame', () => {
+    const { container } = renderFrame('/laws');
+    const body = container.querySelector('main')!.parentElement!;
+    expect(body.className).toContain('grid-cols-[minmax(0,1fr)]');
+  });
+
   it('hides Admin unless the user is the owner', () => {
     const { unmount } = renderFrame('/laws');
     expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();

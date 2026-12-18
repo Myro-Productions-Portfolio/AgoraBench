@@ -10,13 +10,12 @@ import { lawStatus, reviewBadge } from '@/lib/status';
 const col = createColumnHelper<typeof dataTableFeatures, LawRow>();
 
 export const lawColumnWidths: Record<string, number> = {
-  title: 380,
-  enacted: 110,
-  committee: 120,
-  sponsor: 250,
-  fiscal: 140,
-  court: 140,
-  status: 110,
+  enacted: 80,
+  committee: 100,
+  sponsor: 200,
+  fiscal: 110,
+  court: 120,
+  status: 90,
 };
 
 export const lawColumns = col.columns([

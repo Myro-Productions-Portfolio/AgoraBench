@@ -53,7 +53,7 @@ export function AppFrame() {
         </a>
         <div className="grid h-dvh grid-cols-[56px_minmax(0,1fr)] overflow-hidden bg-background text-foreground max-md:grid-cols-[minmax(0,1fr)]">
           <MenuRail />
-          <div className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto]">
+          <div className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto]">
             <header className="border-b border-frame bg-rail">
               <TopStrip
                 burgerRef={burgerRef}

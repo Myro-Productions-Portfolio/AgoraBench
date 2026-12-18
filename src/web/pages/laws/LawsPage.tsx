@@ -71,7 +71,7 @@ function pick<T extends string>(v: string, allowed: readonly T[], fallback: T): 
   return (allowed as readonly string[]).includes(v) ? (v as T) : fallback;
 }
 
-function CountRow({ label, count, onClick }: { label: string; count: number; onClick?: () => void }) {
+function CountRow({ label, count, onClick, active }: { label: string; count: number; onClick?: () => void; active?: boolean }) {
   const inner = (
     <>
       <span>{label}</span>
@@ -80,7 +80,12 @@ function CountRow({ label, count, onClick }: { label: string; count: number; onC
   );
   const cls = 'flex min-h-6 w-full items-center justify-between border-b border-divider py-1 text-body text-foreground';
   return onClick ? (
-    <button type="button" onClick={onClick} className={cn(cls, 'text-left hover:text-primary pointer-coarse:min-h-11')}>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(cls, 'border-l-2 border-l-transparent pl-1.5 text-left hover:text-primary pointer-coarse:min-h-11', active && 'border-l-primary text-primary')}
+    >
       {inner}
     </button>
   ) : (
@@ -104,8 +109,20 @@ export function LawsPage() {
     return () => clearTimeout(t);
   }, [text, url.q, update]);
 
-  const fitRef = useRef<HTMLDivElement>(null);
-  const pageSize = useFitRows(fitRef, ROW_H, 3, HEAD_H + SCROLLBAR_H);
+  const [fitEl, setFitEl] = useState<HTMLDivElement | null>(null);
+  const pageSize = useFitRows(fitEl, ROW_H, 3, HEAD_H + SCROLLBAR_H);
+
+  const prevSize = useRef(0);
+  useEffect(() => {
+    const prev = prevSize.current;
+    prevSize.current = pageSize;
+    if (prev > 0 && pageSize > 0 && prev !== pageSize) {
+      const next = Math.floor(((page - 1) * prev) / pageSize) + 1;
+      if (next !== page) update({ page: next > 1 ? String(next) : '' }, { replace: true });
+    }
+    // only a change of page size re-maps the page
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageSize]);
 
   const params = { page, limit: pageSize, q: url.q, status, committee, court, sort };
   const query = useQuery({
@@ -144,7 +161,7 @@ export function LawsPage() {
 
   const filtered = Boolean(url.q || status !== 'all' || committee || court !== 'all');
   const clearFilters = () => update({ q: '', status: '', committee: '', court: '', sort: '' });
-  const setCourt = (c: CourtFilter) => update({ court: c === 'all' ? '' : c });
+  const setCourt = (c: CourtFilter) => update({ court: c === court ? '' : c === 'all' ? '' : c });
 
   const onSortingChange: OnChangeFn<SortingState> = (updater) => {
     const next = typeof updater === 'function' ? updater(sortToState(sort)) : updater;
@@ -239,7 +256,7 @@ export function LawsPage() {
             )
           ) : (
             <DataTable
-              containerRef={fitRef}
+              containerRef={setFitEl}
               label="Laws"
               columns={lawColumns}
               widths={lawColumnWidths}
@@ -265,10 +282,10 @@ export function LawsPage() {
           <Panel title="Before the court">
             {facets && (
               <>
-                <CountRow label="Deliberating" count={facets.review.deliberating} onClick={() => setCourt('deliberating')} />
-                <CountRow label="Pending review" count={facets.review.pending} onClick={() => setCourt('pending')} />
-                <CountRow label="Upheld" count={facets.review.upheld} onClick={() => setCourt('upheld')} />
-                <CountRow label="Struck down" count={facets.review.struck_down} onClick={() => setCourt('struck_down')} />
+                <CountRow label="Deliberating" count={facets.review.deliberating} onClick={() => setCourt('deliberating')} active={court === 'deliberating'} />
+                <CountRow label="Pending review" count={facets.review.pending} onClick={() => setCourt('pending')} active={court === 'pending'} />
+                <CountRow label="Upheld" count={facets.review.upheld} onClick={() => setCourt('upheld')} active={court === 'upheld'} />
+                <CountRow label="Struck down" count={facets.review.struck_down} onClick={() => setCourt('struck_down')} active={court === 'struck_down'} />
               </>
             )}
             <div className="text-right">

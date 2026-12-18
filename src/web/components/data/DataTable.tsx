@@ -1,4 +1,4 @@
-import type { CSSProperties, RefObject } from 'react';
+import type { CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   rowPaginationFeature,
@@ -20,6 +20,9 @@ export type DataTableFeatures = typeof dataTableFeatures;
 export const ROW_H = 52;
 export const HEAD_H = 32;
 export const SCROLLBAR_H = 12;
+// A column without a width takes what is left; below 768 px the table scrolls sideways instead of squeezing it past the floor.
+const FLEX_FLOOR_MD = 120;
+const FLEX_FLOOR_SM = 240;
 
 function Arrow({ children }: { children: string }) {
   return (
@@ -43,7 +46,7 @@ export function DataTable<T extends RowData>({
   loading,
   rowHref,
 }: {
-  containerRef: RefObject<HTMLDivElement | null>;
+  containerRef: (el: HTMLDivElement | null) => void;
   label: string;
   // TanStack's own column-array type erases each accessor's value type
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -70,15 +73,23 @@ export function DataTable<T extends RowData>({
     onSortingChange,
   });
 
-  const minWidth = table.getAllLeafColumns().reduce((w, c) => w + (widths[c.id] ?? 120), 0);
+  const leaf = table.getAllLeafColumns();
+  const fixed = leaf.reduce((w, c) => w + (widths[c.id] ?? 0), 0);
+  const flexible = leaf.filter((c) => widths[c.id] === undefined).length;
 
   return (
     <div
       ref={containerRef}
-      style={{ '--fit-min': `${HEAD_H + 3 * ROW_H + SCROLLBAR_H}px`, '--fit-min-sm': `${HEAD_H + 8 * ROW_H + SCROLLBAR_H}px` } as CSSProperties}
-      className="min-h-(--fit-min) flex-1 max-md:min-h-(--fit-min-sm) [&>[data-slot=table-container]]:h-full [&>[data-slot=table-container]]:overflow-y-hidden"
+      style={
+        {
+          '--fit-min': `${HEAD_H + 3 * ROW_H + SCROLLBAR_H}px`,
+          '--tbl-md': `${fixed + flexible * FLEX_FLOOR_MD}px`,
+          '--tbl-sm': `${fixed + flexible * FLEX_FLOOR_SM}px`,
+        } as CSSProperties
+      }
+      className="min-h-(--fit-min) flex-1 [contain:size] [&>[data-slot=table-container]]:h-full [&>[data-slot=table-container]]:overflow-y-hidden"
     >
-      <Table aria-label={label} aria-busy={loading} className="table-fixed border-separate border-spacing-0" style={{ minWidth }}>
+      <Table aria-label={label} aria-busy={loading} className="min-w-(--tbl-md) table-fixed border-separate border-spacing-0 max-md:min-w-(--tbl-sm)">
         <TableHeader>
           {table.getHeaderGroups().map((hg) => (
             <TableRow key={hg.id} className="border-0 hover:bg-transparent">
@@ -87,7 +98,7 @@ export function DataTable<T extends RowData>({
                 return (
                   <TableHead
                     key={h.id}
-                    style={{ width: (widths[h.column.id] ?? 120), height: HEAD_H }}
+                    style={{ width: widths[h.column.id], height: HEAD_H }}
                     aria-sort={sort === undefined ? undefined : sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : 'none'}
                     className="sticky top-0 border-b border-divider bg-card px-2 py-0 text-label uppercase text-muted-foreground"
                   >

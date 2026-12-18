@@ -160,4 +160,14 @@ describe('LawsPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Deliberating/ }));
     expect(screen.getByTestId('loc').textContent).toContain('court=deliberating');
   });
+
+  it('shows the active court row as pressed and clears it on a second click', async () => {
+    renderPage('/laws?court=deliberating');
+    const row = await screen.findByRole('button', { name: /Deliberating/ });
+    expect(row).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Upheld/ })).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(row);
+    expect(screen.getByTestId('loc').textContent).not.toContain('court=');
+    expect(screen.getByRole('button', { name: /Deliberating/ })).toHaveAttribute('aria-pressed', 'false');
+  });
 });

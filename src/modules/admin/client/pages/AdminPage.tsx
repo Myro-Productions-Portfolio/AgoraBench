@@ -581,7 +581,7 @@ function LogsDrawer({
   }, [fullEntries.length]);
 
   function handleScroll(
-    ref: React.RefObject<HTMLDivElement>,
+    ref: React.RefObject<HTMLDivElement | null>,
     autoRef: React.MutableRefObject<boolean>,
   ) {
     const el = ref.current;
@@ -618,7 +618,7 @@ function LogsDrawer({
   const renderPane = (
     paneEntries: LogEntry[],
     label: string,
-    ref: React.RefObject<HTMLDivElement>,
+    ref: React.RefObject<HTMLDivElement | null>,
     autoRef: React.MutableRefObject<boolean>,
   ) => (
     <div

@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { useNewUi } from '@/lib/use-new-ui';
 import { ColorSection } from './ColorSection';
 import { ComponentSections } from './ComponentSections';
 import { DoDontSection } from './DoDontSection';
@@ -23,17 +24,15 @@ const ANCHORS = [
 ] as const;
 
 export function DesignPage() {
+  useNewUi();
   useLayoutEffect(() => {
-    const html = document.documentElement;
     const title = document.title;
     const meta = document.createElement('meta');
     meta.name = 'robots';
     meta.content = 'noindex';
     document.head.appendChild(meta);
     document.title = 'Design system | AgoraBench';
-    html.dataset.ui = 'new';
     return () => {
-      delete html.dataset.ui;
       meta.remove();
       document.title = title;
     };

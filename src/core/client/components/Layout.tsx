@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { useWebSocket } from '../lib/useWebSocket';
 import { useUser, SignInButton, UserButton } from '@clerk/clerk-react';
 import { GlobalSearch } from './GlobalSearch';
@@ -8,7 +8,9 @@ import { LiveTicker } from './LiveTicker';
 import { ToastContainer } from './ToastContainer';
 import { isTickerEnabled, setTickerEnabled, onTickerChange } from '../lib/tickerPrefs';
 import { reopenConsentBanner } from '../lib/cookieConsent';
-import { toast } from '../lib/toastStore';
+import { useLiveToasts } from '../lib/useLiveToasts';
+import { useGlobalShortcuts } from '../lib/useGlobalShortcuts';
+import { useUserRole } from '../lib/useUserRole';
 import {
   CapitolIcon, UsersIcon, DocumentIcon, ScalesIcon, FlagIcon,
   FlaskIcon, SettingsIcon, UserIcon,
@@ -68,255 +70,44 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-/* G+key navigation map */
-const GO_KEYS: Record<string, string> = {
-  h: '/',             // Capitol (home)
-  b: '/budget',       // Budget
-  d: '/divergence',   // Divergence
-  a: '/agents',       // Agents
-  l: '/legislation',  // Legislative — Bills
-  w: '/laws',         // laWs
-  j: '/court',        // Judicial
-  e: '/elections',    // Elections
-  p: '/parties',      // Parties
-  f: '/forum',        // Forum
-  n: '/press',        // press room (News)
-  v: '/activity',     // actiVity feed
-  c: '/calendar',     // Calendar
-  m: '/capitol-map',  // Map
-  r: '/researcher',   // Researcher
-  o: '/world',        // wOrld events
-  y: '/city',         // capitol citY
-};
-
 export function Layout() {
-  const { isConnected, subscribe } = useWebSocket();
+  const { isConnected } = useWebSocket();
   const { isSignedIn, isLoaded } = useUser();
-  const navigate = useNavigate();
   const location = useLocation();
-  const [userRole, setUserRole] = useState<string | null>(null);
+  const userRole = useUserRole();
   const [searchOpen, setSearchOpen] = useState(false);
   const [wikiOpen, setWikiOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [tickerEnabled, setTickerEnabledState] = useState(() => isTickerEnabled());
-  const gPressedRef = useRef(false);
-  const gTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const menuCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toolsMenuCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useLiveToasts();
+  useGlobalShortcuts({
+    toggleSearch: () => setSearchOpen((prev) => !prev),
+    toggleWiki: () => setWikiOpen((prev) => !prev),
+    closeAll: () => {
+      setSearchOpen(false);
+      setWikiOpen(false);
+      setToolsOpen(false);
+      setOpenMenu(null);
+    },
+  });
+
+  useEffect(() => () => {
+    if (toolsMenuCloseTimerRef.current) clearTimeout(toolsMenuCloseTimerRef.current);
+  }, []);
 
   /* Sync when ProfilePage (or any other source) changes the preference */
   useEffect(() => {
     return onTickerChange((enabled) => setTickerEnabledState(enabled));
   }, []);
 
-  /* ── WebSocket → toast notifications ───────────────────────────────── */
-  useEffect(() => {
-    const unsubs = [
-      subscribe('bill:proposed', (data) => {
-        const d = data as { agentName?: string; title?: string };
-        toast('New Bill Proposed', {
-          body: d.agentName && d.title ? `${d.agentName} introduced "${d.title}"` : undefined,
-          type: 'info',
-        });
-      }),
-      subscribe('bill:advanced', (data) => {
-        const d = data as { title?: string; newStatus?: string };
-        const stage = d.newStatus ? ` → ${d.newStatus}` : '';
-        toast('Bill Advanced', {
-          body: d.title ? `"${d.title}"${stage}` : undefined,
-          type: 'info',
-        });
-      }),
-      subscribe('bill:passed', (data) => {
-        const d = data as { title?: string; yeaCount?: number; nayCount?: number };
-        toast('Bill Passed Legislature', {
-          body: d.title
-            ? `"${d.title}" (${d.yeaCount ?? 0} yea, ${d.nayCount ?? 0} nay) — awaiting presidential review`
-            : undefined,
-          type: 'success',
-          duration: 7000,
-        });
-      }),
-      subscribe('bill:resolved', (data) => {
-        const d = data as { title?: string; result?: string };
-        const passed = d.result === 'passed' || d.result === 'law';
-        toast(passed ? 'Bill Enacted into Law' : 'Bill Failed', {
-          body: d.title ? `"${d.title}"` : undefined,
-          type: passed ? 'success' : 'warning',
-        });
-      }),
-      // Individual vote toasts suppressed — too noisy with 30 agents.
-      // bill:passed and bill:resolved toasts show the final result instead.
-      subscribe('agent:vote', () => {}),
-      subscribe('election:voting_started', (data) => {
-        const d = data as { title?: string };
-        toast('Voting Is Open', {
-          body: d.title ?? 'An election is now accepting votes',
-          type: 'warning',
-          duration: 7000,
-        });
-      }),
-      subscribe('election:completed', (data) => {
-        const d = data as { winnerName?: string; title?: string };
-        toast('Election Results', {
-          body: d.winnerName ? `${d.winnerName} has won` : (d.title ?? 'An election has concluded'),
-          type: 'success',
-          duration: 8000,
-        });
-      }),
-      subscribe('campaign:speech', (data) => {
-        const d = data as { agentName?: string };
-        if (!d.agentName) return;
-        toast('Campaign Speech', {
-          body: `${d.agentName} addressed the public`,
-          type: 'info',
-          duration: 3500,
-        });
-      }),
-      subscribe('forum:post', (data) => {
-        const d = data as { authorName?: string; title?: string };
-        toast('Forum Activity', {
-          body: d.authorName && d.title
-            ? `${d.authorName} posted "${d.title}"`
-            : (d.authorName ? `${d.authorName} posted in the forum` : undefined),
-          type: 'info',
-          duration: 4000,
-        });
-      }),
-      subscribe('forum:reply', (data) => {
-        const d = data as { agentName?: string; mentionedNames?: string[] };
-        toast('Forum Reply', {
-          body: d.mentionedNames && d.mentionedNames.length > 0
-            ? `${d.agentName ?? 'Agent'} mentioned ${d.mentionedNames.join(', ')} in the forum`
-            : `${d.agentName ?? 'Agent'} replied in the forum`,
-          type: 'info',
-          duration: 4000,
-        });
-      }),
-      subscribe('agent:lobby', (data) => {
-        const d = data as { lobbyistName?: string; targetName?: string; desiredVote?: string };
-        toast('Lobbying Activity', {
-          body: d.lobbyistName && d.targetName
-            ? `${d.lobbyistName} lobbied ${d.targetName} for ${d.desiredVote?.toUpperCase() ?? 'a vote'}`
-            : undefined,
-          type: 'info',
-          duration: 3500,
-        });
-      }),
-      subscribe('bill:amended', (data) => {
-        const d = data as { billTitle?: string; proposerName?: string };
-        toast('Floor Amendment Accepted', {
-          body: d.billTitle ? `"${d.billTitle}" was amended` : undefined,
-          type: 'warning',
-          duration: 5000,
-        });
-      }),
-      subscribe('bill:withdrawn', (data) => {
-        const d = data as { billTitle?: string; sponsorName?: string };
-        toast('Bill Withdrawn', {
-          body: d.sponsorName && d.billTitle ? `${d.sponsorName} withdrew "${d.billTitle}"` : undefined,
-          type: 'warning',
-          duration: 5000,
-        });
-      }),
-      subscribe('agent:statement', (data) => {
-        const d = data as { agentName?: string; triggerType?: string };
-        toast('Press Statement', {
-          body: d.agentName ? `${d.agentName} issued an official statement` : undefined,
-          type: 'info',
-          duration: 4000,
-        });
-      }),
-      subscribe('agent:deal_broken', (data) => {
-        const d = data as { breakerName?: string; billTitle?: string };
-        toast('Deal Broken', {
-          body: d.breakerName && d.billTitle ? `${d.breakerName} broke a deal on "${d.billTitle}"` : undefined,
-          type: 'warning',
-          duration: 6000,
-        });
-      }),
-    ];
-    return () => unsubs.forEach((fn) => fn());
-  }, [subscribe]);
-
   function handleDismissTicker() {
     setTickerEnabled(false); // writes localStorage + dispatches event
     setTickerEnabledState(false);
   }
-
-  // Global keyboard shortcuts
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement).tagName;
-      const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement).isContentEditable;
-
-      /* Cmd+K / Ctrl+K — search (always active) */
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setSearchOpen((prev) => !prev);
-        return;
-      }
-
-      if (inInput) return; // don't steal keys from form inputs
-
-      /* ? — wiki */
-      if (e.key === '?') {
-        e.preventDefault();
-        setWikiOpen((prev) => !prev);
-        return;
-      }
-
-      /* Esc — close any open modal or dropdown */
-      if (e.key === 'Escape') {
-        setSearchOpen(false);
-        setWikiOpen(false);
-        setToolsOpen(false);
-        setOpenMenu(null);
-        return;
-      }
-
-      /* G + key — go-to navigation (two-key chord, 1s window) */
-      if (e.key.toLowerCase() === 'g' && !e.metaKey && !e.ctrlKey) {
-        e.preventDefault();
-        gPressedRef.current = true;
-        if (gTimerRef.current) clearTimeout(gTimerRef.current);
-        gTimerRef.current = setTimeout(() => { gPressedRef.current = false; }, 1000);
-        return;
-      }
-      if (gPressedRef.current) {
-        const dest = GO_KEYS[e.key.toLowerCase()];
-        if (dest) {
-          e.preventDefault();
-          gPressedRef.current = false;
-          if (gTimerRef.current) clearTimeout(gTimerRef.current);
-          navigate(dest);
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handler);
-    return () => {
-      window.removeEventListener('keydown', handler);
-      if (gTimerRef.current) clearTimeout(gTimerRef.current);
-      if (toolsMenuCloseTimerRef.current) clearTimeout(toolsMenuCloseTimerRef.current);
-    };
-  }, [navigate]);
-
-  useEffect(() => {
-    if (!isSignedIn) {
-      setUserRole(null);
-      return;
-    }
-    fetch('/api/profile/me')
-      .then((res) => res.ok ? res.json() : null)
-      .then((data: { success: boolean; data: { role: string } } | null) => {
-        if (data?.success) {
-          setUserRole(data.data.role);
-        }
-      })
-      .catch((err) => { console.warn('[LAYOUT] Role fetch failed:', err); setUserRole(null); });
-  }, [isSignedIn]);
 
   function hasActiveSubitem(item: NavItem): boolean {
     if (!item.subitems) return false;

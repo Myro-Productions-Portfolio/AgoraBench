@@ -140,6 +140,7 @@ html[data-ui='new'] [data-preview~='focus'] {
   --color-down: #ff9a8e;
   --color-soon: #e0a85a;
   --color-live-badge: #7a2e2a;
+  --color-scrim: #0e0f12;
   --color-story-lead-bar: #1f5a32;
   --color-story-lead-accent: #7fc27f;
   --color-story-breaking-bar: #9e1f18;

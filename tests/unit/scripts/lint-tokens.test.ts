@@ -120,6 +120,11 @@ describe('arbitrary-color-or-text', () => {
     'bg-(--surface)',
     'border-t-[1px]',
     'fill-[currentColor]',
+    'ring-[#fff]',
+    'ring-[var(--x)]',
+    'ring-[3px_red]',
+    'ring-offset-[color:red]',
+    'outline-[3px]',
   ])('flags %s', (c) => expect(rulesOf(cls(c))).toContain('arbitrary-color-or-text'));
   it.each([
     'w-(--anchor-width)',
@@ -131,6 +136,10 @@ describe('arbitrary-color-or-text', () => {
     '[mask-type:luminance]',
     'text-sm',
     'min-w-[8rem]',
+    'ring-[3px]',
+    'focus-visible:ring-[3px]',
+    'ring-offset-[2px]',
+    'ring-[1.5px]',
   ])('passes %s', (c) => expect(rulesOf(cls(c))).not.toContain('arbitrary-color-or-text'));
 });
 

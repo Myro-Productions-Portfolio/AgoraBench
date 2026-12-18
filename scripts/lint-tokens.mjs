@@ -14,7 +14,11 @@ const re = (body) => new RegExp(`^${body}$`);
 const UTILITY_RULES = [
   { id: 'white-black', test: re(`${COLOR_PREFIX}-(?:white|black)`) },
   { id: 'default-palette', test: re(`${COLOR_PREFIX}-(?:${PALETTE})-(?:50|[1-9]00|950)`) },
-  { id: 'arbitrary-color-or-text', test: re(`${COLOR_PREFIX}-(?:\\[.+\\]|\\(.+\\))`) },
+  {
+    id: 'arbitrary-color-or-text',
+    // ring-[3px] is a width, not a colour: shadcn's focus ring uses it.
+    test: (u) => re(`${COLOR_PREFIX}-(?:\\[.+\\]|\\(.+\\))`).test(u) && !/^ring(?:-offset)?-\[\d+(?:\.\d+)?px\]$/.test(u),
+  },
   { id: 'space-utility', test: /^space-[xy]-/ },
   {
     id: 'legacy-token',

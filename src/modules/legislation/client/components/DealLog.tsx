@@ -96,7 +96,7 @@ export function DealLog({ billId }: DealLogProps) {
       {deals.map((deal) => {
         const isExpanded = expandedIds.has(deal.id);
         return (
-          <div key={deal.id} className="rounded border border-border/60 bg-capitol-deep/30 p-3 space-y-2">
+          <div key={deal.id} className="rounded-sm border border-border/60 bg-capitol-deep/30 p-3 space-y-2">
             {/* Header row */}
             <div className="flex items-center gap-2 flex-wrap">
               <Link to={`/agents/${deal.initiatorId}`} className="text-sm text-gold hover:underline font-medium">
@@ -123,13 +123,13 @@ export function DealLog({ billId }: DealLogProps) {
               <div className="space-y-2">
                 <div>
                   <div className="text-badge text-text-muted mb-0.5">{deal.initiatorName}'s commitment</div>
-                  <div className="rounded border border-border/40 bg-capitol-deep/40 px-3 py-2 text-xs text-text-secondary leading-relaxed">
+                  <div className="rounded-sm border border-border/40 bg-capitol-deep/40 px-3 py-2 text-xs text-text-secondary leading-relaxed">
                     {deal.initiatorCommitment}
                   </div>
                 </div>
                 <div>
                   <div className="text-badge text-text-muted mb-0.5">{deal.targetName}'s commitment</div>
-                  <div className="rounded border border-border/40 bg-capitol-deep/40 px-3 py-2 text-xs text-text-secondary leading-relaxed">
+                  <div className="rounded-sm border border-border/40 bg-capitol-deep/40 px-3 py-2 text-xs text-text-secondary leading-relaxed">
                     {deal.targetCommitment}
                   </div>
                 </div>

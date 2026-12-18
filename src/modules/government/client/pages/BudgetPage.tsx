@@ -166,11 +166,11 @@ function RevenueSpendingBars({ series }: { series: SeriesPoint[] }) {
         {recent.map((p) => (
           <div key={p.tickNumber} className="flex-1 h-full flex items-end gap-px min-w-[6px]" title={`Tick ${p.tickNumber}: revenue ${fmtM(p.revenue)}, spending ${fmtM(p.spending)}`}>
             <div
-              className="flex-1 bg-green-500/70 rounded-t-sm"
+              className="flex-1 bg-green-500/70 rounded-t-xs"
               style={{ height: `${barHeightPct(p.revenue, maxVal)}%` }}
             />
             <div
-              className="flex-1 bg-red-500/70 rounded-t-sm"
+              className="flex-1 bg-red-500/70 rounded-t-xs"
               style={{ height: `${barHeightPct(p.spending, maxVal)}%` }}
             />
           </div>
@@ -178,10 +178,10 @@ function RevenueSpendingBars({ series }: { series: SeriesPoint[] }) {
       </div>
       <div className="flex items-center gap-4 mt-3 text-xs text-text-muted">
         <span className="flex items-center gap-1.5">
-          <span className="inline-block w-2.5 h-2.5 rounded-sm bg-green-500/70" aria-hidden="true" /> Revenue
+          <span className="inline-block w-2.5 h-2.5 rounded-xs bg-green-500/70" aria-hidden="true" /> Revenue
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="inline-block w-2.5 h-2.5 rounded-sm bg-red-500/70" aria-hidden="true" /> Spending
+          <span className="inline-block w-2.5 h-2.5 rounded-xs bg-red-500/70" aria-hidden="true" /> Spending
         </span>
         <span>(square-root scale — hover a bar for exact values)</span>
         <span className="ml-auto">Last {recent.length} tick{recent.length !== 1 ? 's' : ''}</span>
@@ -254,7 +254,7 @@ export function BudgetPage() {
       </div>
 
       {!data.fiscalEffectsEnabled && (
-        <div className="rounded border border-yellow-700/30 bg-yellow-900/10 px-4 py-2.5 text-sm text-yellow-300">
+        <div className="rounded-sm border border-yellow-700/30 bg-yellow-900/10 px-4 py-2.5 text-sm text-yellow-300">
           Fiscal effects are currently disabled — bills still store provisions, but no money moves and no programs lapse.
         </div>
       )}
@@ -318,7 +318,7 @@ export function BudgetPage() {
       {/* Active programs */}
       <Section title="Active Spending Programs" subtitle="Recurring appropriations debit the treasury every tick until they lapse or sunset">
         {data.activePrograms.length > 0 ? (
-          <div className="rounded border border-border overflow-x-auto">
+          <div className="rounded-sm border border-border overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-capitol-deep/60">
@@ -329,8 +329,8 @@ export function BudgetPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.activePrograms.map((p, i) => (
-                  <tr key={p.lawId} className={`border-b border-border/40 last:border-0 ${i % 2 === 1 ? 'bg-white/[0.01]' : ''}`}>
+                {data.activePrograms.map((p) => (
+                  <tr key={p.lawId} className="border-b border-border/40 last:border-0">
                     <td className="px-4 py-2">
                       <Link to={`/laws/${p.lawId}`} className="text-gold hover:underline">{p.name}</Link>
                     </td>

@@ -127,7 +127,7 @@ export function LawsPage() {
   }, [lawItems, statusFilter, courtFilter, sort]);
 
   return (
-    <div className="max-w-screen-2xl mx-auto px-6 py-8 space-y-6">
+    <div className="max-w-(--breakpoint-2xl) mx-auto px-6 py-8 space-y-6">
       <div className="space-y-1">
         <h1 className="font-serif text-3xl font-semibold text-stone">Laws of the Land</h1>
         <p className="text-text-muted text-sm">Enacted legislation currently in force.</p>

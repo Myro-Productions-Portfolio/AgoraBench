@@ -70,7 +70,7 @@ function StageButton({
   return (
     <button
       onClick={onClick}
-      className={`flex flex-col items-center px-3 py-2 rounded border text-center transition-all min-w-[72px] ${colors} ${ring}`}
+      className={`flex flex-col items-center px-3 py-2 rounded-sm border text-center transition-all min-w-[72px] ${colors} ${ring}`}
       aria-pressed={isActive}
     >
       <span className="font-mono text-lg font-bold leading-none">{stage.count}</span>
@@ -93,12 +93,12 @@ export function BillPipeline({ counts, activeFilter, onFilter }: BillPipelinePro
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
 
   return (
-    <div className="mb-6 p-4 rounded border border-border bg-black/10">
+    <div className="mb-6 p-4 rounded-sm border border-border bg-black/10">
       <div className="flex items-center gap-1 flex-wrap">
         {/* All button */}
         <button
           onClick={() => onFilter('all')}
-          className={`flex flex-col items-center px-3 py-2 rounded border text-center transition-all min-w-[60px] border-border text-text-muted bg-black/10 hover:bg-white/5 ${activeFilter === 'all' ? 'ring-2 ring-gold' : ''}`}
+          className={`flex flex-col items-center px-3 py-2 rounded-sm border text-center transition-all min-w-[60px] border-border text-text-muted bg-black/10 hover:bg-white/5 ${activeFilter === 'all' ? 'ring-2 ring-gold' : ''}`}
           aria-pressed={activeFilter === 'all'}
         >
           <span className="font-mono text-lg font-bold leading-none">{total}</span>

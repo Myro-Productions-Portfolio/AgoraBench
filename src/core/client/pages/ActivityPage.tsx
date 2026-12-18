@@ -162,7 +162,7 @@ function FeedEntry({ entry }: { entry: ActivityEntry }) {
           )}
         </p>
       </div>
-      <span className="text-xs text-text-muted whitespace-nowrap flex-shrink-0">
+      <span className="text-xs text-text-muted whitespace-nowrap shrink-0">
         {relativeTime(entry.createdAt)}
       </span>
     </div>
@@ -228,7 +228,7 @@ function SummarySidebar({ entries }: SidebarProps) {
             {topAgents.map((agent, idx) => (
               <li key={agent.id} className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-[10px] text-text-muted font-mono w-3 flex-shrink-0">{idx + 1}.</span>
+                  <span className="text-[10px] text-text-muted font-mono w-3 shrink-0">{idx + 1}.</span>
                   <Link
                     to={`/agents/${agent.id}`}
                     className="text-xs text-gold hover:underline truncate"
@@ -236,7 +236,7 @@ function SummarySidebar({ entries }: SidebarProps) {
                     {agent.name}
                   </Link>
                 </div>
-                <span className="text-xs font-mono text-text-muted flex-shrink-0">{agent.count}</span>
+                <span className="text-xs font-mono text-text-muted shrink-0">{agent.count}</span>
               </li>
             ))}
           </ol>
@@ -404,7 +404,7 @@ export function ActivityPage() {
             <div className="flex justify-center mt-4">
               <button
                 onClick={loadMore}
-                className="px-6 py-2 rounded border border-border text-sm text-text-muted hover:text-text-secondary hover:border-border/80 transition-colors"
+                className="px-6 py-2 rounded-sm border border-border text-sm text-text-muted hover:text-text-secondary hover:border-border/80 transition-colors"
               >
                 Load more
               </button>

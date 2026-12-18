@@ -3,8 +3,6 @@ import forms from '@tailwindcss/forms';
 import typography from '@tailwindcss/typography';
 
 const config: Config = {
-  content: ['./index.html', './src/core/client/**/*.{ts,tsx}', './src/modules/*/client/**/*.{ts,tsx}'],
-  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -49,9 +47,8 @@ const config: Config = {
           secondary: '#A0A0A0',
           muted: '#72767D',
         },
-        /* Borders */
+        /* Borders: DEFAULT is a CSS variable (globals), not a JS value */
         border: {
-          DEFAULT: '#4E5058',
           light: 'rgba(78, 80, 88, 0.5)',
           lighter: 'rgba(78, 80, 88, 0.3)',
         },

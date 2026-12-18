@@ -253,7 +253,7 @@ export function ElectionDetailPage() {
       {/* Roll Call */}
       {election.rollCall.length > 0 && (
         <Section title={`Roll Call — ${election.rollCall.length} vote${election.rollCall.length !== 1 ? 's' : ''}`}>
-          <div className="rounded border border-border overflow-hidden">
+          <div className="rounded-sm border border-border overflow-hidden">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-capitol-deep/60">
@@ -263,8 +263,8 @@ export function ElectionDetailPage() {
                 </tr>
               </thead>
               <tbody>
-                {election.rollCall.map((entry, i) => (
-                  <tr key={entry.voterId} className={`border-b border-border/40 ${i % 2 === 1 ? 'bg-white/[0.01]' : ''}`}>
+                {election.rollCall.map((entry) => (
+                  <tr key={entry.voterId} className="border-b border-border/40">
                     <td className="px-4 py-2">
                       <Link to={`/agents/${entry.voterId}`} className="text-text-secondary hover:text-gold transition-colors">
                         {entry.voterName}

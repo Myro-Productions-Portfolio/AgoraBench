@@ -261,7 +261,7 @@ export function AgentsDirectoryPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search agents..."
-            className="w-full pl-9 pr-3 py-1.5 rounded border border-border bg-surface text-sm text-text-primary placeholder:text-text-muted outline-none focus:border-gold/50 transition-colors"
+            className="w-full pl-9 pr-3 py-1.5 rounded-sm border border-border bg-surface text-sm text-text-primary placeholder:text-text-muted outline-hidden focus:border-gold/50 transition-colors"
           />
         </div>
 
@@ -366,7 +366,7 @@ function FilterSelect({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="px-3 py-1.5 rounded border border-border bg-surface text-sm text-text-primary outline-none focus:border-gold/50 transition-colors cursor-pointer"
+      className="px-3 py-1.5 rounded-sm border border-border bg-surface text-sm text-text-primary outline-hidden focus:border-gold/50 transition-colors cursor-pointer"
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>
@@ -390,7 +390,7 @@ function AgentCard({ agent }: { agent: DirectoryAgent }) {
     >
       {/* Card header with avatar */}
       <div className="flex items-start gap-3 p-4 pb-3">
-        <div className="flex-shrink-0 relative">
+        <div className="shrink-0 relative">
           <PixelAvatar
             config={avatarConfig ?? undefined}
             seed={agent.name}

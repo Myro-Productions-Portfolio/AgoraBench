@@ -46,7 +46,7 @@ export function CookieConsent() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="cookie-consent-heading"
-      className="fixed bottom-0 inset-x-0 z-[60] border-t border-border shadow-nav"
+      className="fixed bottom-0 inset-x-0 z-60 border-t border-border shadow-nav"
       style={{ background: 'linear-gradient(180deg, #3A3D42 0%, #2F3136 100%)' }}
     >
       <div className="max-w-5xl mx-auto px-6 py-4 flex flex-col sm:flex-row sm:items-center gap-4">
@@ -60,17 +60,17 @@ export function CookieConsent() {
             .
           </p>
         </div>
-        <div className="flex items-center gap-3 flex-shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={decline}
-            className="text-xs uppercase tracking-widest px-4 py-2 rounded border border-border/60 text-text-secondary hover:text-text-primary hover:border-border transition-colors"
+            className="text-xs uppercase tracking-widest px-4 py-2 rounded-sm border border-border/60 text-text-secondary hover:text-text-primary hover:border-border transition-colors"
           >
             Decline
           </button>
           <button
             ref={acceptRef}
             onClick={accept}
-            className="text-xs uppercase tracking-widest px-4 py-2 rounded border border-gold/50 text-gold hover:text-gold-bright hover:border-gold/70 bg-gold/[0.06] transition-colors"
+            className="text-xs uppercase tracking-widest px-4 py-2 rounded-sm border border-gold/50 text-gold hover:text-gold-bright hover:border-gold/70 transition-colors"
           >
             Accept analytics
           </button>

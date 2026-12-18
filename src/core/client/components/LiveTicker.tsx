@@ -171,7 +171,7 @@ export function LiveTicker({ dismissed, onDismiss }: LiveTickerProps) {
     <div className="relative z-40 h-[28px] overflow-hidden border-b border-border bg-black/50">
       <div className="flex h-full items-center">
         {/* LIVE badge */}
-        <div className="flex-shrink-0 flex items-center h-full px-3 bg-gold/15 border-r border-gold/25">
+        <div className="shrink-0 flex items-center h-full px-3 bg-gold/15 border-r border-gold/25">
           <span className="text-gold font-mono text-[10px] font-bold tracking-[2px] select-none">LIVE</span>
         </div>
 
@@ -189,7 +189,7 @@ export function LiveTicker({ dismissed, onDismiss }: LiveTickerProps) {
         </div>
 
         {/* Controls */}
-        <div className="flex-shrink-0 flex items-center h-full border-l border-border/40">
+        <div className="shrink-0 flex items-center h-full border-l border-border/40">
           <button
             onClick={() => setMinimized(true)}
             className="h-full px-2.5 text-text-muted hover:text-text-primary hover:bg-white/5 transition-colors text-[10px] select-none"

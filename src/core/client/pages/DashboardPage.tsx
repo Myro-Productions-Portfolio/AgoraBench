@@ -300,7 +300,7 @@ export function DashboardPage() {
             alt=""
             className="w-full h-full object-cover opacity-20"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-capitol-deep/60 via-capitol-deep/40 to-capitol-card" />
+          <div className="absolute inset-0 bg-linear-to-b from-capitol-deep/60 via-capitol-deep/40 to-capitol-card" />
         </div>
 
         {/* Logo */}

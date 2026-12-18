@@ -1,0 +1,133 @@
+/* v3 space-y semantics: margin-top on every later sibling, beating the children's own
+   margins. v4 moved to a bottom margin on all but the last child, which is ignored on
+   inline children and lets stray mb-* on children take effect. Emitted next to v4's own
+   rule, which this overrides by specificity. The first child's v4 end margin is zeroed too
+   (unless it sets its own mb-*), or it would stack with the sibling margin-top whenever
+   the sibling is inline. No space-y container here is flex or grid. */
+@utility space-y-* {
+  & > :not([hidden]) ~ :not([hidden]) {
+    margin-block-start: calc(var(--spacing) * --value(number));
+    margin-block-end: 0;
+  }
+
+  & > :first-child:not([class*='mb-']) {
+    margin-block-end: 0;
+  }
+}
+
+/* Plain component classes (not @utility) so utilities still override them, as in v3. */
+@layer components {
+  /* Neoclassical grid overlay for hero sections */
+  .hero-grid-overlay {
+    background: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 120px,
+      rgba(201, 185, 155, 0.03) 120px,
+      rgba(201, 185, 155, 0.03) 121px
+    );
+  }
+
+  /* Gold gradient button */
+  .btn-gold {
+    @apply inline-flex items-center gap-1.5 px-5 py-2 rounded-sm text-sm font-medium cursor-pointer
+           border border-gold-dark transition-all duration-200;
+    background: linear-gradient(180deg, #b8956a 0%, #a07e5a 100%);
+    color: #2b2d31;
+  }
+
+  .btn-gold:hover {
+    background: linear-gradient(180deg, #d4a96a 0%, #b8956a 100%);
+    box-shadow: 0 0 12px rgba(184, 149, 106, 0.25);
+  }
+
+  /* Secondary button */
+  .btn-secondary {
+    @apply inline-flex items-center gap-1.5 px-5 py-2 rounded-sm text-sm font-medium cursor-pointer
+           bg-capitol-card border border-border text-text-secondary transition-all duration-200;
+  }
+
+  .btn-secondary:hover {
+    @apply bg-capitol-elevated text-text-primary;
+  }
+
+  /* Card base style */
+  .card {
+    @apply bg-capitol-card border border-border rounded-card transition-colors duration-200;
+  }
+
+  .card:hover {
+    border-color: rgba(201, 185, 155, 0.3);
+  }
+
+  /* Status badges */
+  .badge,
+  .badge-floor,
+  .badge-committee,
+  .badge-passed,
+  .badge-proposed,
+  .badge-vetoed,
+  .badge-law {
+    @apply inline-block px-2.5 py-0.5 rounded-badge text-badge font-medium uppercase;
+    letter-spacing: 0.025em;
+  }
+
+  .badge-floor {
+    background: rgba(184, 149, 106, 0.15);
+    color: #b8956a;
+  }
+
+  .badge-committee {
+    background: rgba(107, 122, 141, 0.2);
+    color: #8b9db5;
+  }
+
+  .badge-passed {
+    background: rgba(58, 107, 58, 0.2);
+    color: #6baf6b;
+  }
+
+  .badge-proposed {
+    background: rgba(255, 152, 0, 0.15);
+    color: #ffb74d;
+  }
+
+  .badge-vetoed {
+    background: rgba(139, 58, 58, 0.15);
+    color: #b07a7a;
+  }
+
+  .badge-law {
+    background: rgba(76, 175, 80, 0.15);
+    color: #4caf50;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+  }
+
+  /* Custom scrollbar for dark theme */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #1a1b1e;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #4e5058;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #6b7a8d;
+  }
+}

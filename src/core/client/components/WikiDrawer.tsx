@@ -73,7 +73,7 @@ export function WikiDrawer({ isOpen, onClose }: WikiDrawerProps) {
       >
         {/* Header */}
         <div
-          className="h-[52px] flex items-center justify-between px-4 border-b border-border/40 flex-shrink-0"
+          className="h-[52px] flex items-center justify-between px-4 border-b border-border/40 shrink-0"
           style={{ background: '#1e2124' }}
         >
           <div className="flex items-center gap-2.5">
@@ -94,7 +94,7 @@ export function WikiDrawer({ isOpen, onClose }: WikiDrawerProps) {
               <button
                 onClick={() => handleFontStep(-1)}
                 disabled={fontIndex === 0}
-                className="w-[26px] h-[26px] flex items-center justify-center rounded border border-border/40 text-[11px] font-semibold text-text-muted hover:text-text-primary hover:border-border transition-colors disabled:opacity-25 disabled:cursor-default"
+                className="w-[26px] h-[26px] flex items-center justify-center rounded-sm border border-border/40 text-[11px] font-semibold text-text-muted hover:text-text-primary hover:border-border transition-colors disabled:opacity-25 disabled:cursor-default"
                 aria-label="Decrease font size"
               >
                 A−
@@ -103,7 +103,7 @@ export function WikiDrawer({ isOpen, onClose }: WikiDrawerProps) {
               <button
                 onClick={() => handleFontStep(1)}
                 disabled={fontIndex === FONT_SIZES.length - 1}
-                className="w-[26px] h-[26px] flex items-center justify-center rounded border border-border/40 text-[11px] font-semibold text-text-muted hover:text-text-primary hover:border-border transition-colors disabled:opacity-25 disabled:cursor-default"
+                className="w-[26px] h-[26px] flex items-center justify-center rounded-sm border border-border/40 text-[11px] font-semibold text-text-muted hover:text-text-primary hover:border-border transition-colors disabled:opacity-25 disabled:cursor-default"
                 aria-label="Increase font size"
               >
                 A+
@@ -113,7 +113,7 @@ export function WikiDrawer({ isOpen, onClose }: WikiDrawerProps) {
             {/* Close */}
             <button
               onClick={onClose}
-              className="w-[26px] h-[26px] flex items-center justify-center rounded border border-border/40 text-[13px] text-text-muted hover:text-text-primary hover:border-border transition-colors"
+              className="w-[26px] h-[26px] flex items-center justify-center rounded-sm border border-border/40 text-[13px] text-text-muted hover:text-text-primary hover:border-border transition-colors"
               aria-label="Close wiki"
             >
               ✕

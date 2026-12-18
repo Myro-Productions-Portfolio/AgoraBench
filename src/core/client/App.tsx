@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import { Layout } from './components/Layout';
@@ -37,6 +37,8 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { CookieConsent } from './components/CookieConsent';
 import { setTokenProvider } from './lib/api';
 
+const DesignPage = lazy(() => import('@/pages/design/DesignPage').then((m) => ({ default: m.DesignPage })));
+
 export function App() {
   const { getToken } = useAuth();
 
@@ -49,6 +51,14 @@ export function App() {
     <>
     <Routes>
       <Route path="/observe" element={<ObserverPage />} />
+      <Route
+        path="/_design"
+        element={
+          <Suspense fallback={null}>
+            <DesignPage />
+          </Suspense>
+        }
+      />
       <Route element={<Layout />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/legislation" element={<LegislationPage />} />

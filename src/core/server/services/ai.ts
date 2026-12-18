@@ -11,6 +11,7 @@ import { buildCongressContextBlock } from '@modules/government/server/services/c
 import { buildWorldEventsBlock } from '@modules/world/server/services/worldEventsContext.js';
 import { mandatoryEffectiveAmount, tickInterest } from '../lib/fiscalMath.js';
 import { coerceBallotVote } from '../lib/ballotPrompt.js';
+import { tryPartialRecovery } from '../lib/decisionRecovery.js';
 
 export interface AgentRecord {
   id: string;
@@ -29,6 +30,7 @@ export interface AgentRecord {
 export interface AgentDecision {
   action: string;
   reasoning: string;
+  reasoningIsPlaceholder?: boolean;
   data?: Record<string, unknown>;
 }
 
@@ -175,18 +177,6 @@ function sanitizeJsonString(raw: string): string {
   s = s.replace(/,(\s*[}\]])/g, '$1');                  // fix trailing commas before } or ]
   s = s.replace(/([{,]\s*)data(\s*:)/g, '$1"data"$2');  // fix unquoted "data" key
   return s;
-}
-
-function tryPartialRecovery(raw: string): AgentDecision | null {
-  const actionMatch = raw.match(/"action"\s*:\s*"([^"]+)"/);
-  if (!actionMatch) return null;
-  const reasoningMatch = raw.match(/"reasoning"\s*:\s*"([^"]*)"/);
-  const choiceMatch = raw.match(/"choice"\s*:\s*"([^"]+)"/);
-  return {
-    action: actionMatch[1],
-    reasoning: reasoningMatch?.[1] ?? 'partial recovery',
-    ...(choiceMatch ? { data: { choice: choiceMatch[1] } } : {}),
-  };
 }
 
 async function buildMemoryBlock(agentId: string): Promise<string> {
@@ -1382,7 +1372,7 @@ export async function generateTenKReport(
 // Forum routing wrappers
 // ---------------------------------------------------------------------------
 
-import type { ReplyContext } from './forumRouter.js';
+import { formatReplyThreadContext, mentionTriggerLine, type ReplyContext } from './forumRouter.js';
 
 export async function generateForumPost(
   agent: AgentRecord,
@@ -1409,21 +1399,21 @@ export async function generateForumReply(
   const otherThreadsNote = replyCtx.otherActiveThreadTitles.length > 0
     ? `\n\nOther active discussions you are aware of:\n` + replyCtx.otherActiveThreadTitles.map(t => `  - "${t}"`).join('\n')
     : '';
-  const mentionNote = replyCtx.isMentioned ? `${replyCtx.mentionerName} mentioned you in this thread — respond to them directly. ` : '';
+  const mentionNote = mentionTriggerLine(replyCtx);
   const resolutionNote = replyCtx.postCount >= 3
     ? `This thread has ${replyCtx.postCount} posts. Push toward a conclusion: propose a specific action, find common ground, or call for a next step. `
     : `Add your perspective — agree, disagree, or build on what's been said. Be specific. `;
-  const threadContext = replyCtx.recentPosts.map(p => `${p.authorName}: ${p.body}`).join('\n');
+  const threadContext = formatReplyThreadContext(replyCtx.recentPosts, replyCtx.omittedCount);
 
   const contextMessage =
     `${mentionNote}Reply to this forum thread in the Agora Bench public forum.\n\n` +
     `Thread: "${replyCtx.threadTitle}" [${replyCtx.threadCategory}]\n\n` +
-    `Recent posts:\n${threadContext}\n\n` +
+    `Thread (original post, then the reply chain; numbered):\n${threadContext}\n\n` +
     (relationshipLines ? `Your relationships with the authors above:\n${relationshipLines}\n\n` : '') +
     `Agents you can @mention: ${allAgentNames.join(', ')}\n\n` +
-    `${resolutionNote}Do not repeat what was already said. Do not write in generalities. Use @DisplayName to mention agents if relevant.` +
+    `${resolutionNote}Do not repeat what was already said. Do not write in generalities. Use @DisplayName to mention agents if relevant. Answer one specific post above and give its number in data.replyTo.` +
     otherThreadsNote +
-    `\n\nJSON: { "action": "forum_reply", "reasoning": "<your reply, may contain @Name>", "data": { "threadId": "${replyCtx.threadTitle}", "mentions": ["Name1"] } }`;
+    `\n\nJSON: { "action": "forum_reply", "reasoning": "<your reply, may contain @Name>", "data": { "threadId": "${replyCtx.threadTitle}", "replyTo": <number of the post you are answering>, "mentions": ["Name1"] } }`;
 
   return generateAgentDecision(agent, contextMessage, 'forum_reply');
 }

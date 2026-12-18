@@ -127,6 +127,7 @@ interface RuntimeConfig {
   maxForumPostsPerAgentPerTick: number;
   maxForumPostsPerTick: number;
   maxForumRepliesPerTick: number;
+  maxForumPairReplyChain: number;
   /* Dynamic Weights */
   treasuryCrisisThreshold: number;
   economyProposalMultiplierCrisis: number;
@@ -5089,6 +5090,15 @@ export function AdminPage() {
                       value={simConfig.maxForumRepliesPerTick ?? 10}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, maxForumRepliesPerTick: Number(e.target.value) } : c)}
                       onBlur={() => void saveConfig({ maxForumRepliesPerTick: simConfig.maxForumRepliesPerTick })}
+                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-sm font-medium text-text-secondary" title="Consecutive back-and-forth replies between the same two agents along one reply chain, after which a mention no longer forces a reply">Max Pair Reply Chain</label>
+                    <input type="number" min="1" max="20" step="1"
+                      title="Consecutive back-and-forth replies between the same two agents along one reply chain, after which a mention no longer forces a reply"
+                      value={simConfig.maxForumPairReplyChain ?? 3}
+                      onChange={(e) => setSimConfig((c) => c ? { ...c, maxForumPairReplyChain: Number(e.target.value) } : c)}
+                      onBlur={() => void saveConfig({ maxForumPairReplyChain: simConfig.maxForumPairReplyChain })}
                       className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50" />
                   </div>
                 </div>

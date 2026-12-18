@@ -304,6 +304,8 @@ router.post('/admin/config', requireOwner, async (req, res, next) => {
     if (mfppt !== undefined) update.maxForumPostsPerTick = mfppt;
     const mfrpt = posInt('maxForumRepliesPerTick', 1, 50);
     if (mfrpt !== undefined) update.maxForumRepliesPerTick = mfrpt;
+    const mfprc = posInt('maxForumPairReplyChain', 1, 20);
+    if (mfprc !== undefined) update.maxForumPairReplyChain = mfprc;
 
     /* Economy Dynamic Weights */
     const tct = num('treasuryCrisisThreshold', 0, 1);

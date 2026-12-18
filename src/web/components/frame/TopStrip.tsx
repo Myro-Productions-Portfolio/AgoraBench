@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { SignInButton, useUser } from '@clerk/clerk-react';
-import { Menu } from 'lucide-react';
+import { Eye, Menu } from 'lucide-react';
 import { useFrameKpiList } from './frame-kpis';
 
 const TOOL =
@@ -76,11 +76,17 @@ export function TopStrip({
 
       <div className="flex shrink-0 items-center justify-end gap-1.5 md:gap-2">
         {isPreview() && (
-          <span className="border border-dashed border-soon px-1.5 text-label text-soon max-md:hidden">Preview</span>
+          <span
+            title="Preview"
+            className="inline-flex size-6 shrink-0 items-center justify-center border border-dashed border-soon text-label text-soon max-md:hidden min-[1500px]:w-auto min-[1500px]:px-1.5"
+          >
+            <Eye className="size-3.5 min-[1500px]:hidden" />
+            <span className="sr-only min-[1500px]:not-sr-only">Preview</span>
+          </span>
         )}
-        <button type="button" onClick={onOpenSearch} aria-label="Search (Cmd+K)" className={`${TOOL} max-md:hidden`}>
+        <button type="button" onClick={onOpenSearch} aria-keyshortcuts="Meta+K Control+K" title="Search (Cmd+K)" className={`${TOOL} max-md:hidden`}>
           Search
-          <kbd className="font-mono text-code text-muted-foreground">⌘K</kbd>
+          <kbd aria-hidden="true" className="font-mono text-code text-muted-foreground">⌘K</kbd>
         </button>
         {isLoaded &&
           (isSignedIn ? (

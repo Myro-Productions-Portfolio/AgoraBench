@@ -137,7 +137,18 @@ describe('top strip wordmark', () => {
     expect(classes).toContain('min-[1500px]:text-display');
     expect(classes).not.toContain('md:text-display');
     expect(classes).toEqual(expect.arrayContaining(['min-w-0', 'truncate']));
-    expect(screen.getByText('Preview').className).toContain('max-md:hidden');
+    const badge = screen.getByTitle('Preview');
+    expect(badge.className).toContain('max-md:hidden');
+    expect(badge.className).toContain('size-6');
+    expect(badge.className).toContain('min-[1500px]:px-1.5');
+  });
+
+  it('names the search button from its visible text', () => {
+    renderFrame('/laws');
+    const search = screen.getByRole('button', { name: /search/i });
+    expect(search).not.toHaveAttribute('aria-label');
+    expect(search).toHaveAttribute('aria-keyshortcuts', 'Meta+K Control+K');
+    expect(search.querySelector('kbd')).toHaveAttribute('aria-hidden', 'true');
   });
 });
 

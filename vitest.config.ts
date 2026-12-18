@@ -4,6 +4,7 @@ import path from 'path';
 export default defineConfig({
   resolve: {
     alias: {
+      '@': path.resolve(__dirname, 'src/web'),
       '@modules': path.resolve(__dirname, 'src/modules'),
       '@core': path.resolve(__dirname, 'src/core'),
       '@shared': path.resolve(__dirname, 'src/core/shared'),

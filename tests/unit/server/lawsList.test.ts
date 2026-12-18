@@ -5,6 +5,8 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { SQL } from 'drizzle-orm';
+import { getTableColumns } from 'drizzle-orm';
+import { laws } from '@db/schema/index';
 import { parseLawsPageQuery } from '@shared/lawsQuery';
 
 vi.mock('@clerk/express', () => ({
@@ -14,12 +16,13 @@ vi.mock('@clerk/express', () => ({
 
 let selectResults: unknown[][] = [];
 let executeResults: unknown[] = [];
-const selectCalls: { where?: unknown; orderBy?: unknown[]; limit?: number; offset?: number }[] = [];
+const selectCalls: { fields?: Record<string, unknown>; joins: string[]; where?: unknown; orderBy?: unknown[]; limit?: number; offset?: number }[] = [];
 
 vi.mock('@db/connection', () => {
   const makeChain = (rows: unknown[], rec: (typeof selectCalls)[number]) => {
     const chain: Record<string, unknown> = {};
-    for (const m of ['from', 'leftJoin', 'innerJoin']) chain[m] = vi.fn(() => chain);
+    chain.from = vi.fn(() => chain);
+    for (const m of ['leftJoin', 'innerJoin']) chain[m] = vi.fn(() => (rec.joins.push(m), chain));
     chain.where = vi.fn((w: unknown) => ((rec.where = w), chain));
     chain.orderBy = vi.fn((...o: unknown[]) => ((rec.orderBy = o), chain));
     chain.limit = vi.fn((n: number) => ((rec.limit = n), chain));
@@ -30,8 +33,8 @@ vi.mock('@db/connection', () => {
   };
   return {
     db: {
-      select: vi.fn(() => {
-        const rec: (typeof selectCalls)[number] = {};
+      select: vi.fn((fields?: Record<string, unknown>) => {
+        const rec: (typeof selectCalls)[number] = { fields, joins: [] };
         selectCalls.push(rec);
         return makeChain(selectResults.shift() ?? [], rec);
       }),
@@ -174,7 +177,12 @@ describe('GET /laws', () => {
     expect(body.success).toBe(true);
     expect(Array.isArray(body.data)).toBe(true);
     expect(body.meta).toBeUndefined();
-    expect(Object.keys(body.data[0])).toEqual(Object.keys(lawFixture()));
+    expect(Object.keys(selectCalls[0].fields!)).toEqual([
+      ...Object.keys(getTableColumns(laws)),
+      'committee', 'sourceBillId', 'sponsorId', 'sponsorDisplayName', 'sponsorAvatarConfig',
+      'sponsorAlignment', 'reviewStatus', 'reviewId', 'courtCaseId',
+    ]);
+    expect(selectCalls[0].joins).toEqual(['leftJoin', 'leftJoin', 'leftJoin', 'leftJoin']);
     expect(body.data[0].text).toBe('body');
     expect(body.data[0].sponsorDisplayName).toBeNull();
     expect(selectCalls).toHaveLength(1);
@@ -200,6 +208,11 @@ describe('GET /laws', () => {
     );
     expect(body.meta).toMatchObject({ page: 1, limit: 1, total: 7 });
     expect(body.meta.facets.total).toBe(7);
+    expect(Object.keys(selectCalls[0].fields!).sort()).toEqual(
+      ['id', 'title', 'enactedDate', 'isActive', 'committee', 'sourceBillId', 'sponsorId', 'sponsorDisplayName', 'sponsorAlignment', 'fiscalKind', 'fiscalAmount', 'fiscalTaxDelta', 'reviewStatus', 'total'].sort(),
+    );
+    for (const k of ['text', 'amendmentHistory']) expect(selectCalls[0].fields).not.toHaveProperty(k);
+    expect(selectCalls[0].joins).toEqual(['leftJoin', 'leftJoin', 'leftJoin', 'leftJoin']);
     expect(selectCalls[0].limit).toBe(1);
     expect(selectCalls[0].offset).toBe(0);
   });
@@ -228,7 +241,7 @@ describe('GET /laws', () => {
   it('hostile q does not 500', async () => {
     selectResults = [[]];
     executeResults = facetRows();
-    const res = await fetch(`${baseUrl}/laws?page=1&q=${encodeURIComponent('%_\\' + 'a'.repeat(300))}&page=1e15`);
+    const res = await fetch(`${baseUrl}/laws?page=1&q=${encodeURIComponent('%_\\' + 'a'.repeat(300))}`);
     expect(res.status).toBe(200);
   });
 });

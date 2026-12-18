@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/lib/api';
+import { useWsInvalidate } from '@/lib/ws-bridge';
+import { cn } from '@/lib/utils';
+import { reopenConsentBanner } from '@core/client/lib/cookieConsent';
+
+export interface Clock {
+  tick: number;
+  lastTickAt: string | null;
+  intervalMs: number;
+  nextTickAt: string | null;
+  state: 'live' | 'paused' | 'late';
+}
+
+const CLOCK_KEY = ['frame', 'clock'];
+const WS_REFRESH = { 'tick:complete': [CLOCK_KEY] };
+const MINUTE_REFRESH_MS = 30_000;
+
+function span(mins: number): string {
+  return mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)}h ${mins % 60}m`;
+}
+
+export function clockLine(clock: Clock, now: number) {
+  const state = clock.state === 'paused' ? 'Paused' : clock.state === 'late' ? 'Late' : 'Live';
+  let next: string | null = null;
+  if (clock.state !== 'paused' && clock.nextTickAt) {
+    const mins = Math.ceil((Date.parse(clock.nextTickAt) - now) / 60_000);
+    next = mins <= 0 ? 'next tick due now' : `next tick in ${span(mins)}`;
+  }
+  return { state, tick: `tick ${clock.tick.toLocaleString('en-US')}`, next };
+}
+
+const DOT: Record<Clock['state'], string> = { live: 'bg-up', paused: 'bg-soon', late: 'bg-down' };
+const LINK = 'inline-flex min-h-6 items-center hover:text-primary pointer-coarse:min-h-11';
+
+export function FooterBar() {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), MINUTE_REFRESH_MS);
+    return () => clearInterval(id);
+  }, []);
+
+  useWsInvalidate(WS_REFRESH);
+  const { data: clock } = useQuery({
+    queryKey: CLOCK_KEY,
+    queryFn: async () => (await api.get<Clock>('/clock')).data,
+    staleTime: 15_000,
+  });
+  const line = clock ? clockLine(clock, now) : null;
+
+  return (
+    <footer className="flex h-7 items-center gap-4 overflow-hidden border-t border-frame bg-rail px-2.5 text-label font-normal normal-case tracking-normal whitespace-nowrap text-muted-foreground md:px-[18px] max-md:gap-2.5">
+      <span className="flex items-center gap-1.5">
+        <span aria-hidden="true" className={cn('block size-2', clock ? DOT[clock.state] : 'bg-divider')} />
+        {line ? (
+          <>
+            <span>
+              {line.state} · {line.tick}
+            </span>
+            {line.next && <span className="max-md:hidden">{` · ${line.next}`}</span>}
+          </>
+        ) : (
+          <span>Tick clock unavailable</span>
+        )}
+      </span>
+      <nav aria-label="Legal" className="ml-auto flex gap-4 max-md:gap-2.5">
+        <Link to="/privacy" className={LINK}>
+          Privacy
+        </Link>
+        <Link to="/terms" className={LINK}>
+          Terms
+        </Link>
+        <button type="button" onClick={reopenConsentBanner} className={LINK}>
+          Cookie settings
+        </button>
+      </nav>
+    </footer>
+  );
+}

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { matchRoute, type FlaggableRouteId } from '@shared/routes';
 import { useUiMode } from '@/lib/ui-flags';
 import { Layout } from './Layout';
+import { NewUiBoundary } from './NewUiBoundary';
 
 const AppFrame = lazy(() => import('@/components/frame/AppFrame').then((m) => ({ default: m.AppFrame })));
 
@@ -18,9 +19,11 @@ export function FrameSwitch() {
   if (mode === 'pending') return null;
   if (mode === 'old') return <Layout />;
   return (
-    <Suspense fallback={null}>
-      <AppFrame />
-    </Suspense>
+    <NewUiBoundary fallback={<Layout />}>
+      <Suspense fallback={null}>
+        <AppFrame />
+      </Suspense>
+    </NewUiBoundary>
   );
 }
 
@@ -29,5 +32,9 @@ export function FlagPage({ id, old, next }: { id: FlaggableRouteId; old: ReactNo
   const mode = useUiMode(id);
   if (mode === 'pending') return null;
   if (mode === 'old') return <>{old}</>;
-  return <Suspense fallback={null}>{next}</Suspense>;
+  return (
+    <NewUiBoundary fallback={old}>
+      <Suspense fallback={null}>{next}</Suspense>
+    </NewUiBoundary>
+  );
 }

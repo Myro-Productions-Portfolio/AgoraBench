@@ -20,8 +20,10 @@ describe('matchRoute', () => {
     expect(matchRoute('/assets/x.js')).toBeNull();
   });
 
-  it('is case-sensitive', () => {
-    expect(matchRoute('/Laws')).toBeNull();
+  it('ignores case like the client router', () => {
+    expect(matchRoute('/Laws')?.id).toBe('laws');
+    expect(matchRoute('/COURT/Records')?.id).toBe('court-records');
+    expect(matchRoute('/Laws/AbC')?.id).toBe('law-detail');
   });
 
   it('prefers a static segment over a param', () => {

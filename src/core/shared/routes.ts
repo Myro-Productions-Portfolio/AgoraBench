@@ -64,7 +64,7 @@ export function matchRoute(pathname: string): RouteDef | null {
         params++;
         return true;
       }
-      return seg === parts[i];
+      return seg.toLowerCase() === parts[i]!.toLowerCase();
     });
     if (ok && params < bestParams) {
       best = route;

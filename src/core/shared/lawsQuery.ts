@@ -49,7 +49,7 @@ const COURTS: readonly CourtFilter[] = ['all', 'upheld', 'struck_down', 'deliber
 const SORTS: readonly LawSort[] = ['enacted_desc', 'enacted_asc', 'title_asc'];
 
 const DEFAULT_LIMIT = 25;
-const MAX_LIMIT = 100;
+export const MAX_LIMIT = 100;
 const MAX_Q = 100;
 const MAX_COMMITTEE = 50;
 const MAX_PAGE = 1_000_000;

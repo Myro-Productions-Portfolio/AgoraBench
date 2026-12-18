@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { lawsTotal } from './laws-total';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -12,8 +13,9 @@ async function audit(page: Page) {
 
 test('new /laws has no serious or critical axe violations', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('agorabench-cookie-consent', 'denied'));
+  const total = await lawsTotal(page);
   await page.goto('/laws?ui=new', { waitUntil: 'load' });
-  await expect(page.getByRole('navigation', { name: 'Pagination' }).locator('span[aria-live]')).toHaveText(/^1–\d+ of 4,091$/);
+  await expect(page.getByRole('navigation', { name: 'Pagination' }).locator('span[aria-live]')).toHaveText(new RegExp(`^1–\\d+ of ${total}$`));
   await expect(page.locator('table[aria-label="Laws"] tbody tr').first()).toBeVisible();
   expect(await audit(page)).toEqual([]);
 });

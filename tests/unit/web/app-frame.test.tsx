@@ -182,6 +182,18 @@ describe('footer bar', () => {
     expect(el.textContent).not.toContain('next tick');
   });
 
+  it('shows a neutral dash while the clock is pending and the error copy only on failure', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+    const { unmount } = wrap(<FooterBar />);
+    const el = await screen.findByRole('contentinfo');
+    expect(el.textContent).not.toContain('unavailable');
+    expect(el.textContent).toContain('–');
+    unmount();
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('down'))));
+    wrap(<FooterBar />);
+    await waitFor(() => expect(screen.getByRole('contentinfo').textContent).toContain('Tick clock unavailable'));
+  });
+
   it('treats a live clock long past its next tick as late', async () => {
     const el = await footer(clock({ nextTickAt: '2026-12-17T10:00:00Z', intervalMs: 3_600_000 }));
     await waitFor(() => expect(el.textContent).toContain('Late · tick 4,394 · next tick due now'));

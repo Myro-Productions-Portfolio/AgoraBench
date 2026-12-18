@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, afterAll, vi } from 'vitest';
+import { getRuntimeConfig } from '@core/server/runtimeConfig';
 import express from 'express';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
@@ -80,5 +81,23 @@ describe('uiFlags config', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('public, max-age=30');
     expect((await res.json()).success).toBe(true);
+  });
+});
+
+describe('uiFlags config stored as an invalid value', () => {
+  it('serves the default and still merges a patch when the stored uiFlags is null', async () => {
+    const base = await boot();
+    const stored = getRuntimeConfig() as unknown as { uiFlags: unknown };
+    const saved = stored.uiFlags;
+    stored.uiFlags = null;
+    try {
+      const got = await (await fetch(`${base}/ui-flags`)).json();
+      expect(got.data).toEqual({ pages: {} });
+      const res = await post(base, { uiFlags: { pages: { laws: 'new' } } });
+      expect(res.status).toBe(200);
+      expect((await res.json()).data.uiFlags).toEqual({ pages: { laws: 'new' } });
+    } finally {
+      stored.uiFlags = saved;
+    }
   });
 });

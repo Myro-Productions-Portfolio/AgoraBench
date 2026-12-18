@@ -42,7 +42,7 @@ export function FooterBar() {
   }, []);
 
   useWsInvalidate(WS_REFRESH);
-  const { data: clock } = useQuery({
+  const { data: clock, isError } = useQuery({
     queryKey: CLOCK_KEY,
     queryFn: async () => (await api.get<Clock>('/clock')).data,
     staleTime: 15_000,
@@ -62,7 +62,7 @@ export function FooterBar() {
             {line.next && <span className="max-md:hidden">{` · ${line.next}`}</span>}
           </>
         ) : (
-          <span>Tick clock unavailable</span>
+          <span>{isError ? 'Tick clock unavailable' : '–'}</span>
         )}
       </span>
       <nav aria-label="Legal" className="ml-auto flex gap-4 max-md:gap-2.5">

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { OnChangeFn, SortingState } from '@tanstack/react-table';
-import type { CourtFilter, LawRow, LawSort, LawsPageMeta, LawStatusFilter } from '@shared/lawsQuery';
+import { MAX_LIMIT, type CourtFilter, type LawRow, type LawSort, type LawsPageMeta, type LawStatusFilter } from '@shared/lawsQuery';
 import { api } from '@/lib/api';
 import { useUrlState } from '@/lib/url-state';
 import { useWsInvalidate } from '@/lib/ws-bridge';
@@ -102,7 +102,7 @@ export function LawsPage() {
   const page = Math.max(1, Math.trunc(Number(url.page)) || 1);
 
   const [text, setText] = useState(url.q);
-  useEffect(() => setText(url.q), [url.q]);
+  useEffect(() => setText((t) => (t.trim() === url.q ? t : url.q)), [url.q]);
   useEffect(() => {
     if (text.trim() === url.q) return;
     const t = setTimeout(() => update({ q: text.trim() }, { replace: true }), 300);
@@ -110,7 +110,7 @@ export function LawsPage() {
   }, [text, url.q, update]);
 
   const [fitEl, setFitEl] = useState<HTMLDivElement | null>(null);
-  const pageSize = useFitRows(fitEl, ROW_H, 3, HEAD_H + SCROLLBAR_H);
+  const pageSize = Math.min(useFitRows(fitEl, ROW_H, 3, HEAD_H + SCROLLBAR_H), MAX_LIMIT);
 
   const prevSize = useRef(0);
   useEffect(() => {
@@ -156,8 +156,8 @@ export function LawsPage() {
 
   const lastPage = total === null ? null : Math.max(1, Math.ceil(total / Math.max(pageSize, 1)));
   useEffect(() => {
-    if (lastPage !== null && page > lastPage) update({ page: lastPage > 1 ? String(lastPage) : '' }, { replace: true });
-  }, [lastPage, page, update]);
+    if (lastPage !== null && !query.isPlaceholderData && page > lastPage) update({ page: lastPage > 1 ? String(lastPage) : '' }, { replace: true });
+  }, [lastPage, page, update, query.isPlaceholderData]);
 
   const filtered = Boolean(url.q || status !== 'all' || committee || court !== 'all');
   const clearFilters = () => update({ q: '', status: '', committee: '', court: '', sort: '' });
@@ -273,7 +273,7 @@ export function LawsPage() {
           <TablePager
             page={page}
             pageSize={pageSize}
-            total={failed || empty ? 0 : total}
+            total={failed ? null : empty ? 0 : total}
             onPage={(p) => update({ page: p > 1 ? String(p) : '' })}
           />
         </Panel>

@@ -10,6 +10,7 @@ vi.mock('@/lib/api', () => ({ api: { get } }));
 vi.mock('@/lib/ws-bridge', () => ({ useWsInvalidate: () => {} }));
 vi.mock('@/components/data/useFitRows', () => ({ useFitRows: () => size.value }));
 
+import { MAX_LIMIT } from '@shared/lawsQuery';
 import { LawsPage } from '@/pages/laws/LawsPage';
 
 const facets = {
@@ -61,6 +62,14 @@ describe('LawsPage page size changes', () => {
     rerender(ui());
     await waitFor(() => expect(screen.getByTestId('loc').textContent).toBe('?page=3'));
     expect(screen.getByTestId('nav')).toHaveTextContent('REPLACE');
+  });
+
+  it('never asks for more rows than the server will page', async () => {
+    size.value = 400;
+    render(ui());
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    expect(get.mock.calls.every((c) => c[1].limit <= MAX_LIMIT)).toBe(true);
+    expect(get.mock.calls.at(-1)?.[1].limit).toBe(MAX_LIMIT);
   });
 
   it('has no 8-row floor class on the table wrapper', async () => {

@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { LawRow, LawsPageMeta } from '@shared/lawsQuery';
 
@@ -152,6 +152,73 @@ describe('LawsPage', () => {
     serve(dataset);
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByRole('link', { name: 'Law number 1' })).toBeInTheDocument();
+  });
+
+  it('shows a dash, not 0–0 of 0, in the pager when the fetch failed', async () => {
+    get.mockRejectedValue(new Error('boom'));
+    renderPage();
+    await screen.findByText(/Could not load the laws/);
+    const pager = screen.getByRole('navigation', { name: 'Pagination' });
+    expect(pager.querySelector('span[aria-live]')).toHaveTextContent(/^–$/);
+    expect(pager).not.toHaveTextContent('0–0 of 0');
+  });
+
+  it('keeps a trailing space typed into the search box after the URL catches up', async () => {
+    renderPage();
+    await screen.findByRole('link', { name: 'Law number 1' });
+    const box = screen.getByRole('searchbox', { name: 'Search laws' });
+    fireEvent.change(box, { target: { value: 'income ' } });
+    await waitFor(() => expect(screen.getByTestId('loc').textContent).toContain('q=income'), { timeout: 2000 });
+    expect(box).toHaveValue('income ');
+    fireEvent.change(box, { target: { value: 'income t' } });
+    expect(box).toHaveValue('income t');
+  });
+
+  it('still follows an external change of q (clearing filters empties the box)', async () => {
+    renderPage('/laws?q=zzz');
+    await screen.findByText(/No laws match/);
+    expect(screen.getByRole('searchbox', { name: 'Search laws' })).toHaveValue('zzz');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => expect(screen.getByRole('searchbox', { name: 'Search laws' })).toHaveValue(''));
+  });
+
+  it('does not clamp the page against the previous query total while the new one loads', async () => {
+    let nav: ReturnType<typeof useNavigate> = () => {};
+    function Nav() {
+      nav = useNavigate();
+      return null;
+    }
+    let release: () => void = () => {};
+    get.mockImplementation((_path: string, p: Record<string, string | number>) => {
+      const page = Number(p.page);
+      const limit = Number(p.limit);
+      if (p.committee) {
+        return Promise.resolve({ data: dataset.slice(0, limit), meta: { page, limit, total: 6, facets } });
+      }
+      return new Promise((resolve) => {
+        release = () => resolve({ data: dataset.slice(0, limit), meta: { page, limit, total: 20, facets } });
+      });
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/laws?committee=Technology']}>
+          <Where />
+          <Nav />
+          <Routes>
+            <Route path="/laws" element={<LawsPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await screen.findByRole('link', { name: 'Law number 1' });
+    await waitFor(() => expect(screen.getByRole('navigation', { name: 'Pagination' })).toHaveTextContent('of 6'));
+    act(() => nav('/laws?page=5'));
+    await waitFor(() => expect(get.mock.calls.some((c) => !c[1]?.committee)).toBe(true));
+    expect(screen.getByTestId('loc').textContent).toBe('?page=5');
+    await act(async () => release());
+    await waitFor(() => expect(screen.getByRole('navigation', { name: 'Pagination' })).toHaveTextContent('of 20'));
+    expect(screen.getByTestId('loc').textContent).toBe('?page=5');
   });
 
   it('sets the court filter from a side-column row', async () => {

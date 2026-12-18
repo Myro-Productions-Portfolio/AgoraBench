@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { lawsTotal } from './laws-total';
 
-const TOTAL = '4,091';
 const ROWS = 'table[aria-label="Laws"] tbody tr';
 
 async function open(page: Page, path: string): Promise<void> {
@@ -10,10 +10,12 @@ async function open(page: Page, path: string): Promise<void> {
 
 const pagerText = (page: Page) => page.getByRole('navigation', { name: 'Pagination' }).locator('span[aria-live]');
 
-async function lawsReady(page: Page): Promise<void> {
+async function lawsReady(page: Page): Promise<string> {
+  const total = await lawsTotal(page);
   await open(page, '/laws?ui=new');
   await expect(page.getByRole('heading', { level: 1, name: 'Laws' })).toBeVisible();
-  await expect(pagerText(page)).toHaveText(new RegExp(`^1–\\d+ of ${TOTAL}$`));
+  await expect(pagerText(page)).toHaveText(new RegExp(`^1–\\d+ of ${total}$`));
+  return total;
 }
 
 async function scrollState(page: Page) {
@@ -87,13 +89,13 @@ test.describe('new /laws', () => {
   });
 
   test('search narrows the total, writes q to the URL and survives a reload', async ({ page }) => {
-    await lawsReady(page);
+    const total = await lawsReady(page);
     await page.getByLabel('Search laws').fill('tax');
     await expect(page).toHaveURL(/[?&]q=tax\b/);
-    await expect(pagerText(page)).not.toHaveText(new RegExp(`of ${TOTAL}$`));
+    await expect(pagerText(page)).not.toHaveText(new RegExp(`of ${total}$`));
     await expect(pagerText(page)).toHaveText(/^1–\d+ of [\d,]+$/);
     const narrowed = await pagerText(page).innerText();
-    expect(Number(narrowed.split(' of ')[1]!.replace(/,/g, ''))).toBeLessThan(4091);
+    expect(Number(narrowed.split(' of ')[1]!.replace(/,/g, ''))).toBeLessThan(Number(total.replace(/,/g, '')));
 
     await page.reload({ waitUntil: 'load' });
     await expect(page.getByLabel('Search laws')).toHaveValue('tax');

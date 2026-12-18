@@ -1,0 +1,203 @@
+@import 'tailwindcss' source(none);
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '../../core/client/styles/legacy.css';
+
+@source "../../../index.html";
+@source "../../core/client/**/*.{ts,tsx}";
+@source "../../modules/*/client/**/*.{ts,tsx}";
+@source "../**/*.{ts,tsx}";
+
+@config "../../../tailwind.config.ts";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  The default border color changed to `currentcolor` in Tailwind v4. This restores
+  the v3 default so legacy elements that rely on a bare `border` look the same.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+/*
+  Two looks share one stylesheet. :root keeps what legacy pages read; the new look
+  applies only under html[data-ui='new'] (set by the pages that opt in).
+*/
+:root {
+  --border: #4e5058;
+}
+
+html[data-ui='new'] {
+  --background: #141518;
+  --foreground: #f7f5f1;
+  --card: #24262b;
+  --card-foreground: #f7f5f1;
+  --popover: #2e3036;
+  --popover-foreground: #f7f5f1;
+  --primary: #e6c48e;
+  --primary-foreground: #141518;
+  --secondary: #2b2d31;
+  --secondary-foreground: #cdd0d6;
+  --muted: #2b2d31;
+  --muted-foreground: #cdd0d6;
+  --accent: #4b3f2a;
+  --accent-foreground: #f7f5f1;
+  --destructive: #ff9a8e;
+  --border: #e6c48e;
+  --input: #747882;
+  --ring: #ffffff;
+  --radius: 0;
+  --sidebar: #0e0f12;
+  --sidebar-foreground: #f7f5f1;
+  --sidebar-primary: #e6c48e;
+  --sidebar-primary-foreground: #141518;
+  --sidebar-accent: #4b3f2a;
+  --sidebar-accent-foreground: #f7f5f1;
+  --sidebar-border: #ffffff;
+  --sidebar-ring: #ffffff;
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #9887ef;
+  --chart-5: #e24d8b;
+
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+}
+
+/* Unlayered so they beat the legacy utility classes on <body> (bg-capitol-deep and friends). */
+html[data-ui='new'] body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@layer base {
+  html[data-ui='new'] * {
+    border-color: var(--border);
+    outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
+  }
+}
+
+html[data-ui='new'] :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+@theme {
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+
+  --color-frame: #ffffff;
+  --color-divider: #747882;
+  --color-rail: #0e0f12;
+  --color-kpi: #2b2d31;
+  --color-header-bar: #4b3f2a;
+  --color-up: #8fd68f;
+  --color-down: #ff9a8e;
+  --color-soon: #e0a85a;
+  --color-live-badge: #7a2e2a;
+  --color-story-lead-bar: #1f5a32;
+  --color-story-lead-accent: #7fc27f;
+  --color-story-breaking-bar: #9e1f18;
+  --color-story-breaking-accent: #f08a7e;
+  --color-story-developing-bar: #7a4a0e;
+  --color-story-developing-accent: #e0a85a;
+  --color-story-analysis-bar: #2c3e57;
+  --color-story-analysis-accent: #9db0c8;
+  --color-party-progressive: #338ced;
+  --color-party-libertarian: #e76624;
+  --color-party-technocrat: #00a888;
+  --color-party-moderate: #9887ef;
+  --color-party-conservative: #e24d8b;
+
+  --text-display: 2rem;
+  --text-display--line-height: 1.2;
+  --text-display--letter-spacing: 0.12em;
+  --text-display--font-weight: 700;
+  --text-headline: 1.0625rem;
+  --text-headline--line-height: 1.3;
+  --text-headline--font-weight: 600;
+  --text-kpi-num: 1.5rem;
+  --text-kpi-num--line-height: 1.2;
+  --text-kpi-num--font-weight: 600;
+  --text-button: 0.875rem;
+  --text-button--line-height: 1.25;
+  --text-button--font-weight: 500;
+  --text-title: 0.8125rem;
+  --text-title--line-height: 1.4;
+  --text-title--font-weight: 600;
+  --text-body: 0.8125rem;
+  --text-body--line-height: 1.5;
+  --text-body--font-weight: 400;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.33;
+  --text-label--letter-spacing: 0.05em;
+  --text-label--font-weight: 600;
+  --text-code: 0.75rem;
+  --text-code--line-height: 1.5;
+  --text-code--font-weight: 400;
+}
+
+@theme inline {
+  --color-border: var(--border);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-heading: var(--font-sans);
+}

@@ -444,7 +444,7 @@ function ValveStat({ label, value, range }: { label: string; value: number; rang
     <div className="rounded-sm border border-border/60 bg-black/20 px-3 py-2">
       <p className="text-[10px] uppercase tracking-widest text-text-muted">{label}</p>
       <p className={`text-sm font-semibold tabular-nums ${color}`}>{fmtSigned(value)}</p>
-      <div className="mt-1 h-1 rounded-sm bg-white/6 relative overflow-hidden" aria-hidden="true">
+      <div className="mt-1 h-1 rounded-sm relative overflow-hidden" aria-hidden="true">
         {value !== 0 && (
           <div
             className={`absolute top-0 h-full ${barColor}`}

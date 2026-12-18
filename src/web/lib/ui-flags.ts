@@ -79,9 +79,10 @@ function getStatus(): Status {
   return status;
 }
 
-export function useUiMode(id: FlaggableRouteId): UiMode | 'pending' {
+export function useUiMode(id: FlaggableRouteId | null): UiMode | 'pending' {
   startFetch();
   const s = useSyncExternalStore(subscribe, getStatus, getStatus);
+  if (id === null) return 'old';
   if (isPreview()) return 'new';
   if (s.state === 'pending') return 'pending';
   if (s.state === 'failed') return 'old';

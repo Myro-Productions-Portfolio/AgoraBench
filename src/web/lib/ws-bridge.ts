@@ -12,18 +12,37 @@ export function useWsInvalidate(map: WsInvalidateMap): void {
 
   useEffect(() => {
     const lastRun = new Map<string, number>();
+    const trailing = new Map<string, ReturnType<typeof setTimeout>>();
+
+    const run = (id: string, key: QueryKey) => {
+      lastRun.set(id, Date.now());
+      void client.invalidateQueries({ queryKey: key });
+    };
+
     const unsubs = Object.entries(map).map(([event, keys]) =>
       subscribe(event, () => {
-        const now = Date.now();
         for (const key of keys ?? []) {
           const id = JSON.stringify(key);
-          if (now - (lastRun.get(id) ?? -Infinity) < WS_INVALIDATE_MIN_GAP_MS) continue;
-          lastRun.set(id, now);
-          void client.invalidateQueries({ queryKey: key });
+          if (trailing.has(id)) continue;
+          const wait = (lastRun.get(id) ?? -Infinity) + WS_INVALIDATE_MIN_GAP_MS - Date.now();
+          if (wait <= 0) {
+            run(id, key);
+            continue;
+          }
+          trailing.set(
+            id,
+            setTimeout(() => {
+              trailing.delete(id);
+              run(id, key);
+            }, wait),
+          );
         }
       }),
     );
-    return () => unsubs.forEach((fn) => fn());
+    return () => {
+      unsubs.forEach((fn) => fn());
+      trailing.forEach((t) => clearTimeout(t));
+    };
     // map is expected to be a stable module-level constant
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client, subscribe]);

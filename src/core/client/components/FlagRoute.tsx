@@ -1,13 +1,20 @@
 import { Suspense, lazy, type ReactNode } from 'react';
-import type { FlaggableRouteId } from '@shared/routes';
+import { useLocation } from 'react-router-dom';
+import { matchRoute, type FlaggableRouteId } from '@shared/routes';
 import { useUiMode } from '@/lib/ui-flags';
 import { Layout } from './Layout';
 
 const AppFrame = lazy(() => import('@/components/frame/AppFrame').then((m) => ({ default: m.AppFrame })));
 
-/** Picks the page shell (legacy Layout or new AppFrame) for a flagged route. */
-export function FlagShell({ id }: { id: FlaggableRouteId }) {
-  const mode = useUiMode(id);
+function flagIdFor(pathname: string): FlaggableRouteId | null {
+  const route = matchRoute(pathname);
+  if (!route) return 'not-found';
+  return route.id === 'laws' ? 'laws' : null;
+}
+
+/** One parent for every framed route, so the legacy Layout keeps a single tree position. */
+export function FrameSwitch() {
+  const mode = useUiMode(flagIdFor(useLocation().pathname));
   if (mode === 'pending') return null;
   if (mode === 'old') return <Layout />;
   return (

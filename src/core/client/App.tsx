@@ -1,7 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
-import { Layout } from './components/Layout';
 import { DashboardPage } from './pages/DashboardPage';
 import { LegislationPage } from '../../modules/legislation/client/pages/LegislationPage';
 import { ElectionsPage } from '../../modules/elections/client/pages/ElectionsPage';
@@ -35,7 +34,7 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { CookieConsent } from './components/CookieConsent';
-import { FlagPage, FlagShell } from './components/FlagRoute';
+import { FlagPage, FrameSwitch } from './components/FlagRoute';
 import { setTokenProvider } from './lib/api';
 
 const NewLawsPage = lazy(() => import('@/pages/laws/LawsPage').then((m) => ({ default: m.LawsPage })));
@@ -62,9 +61,10 @@ export function App() {
           </Suspense>
         }
       />
-      <Route element={<Layout />}>
+      <Route element={<FrameSwitch />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/legislation" element={<LegislationPage />} />
+        <Route path="/laws" element={<FlagPage id="laws" old={<LawsPage />} next={<NewLawsPage />} />} />
         <Route path="/legislation/:id" element={<BillDetailPage />} />
         <Route path="/laws/:id" element={<LawDetailPage />} />
         <Route path="/court" element={<CourtPage />} />
@@ -92,11 +92,6 @@ export function App() {
         <Route path="/researcher" element={<ResearcherPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
-      </Route>
-      <Route element={<FlagShell id="laws" />}>
-        <Route path="/laws" element={<FlagPage id="laws" old={<LawsPage />} next={<NewLawsPage />} />} />
-      </Route>
-      <Route element={<FlagShell id="not-found" />}>
         <Route path="*" element={<FlagPage id="not-found" old={<NotFoundPage />} next={<NewNotFoundPage />} />} />
       </Route>
     </Routes>

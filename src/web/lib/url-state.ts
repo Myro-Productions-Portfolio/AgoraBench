@@ -5,7 +5,11 @@ export const URL_STATE_KEYS = ['q', 'status', 'committee', 'court', 'sort', 'pag
 export type UrlStateKey = (typeof URL_STATE_KEYS)[number];
 export type UrlState = Record<UrlStateKey, string>;
 
-export function useUrlState(): [UrlState, (patch: Partial<UrlState>) => void] {
+export interface UrlUpdateOptions {
+  replace?: boolean;
+}
+
+export function useUrlState(): [UrlState, (patch: Partial<UrlState>, opts?: UrlUpdateOptions) => void] {
   const [params, setParams] = useSearchParams();
 
   const state = useMemo(() => {
@@ -15,7 +19,7 @@ export function useUrlState(): [UrlState, (patch: Partial<UrlState>) => void] {
   }, [params]);
 
   const update = useCallback(
-    (patch: Partial<UrlState>) => {
+    (patch: Partial<UrlState>, opts?: UrlUpdateOptions) => {
       setParams(
         (prev) => {
           const next = new URLSearchParams(prev);
@@ -28,7 +32,7 @@ export function useUrlState(): [UrlState, (patch: Partial<UrlState>) => void] {
           if (!('page' in patch)) next.delete('page');
           return next;
         },
-        { replace: true },
+        { replace: opts?.replace ?? false },
       );
     },
     [setParams],

@@ -12,6 +12,20 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Lets /_design pin interaction states with data-preview="hover focus active". */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-preview~='hover'] {
+    @slot;
+  }
+}
+@custom-variant focus-visible (&:focus-visible, &[data-preview~='focus']);
+@custom-variant active (&:active, &[data-preview~='active']);
+
 /*
   The default border color changed to `currentcolor` in Tailwind v4. This restores
   the v3 default so legacy elements that rely on a bare `border` look the same.
@@ -91,7 +105,8 @@ html[data-ui='new'] body {
   }
 }
 
-html[data-ui='new'] :focus-visible {
+html[data-ui='new'] :focus-visible,
+html[data-ui='new'] [data-preview~='focus'] {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
   --tw-ring-shadow: 0 0 #0000;

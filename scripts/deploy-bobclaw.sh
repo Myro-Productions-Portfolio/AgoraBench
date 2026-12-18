@@ -192,7 +192,10 @@ cmd_ship() {
 
   remote app "cd $APP_DIR && git fetch --quiet origin main && git merge-base --is-ancestor HEAD $sha && git merge --ff-only $sha"
   remote app "cd $APP_DIR && pnpm install --frozen-lockfile"
-  remote app "cd $APP_DIR && pnpm build"
+  # The host .env sets NODE_ENV=development and Vite reads it, which ships React's
+  # development bundle. A value in the environment beats .env.
+  remote app "cd $APP_DIR && NODE_ENV=production pnpm build"
+  remote app "cd $APP_DIR && if grep -q jsxDEV dist/client/assets/index-*.js; then echo 'build is a React development bundle' >&2; exit 1; fi"
   remote root "launchctl kickstart -k $APP_LABEL"
   remote app "for i in \$(seq 1 45); do curl -fsS --max-time 3 http://127.0.0.1:3001/api/health | grep -q '\"status\":\"healthy\"' && exit 0; sleep 2; done; echo 'app did not become healthy within 90s' >&2; exit 1"
 

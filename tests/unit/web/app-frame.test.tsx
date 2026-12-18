@@ -129,6 +129,18 @@ describe('menu rail', () => {
   });
 });
 
+describe('top strip wordmark', () => {
+  it('uses the display size only from 1500 px and clips instead of overlapping', () => {
+    localStorage.setItem('agora.ui', 'preview');
+    renderFrame('/laws');
+    const classes = screen.getByRole('link', { name: 'AGORA BENCH' }).className.split(/\s+/);
+    expect(classes).toContain('min-[1500px]:text-display');
+    expect(classes).not.toContain('md:text-display');
+    expect(classes).toEqual(expect.arrayContaining(['min-w-0', 'truncate']));
+    expect(screen.getByText('Preview').className).toContain('max-md:hidden');
+  });
+});
+
 describe('footer bar', () => {
   const NOW = Date.parse('2026-12-17T12:00:00Z');
   const clock = (over: Partial<Clock>): Clock => ({

@@ -38,7 +38,7 @@ export function TopStrip({
   const { isSignedIn, isLoaded } = useUser();
 
   return (
-    <div className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-2 px-2.5 pt-2 md:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] md:gap-3 md:px-[18px] md:pt-3.5">
+    <div className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-2 px-2.5 pt-2 md:grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] md:gap-3 md:px-[18px] md:pt-3.5">
       <button
         ref={burgerRef}
         type="button"
@@ -69,14 +69,14 @@ export function TopStrip({
 
       <Link
         to="/"
-        className="min-w-0 justify-self-start overflow-hidden px-0 font-serif text-xl font-bold tracking-[0.12em] whitespace-nowrap text-primary md:justify-self-center md:px-2 md:text-display"
+        className="min-w-0 max-w-full truncate justify-self-start px-0 font-serif text-xl font-bold tracking-[0.12em] text-primary md:justify-self-center md:px-2 md:tracking-[0.08em] min-[1500px]:text-display min-[1500px]:tracking-[0.12em]"
       >
         AGORA BENCH
       </Link>
 
-      <div className="flex items-center justify-end gap-1.5 md:gap-2">
+      <div className="flex shrink-0 items-center justify-end gap-1.5 md:gap-2">
         {isPreview() && (
-          <span className="border border-dashed border-soon px-1.5 text-label text-soon">Preview</span>
+          <span className="border border-dashed border-soon px-1.5 text-label text-soon max-md:hidden">Preview</span>
         )}
         <button type="button" onClick={onOpenSearch} aria-label="Search (Cmd+K)" className={`${TOOL} max-md:hidden`}>
           Search

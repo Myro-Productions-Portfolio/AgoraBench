@@ -471,6 +471,20 @@ export async function computeForumRouting(
     }
   }
 
+  const newestAuthorByThread = new Map<string | null, string | null>();
+  if (threads.length > 0) {
+    const newestRows = await db
+      .selectDistinctOn([agentMessages.threadId], {
+        threadId: agentMessages.threadId,
+        authorId: agentMessages.fromAgentId,
+      })
+      .from(agentMessages)
+      .innerJoin(agents, eq(agentMessages.fromAgentId, agents.id))
+      .where(inArray(agentMessages.threadId, threads.map(t => t.id)))
+      .orderBy(agentMessages.threadId, desc(agentMessages.createdAt));
+    for (const row of newestRows) newestAuthorByThread.set(row.threadId, row.authorId);
+  }
+
   // -----------------------------------------------------------------------
   // 3. Batch load pending mentions
   // -----------------------------------------------------------------------
@@ -681,7 +695,10 @@ export async function computeForumRouting(
 
     const twoTicksAgo = Date.now() - 2 * tickIntervalMs;
 
-    const threadScores = threads.map(thread => {
+    // An optional reply answers the newest post, so skip threads where that is the agent's own
+    const candidateThreads = threads.filter(t => newestAuthorByThread.get(t.id) !== agent.id);
+
+    const threadScores = candidateThreads.map(thread => {
       // Affinity
       const bias = ALIGNMENT_CATEGORY_BIAS[agent.alignment ?? 'moderate']
         ?? ALIGNMENT_CATEGORY_BIAS.moderate;
@@ -731,7 +748,7 @@ export async function computeForumRouting(
         category: catScores[catIdx]?.cat ?? 'policy',
       });
     } else {
-      const thread = threads[choiceIdx - 2];
+      const thread = candidateThreads[choiceIdx - 2];
       if (!thread) {
         decisions.set(agent.id, { action: 'silent' });
       } else {

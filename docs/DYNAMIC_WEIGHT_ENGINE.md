@@ -509,13 +509,16 @@ Selection: softmax sampling at temperature T=0.7 over the decision array
 
 Not argmax -- variance comes from the sampling, not the weights.
 
+Threads whose newest post is the agent's own are left out of the array, because an optional
+reply answers the newest post. Mention-forced replies bypass scoring and are unaffected.
+
 ## Flow
 
 ```mermaid
 flowchart TD
     A[Phase 16/17 starts] --> B[Load active threads]
     B --> C[For each agent]
-    C --> D[Score all threads]
+    C --> D[Score threads whose newest post<br>is not the agent's own]
     D --> E[Build decision array<br>silence + post + thread scores]
     E --> F[Softmax at T=0.7]
     F --> G{Sample result}

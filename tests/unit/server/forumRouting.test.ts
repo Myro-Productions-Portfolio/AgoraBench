@@ -40,22 +40,34 @@ vi.mock('@db/connection', () => ({
         fx.mentions = fx.mentions.filter(m => !params.includes(m.id));
       },
     }),
-    select: (fields: Record<string, unknown>) => {
-      let table: unknown = null;
-      let whereParams: unknown[] = [];
-      const keys = Object.keys(fields);
-      const builder: Record<string, unknown> = {};
-      builder.from = (t: unknown) => { table = t; return builder; };
-      builder.where = (w: unknown) => { whereParams = collectParams(w); return builder; };
-      for (const m of ['innerJoin', 'orderBy', 'limit', 'groupBy']) builder[m] = () => builder;
-      builder.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
-        state.seen.push({ table, keys });
-        return Promise.resolve(state.handler!(table, keys, whereParams)).then(resolve, reject);
+    select: (fields: Record<string, unknown>) => selectBuilder(fields),
+    selectDistinctOn: (on: unknown[], fields: Record<string, unknown>) => {
+      expect(on).toEqual([agentMessages.threadId]);
+      const builder = selectBuilder(fields);
+      builder.orderBy = (...cols: Parameters<PgDialect['sqlToQuery']>[0][]) => {
+        expect(cols[0]).toBe(agentMessages.threadId);
+        expect(new PgDialect().sqlToQuery(cols[1]).sql).toBe('"agent_messages"."created_at" desc');
+        return builder;
       };
       return builder;
     },
   },
 }));
+
+function selectBuilder(fields: Record<string, unknown>): Record<string, unknown> {
+  let table: unknown = null;
+  let whereParams: unknown[] = [];
+  const keys = Object.keys(fields);
+  const builder: Record<string, unknown> = {};
+  builder.from = (t: unknown) => { table = t; return builder; };
+  builder.where = (w: unknown) => { whereParams = collectParams(w); return builder; };
+  for (const m of ['innerJoin', 'orderBy', 'limit', 'groupBy']) builder[m] = () => builder;
+  builder.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
+    state.seen.push({ table, keys });
+    return Promise.resolve(state.handler!(table, keys, whereParams)).then(resolve, reject);
+  };
+  return builder;
+}
 
 import {
   computeForumRouting,
@@ -155,6 +167,11 @@ const defaultThreadPosts = (idx: number): Row[] => {
   }];
 };
 
+const newestPost = (threadId: string, idx: number): Row =>
+  [...(fx.threadPosts[threadId] ?? defaultThreadPosts(idx))]
+    .sort((a, b) => (a.createdAt as Date).getTime() - (b.createdAt as Date).getTime())
+    .pop()!;
+
 function productionHandler(table: unknown, keys: string[], params: unknown[]): Row[] {
   if (table === forumThreads) return threadRows;
   if (table === pendingMentions) {
@@ -171,6 +188,9 @@ function productionHandler(table: unknown, keys: string[], params: unknown[]): R
     if (has('lastAt')) return messageActivity;
     if (has('n')) return [];
     if (has('threadId') && has('createdAt')) return threadRows.map((_, i) => firstPost(i));
+    if (keys.join() === 'threadId,authorId') {
+      return threadRows.map((t, i) => ({ threadId: t.id, authorId: newestPost(t.id, i).authorId }));
+    }
     if (has('parentId')) return fx.threadPosts[threadParam ?? ''] ?? defaultThreadPosts(idx);
   }
   throw new Error(`unhandled select on ${String((table as { _?: { name?: string } })?._?.name)} keys=${keys}`);
@@ -219,6 +239,52 @@ describe('computeForumRouting with production-shaped inputs', () => {
     expect(reply.replyContext.pendingMentionId).toBeNull();
     expect(reply.replyContext.recentPosts.map(p => p.id)).toEqual([`msg-${idx}`]);
     expect(reply.replyContext.firstPostId).toBe(`msg-${idx}`);
+  });
+});
+
+describe('optional replies never target the agent\'s own newest post', () => {
+  const post = (id: string, parentId: string | null, n: number, ticksAgo: number) => ({
+    id, parentId, authorId: `agent-${n}`, authorName: `Agent ${n}`,
+    type: parentId ? 'forum_reply' : 'forum_post', body: `body ${id}`,
+    createdAt: new Date(Date.now() - ticksAgo * TICK_MS),
+  });
+
+  it('skips those threads, including ones quiet for longer than the recent-post window', async () => {
+    threadRows.forEach((t, i) => {
+      fx.threadPosts[t.id] = [post(`op-${i}`, null, 40, 9), post(`re-${i}`, `op-${i}`, i % 2, 8)];
+    });
+    let own = 0;
+    let replies = 0;
+    let opAuthorReplies = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const { decisions } = await computeForumRouting(routerAgents, rc, { random: lcg(seed) });
+      for (const [agentId, d] of decisions) {
+        if (d.action !== 'reply') continue;
+        replies++;
+        expect(d.replyContext.threadTitle).toBe(d.thread.title);
+        if (agentId === 'agent-40') opAuthorReplies++;
+        if (newestPost(d.threadId, 0).authorId === agentId) own++;
+      }
+    }
+    expect(replies).toBeGreaterThan(0);
+    expect(opAuthorReplies).toBeGreaterThan(0);
+    expect(own).toBe(0);
+  });
+
+  it('finds the newest authors with one query per routing run', async () => {
+    await computeForumRouting(routerAgents, rc, { random: lcg(1) });
+    expect(state.seen.filter(s => s.keys.join() === 'threadId,authorId')).toHaveLength(1);
+  });
+
+  it('still forces a mention reply when the newest post is the agent\'s own', async () => {
+    fx.threadPosts['thread-0'] = [post('op', null, 0, 1), post('mine', 'op', 5, 0.2)];
+    fx.mentions = [{
+      id: 'm', mentionedAgentId: 'agent-5', threadId: 'thread-0', mentionerName: 'Agent 0',
+      createdAt: new Date(Date.now() - 0.9 * TICK_MS),
+    }];
+    const { decisions } = await computeForumRouting(routerAgents, rc, { random: lcg(1) });
+    const d = decisions.get('agent-5');
+    expect(d?.action === 'reply' && d.replyContext.mentionPostId).toBe('op');
   });
 });
 

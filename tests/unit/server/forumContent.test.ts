@@ -73,6 +73,20 @@ describe('forumReplyBody', () => {
   });
 });
 
+describe('non-string or blank reasoning', () => {
+  it.each([
+    ['object', { text: 'We should fund the levee repairs now.' }],
+    ['array', Array(12).fill('levee')],
+    ['number', 12345678901],
+    ['padded blank', ' '.repeat(20)],
+    ['padded short', '   too short   '],
+  ])('rejects %s for posts and replies', (_name, reasoning) => {
+    const d = post({ reasoning: reasoning as unknown as string });
+    expect(forumPostContent(d)).toEqual({ ok: false, reason: 'short_body' });
+    expect(forumReplyBody(d)).toEqual({ ok: false, reason: 'short_body' });
+  });
+});
+
 describe('agentTick source pin', () => {
   const src = readFileSync(path.resolve(__dirname, '../../../src/core/server/jobs/agentTick.ts'), 'utf8');
   it('uses the gates and has no filler-title fallback', () => {

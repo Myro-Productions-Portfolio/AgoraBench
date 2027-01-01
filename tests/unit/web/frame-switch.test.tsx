@@ -21,6 +21,12 @@ vi.mock('../../../src/core/client/components/Layout', async () => {
   };
 });
 
+vi.mock('@/components/frame/AppFrame', () => ({
+  AppFrame: () => {
+    throw new Error('AppFrame boom');
+  },
+}));
+
 import { FrameSwitch, FlagPage } from '../../../src/core/client/components/FlagRoute';
 
 let nav: ReturnType<typeof useNavigate>;
@@ -110,6 +116,23 @@ describe('FrameSwitch', () => {
   it('renders /laws/:id inside Layout', () => {
     render(<Tree at="/laws/abc" />);
     expect(screen.getByTestId('layout')).toContainElement(screen.getByText('law detail'));
+  });
+});
+
+describe('FrameSwitch when the new frame fails', () => {
+  it.each([
+    ['/laws', 'old laws', 'new laws'],
+    ['/nowhere', 'old 404', 'new 404'],
+  ])('renders the legacy page inside the legacy layout at %s', async (at, oldText, newText) => {
+    localStorage.setItem('agora.ui', 'preview');
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(<Tree at={at} />);
+      expect(await screen.findByTestId('layout')).toHaveTextContent(oldText);
+      expect(screen.queryByText(newText)).toBeNull();
+    } finally {
+      error.mockRestore();
+    }
   });
 });
 

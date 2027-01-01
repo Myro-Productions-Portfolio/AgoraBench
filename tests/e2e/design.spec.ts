@@ -107,7 +107,7 @@ test('the new look leaves with the page; legacy pages keep their values', async 
   });
   await expect(page.locator('html')).not.toHaveAttribute('data-ui', /.*/);
 
-  await page.goto('/laws', { waitUntil: 'load' });
+  await page.goto('/court', { waitUntil: 'load' });
   await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => undefined);
   await page.locator('.border-border').first().waitFor();
   await page.locator('.rounded-lg').first().waitFor();
@@ -122,7 +122,7 @@ test('the new look leaves with the page; legacy pages keep their values', async 
       rootBorder: getComputedStyle(document.documentElement).getPropertyValue('--border').trim().toLowerCase(),
     };
   });
-  console.log(`[${info.project.name}] /laws coexistence: ${JSON.stringify(legacy)}`);
+  console.log(`[${info.project.name}] /court coexistence: ${JSON.stringify(legacy)}`);
   expect(legacy.hasNew).toBe(false);
   expect(legacy.border).toBe('rgb(78, 80, 88)');
   expect(legacy.bodyBackground).toBe('rgb(26, 27, 30)');

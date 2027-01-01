@@ -16,6 +16,7 @@ import { godMode } from '@core/server/lib/tickReconcile.js';
 import { runSeed } from '@db/seedFn';
 import { getRuntimeConfig, updateRuntimeConfig } from '@core/server/runtimeConfig.js';
 import type { ProviderOverride } from '@core/server/runtimeConfig.js';
+import { parseUiFlagsPatch, mergeUiFlags, normalizeUiFlags } from '@shared/uiFlags';
 import { requireOwner } from '@core/server/middleware/auth.js';
 import { finalizeElection } from '@modules/elections/server/finalizeElection.js';
 import { electionTickSchedule, wallDateForTick, ELECTION_LIFECYCLE_TYPES } from '@core/server/lib/electionMath.js';
@@ -660,6 +661,16 @@ router.post('/admin/config', requireOwner, async (req, res, next) => {
     if (cdbc !== undefined) update.campaignDebateCount = cdbc;
     const dpp = posInt('debateParticipants', 2, 8);
     if (dpp !== undefined) update.debateParticipants = dpp;
+
+    /* UI overhaul: per-page Old/New flags, merged into the stored object (JSONB rule) */
+    if (body.uiFlags !== undefined) {
+      const parsed = parseUiFlagsPatch(body.uiFlags);
+      if (!parsed.ok) {
+        res.status(400).json({ success: false, error: parsed.error });
+        return;
+      }
+      update.uiFlags = mergeUiFlags(normalizeUiFlags(getRuntimeConfig().uiFlags), parsed.patch);
+    }
 
     const updated = await updateRuntimeConfig(update);
     res.json({ success: true, data: updated });

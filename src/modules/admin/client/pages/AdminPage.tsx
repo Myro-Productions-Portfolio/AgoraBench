@@ -4,6 +4,8 @@ import { formatMoney } from '@core/client/lib/formatMoney';
 import { useWebSocket } from '@core/client/lib/useWebSocket';
 import { PixelAvatar, proceduralConfig } from '@modules/agents/client/components/PixelAvatar';
 import type { AvatarConfig } from '@modules/agents/client/components/PixelAvatar';
+import type { UiFlags, UiMode } from '@shared/uiFlags';
+import type { FlaggableRouteId } from '@shared/routes';
 import { CollapsibleSection } from '@core/client/components/CollapsibleSection';
 import { EmptyState } from '@core/client/components/EmptyState';
 import {
@@ -68,7 +70,13 @@ interface Decision {
   createdAt: string;
 }
 
+const FLAGGABLE_PAGES: { id: FlaggableRouteId; label: string }[] = [
+  { id: 'laws', label: 'Laws' },
+  { id: 'not-found', label: '404 page' },
+];
+
 interface RuntimeConfig {
+  uiFlags: UiFlags;
   /* Simulation */
   tickIntervalMs: number;
   billAdvancementDelayMs: number;
@@ -1797,6 +1805,38 @@ export function AdminPage() {
                     )}
                     <p className="text-xs text-text-muted">Override OPENAI_MODEL for simulation agents. Leave empty to use env var.</p>
                   </div>
+                </div>
+              </CollapsibleSection>
+            )}
+
+            {/* New UI pages */}
+            {simConfig && (
+              <CollapsibleSection id="new_ui_pages" title="New UI pages" badge={savingBadge}>
+                <div className="space-y-3">
+                  {FLAGGABLE_PAGES.map(({ id, label }) => {
+                    const mode: UiMode = simConfig.uiFlags?.pages?.[id] ?? 'old';
+                    return (
+                      <div key={id} className="flex items-center justify-between gap-4">
+                        <span className="text-sm text-text-secondary">{label}</span>
+                        <div className="flex gap-2">
+                          {(['old', 'new'] as const).map((opt) => (
+                            <button
+                              key={opt}
+                              onClick={() => void saveConfig({ uiFlags: { pages: { [id]: opt } } })}
+                              className={`px-3 py-1.5 rounded text-xs font-medium border transition-all capitalize ${
+                                mode === opt
+                                  ? 'bg-gold/20 text-gold border-gold/40'
+                                  : 'bg-white/5 text-text-muted border-border hover:bg-white/10'
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <p className="text-xs text-text-muted">Old keeps the current page. New serves the redesigned page for that route.</p>
                 </div>
               </CollapsibleSection>
             )}

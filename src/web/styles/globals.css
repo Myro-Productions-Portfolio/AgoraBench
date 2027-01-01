@@ -217,3 +217,12 @@ html[data-ui='new'] [data-preview~='focus'] {
   --color-chart-5: var(--chart-5);
   --font-heading: var(--font-sans);
 }
+
+@keyframes agora-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}

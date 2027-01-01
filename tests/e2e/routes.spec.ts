@@ -12,12 +12,19 @@ const QUIET_MS = 2_000;
 const QUIET_MAX_MS = 20_000;
 const IGNORED_CONSOLE = /Failed to load Clerk/;
 
-function recordNetworkAndConsole(page: Page, origin: string) {
+function recordNetworkAndConsole(page: Page, origin: string, expected?: { path: string; status: number }) {
   const consoleErrors: string[] = [];
   const failedRequests: string[] = [];
+  const documentStatuses: number[] = [];
+  const isOwnDocument = (url: string) => expected !== undefined && new URL(url).origin === origin && new URL(url).pathname === expected.path;
   const firstParty = (url: string) => url === '' || new URL(url).origin === origin;
   page.on('console', (msg) => {
-    if (msg.type() === 'error' && firstParty(msg.location().url) && !IGNORED_CONSOLE.test(msg.text())) consoleErrors.push(msg.text().slice(0, 160));
+    if (msg.type() !== 'error' || !firstParty(msg.location().url) || IGNORED_CONSOLE.test(msg.text())) return;
+    const ownLoadError =
+      expected !== undefined &&
+      isOwnDocument(msg.location().url) &&
+      msg.text().includes(`Failed to load resource: the server responded with a status of ${expected.status}`);
+    if (!ownLoadError) consoleErrors.push(msg.text().slice(0, 160));
   });
   page.on('pageerror', (err) => consoleErrors.push(`pageerror: ${err.message.slice(0, 160)}`));
   page.on('requestfailed', (req) => {
@@ -26,9 +33,13 @@ function recordNetworkAndConsole(page: Page, origin: string) {
     failedRequests.push(`${req.method()} ${new URL(req.url()).pathname} ${reason}`);
   });
   page.on('response', (res) => {
+    if (res.request().resourceType() === 'document' && isOwnDocument(res.url())) {
+      documentStatuses.push(res.status());
+      if (res.status() === expected?.status) return;
+    }
     if (res.status() >= 400 && firstParty(res.url())) failedRequests.push(`${res.request().method()} ${new URL(res.url()).pathname} ${res.status()}`);
   });
-  return { consoleErrors, failedRequests };
+  return { consoleErrors, failedRequests, documentStatuses };
 }
 
 const pageMetrics = (page: Page) =>
@@ -48,7 +59,8 @@ for (const route of ROUTES) {
     const url = resolvePath(route, sampleIds);
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('viewport not set');
-    const { consoleErrors, failedRequests } = recordNetworkAndConsole(page, new URL(target.baseURL).origin);
+    const expected = route.expectedStatus === undefined ? undefined : { path: url, status: route.expectedStatus };
+    const { consoleErrors, failedRequests, documentStatuses } = recordNetworkAndConsole(page, new URL(target.baseURL).origin, expected);
 
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => undefined);
@@ -63,6 +75,7 @@ for (const route of ROUTES) {
     const later = await pageMetrics(page);
 
     const failures: Failures = new Map();
+    if (expected && documentStatuses[0] !== expected.status) failures.set('status', `document answered ${documentStatuses[0] ?? 'nothing'}, expected ${expected.status}`);
     if (first.scrollWidth > first.clientWidth + 1) {
       failures.set('overflow', `scrollWidth ${first.scrollWidth} > clientWidth ${first.clientWidth}`);
     }

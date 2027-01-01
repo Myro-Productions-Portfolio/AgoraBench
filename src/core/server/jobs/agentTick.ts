@@ -52,7 +52,7 @@ import { parseJudicialVoteData, parseJudicialOpinionData, parseJudicialFilingDat
 import { formatConstitutionForPrompt } from '@shared/constitution';
 import { buildGazetteDigest } from '../lib/gazetteDigest.js';
 import { forumPostContent, forumReplyBody } from '../lib/forumContent.js';
-import { computeForumRouting, deletePendingMentions, extractMentionedAgents, resolveReplyParentId, type RoutingDecision } from '../services/forumRouter.js';
+import { computeForumRouting, deletePendingMentions, extractMentionedAgents, mentionRepliesFirst, resolveReplyParentId, type RoutingDecision } from '../services/forumRouter.js';
 import { broadcast } from '../websocket.js';
 import { ALIGNMENT_ORDER, COMMITTEE_TYPES, GOVERNMENT } from '@shared/constants';
 import { alignmentDistance } from '../services/simulationCore.js';
@@ -7147,7 +7147,7 @@ agentTickQueue.process(async () => {
 
     // Cap at maxForumRepliesPerTick
     const maxReplies = rc.maxForumRepliesPerTick ?? 5;
-    const cappedReplies = replyDecisions.slice(0, maxReplies);
+    const cappedReplies = mentionRepliesFirst(replyDecisions).slice(0, maxReplies);
 
     if (cappedReplies.length === 0) {
       console.warn('[SIMULATION] Phase 17: No agents routed to reply — skipping.');

@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import path from 'path';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
@@ -64,6 +66,7 @@ import {
   buildReplyChain,
   pairExchangeDepth,
   mentionTriggerLine,
+  mentionRepliesFirst,
   type RouterAgent,
 } from '@core/server/services/forumRouter';
 
@@ -484,5 +487,20 @@ describe('forced mention replies', () => {
     fx.mentions = [mentionRow(3.5)];
     const { exhaustedMentionIds } = await computeForumRouting(routerAgents, rc, { random: lcg(11) });
     expect(exhaustedMentionIds).toEqual(['mention-3.5']);
+  });
+});
+
+describe('mentionRepliesFirst', () => {
+  const d = (id: string, isMentioned: boolean) => ({ id, replyContext: { isMentioned } });
+
+  it('moves mention replies to the front and keeps order within each group', () => {
+    const input = [d('a', false), d('b', true), d('c', false), d('e', true), d('f', false)];
+    expect(mentionRepliesFirst(input).map(x => x.id)).toEqual(['b', 'e', 'a', 'c', 'f']);
+    expect(input.map(x => x.id)).toEqual(['a', 'b', 'c', 'e', 'f']);
+  });
+
+  it('is applied before the Phase 17 reply cap', () => {
+    const src = readFileSync(path.resolve(__dirname, '../../../src/core/server/jobs/agentTick.ts'), 'utf8');
+    expect(src).toContain('mentionRepliesFirst(replyDecisions).slice(0, maxReplies)');
   });
 });

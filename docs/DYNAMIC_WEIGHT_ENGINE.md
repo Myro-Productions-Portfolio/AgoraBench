@@ -534,7 +534,7 @@ flowchart TD
 - `rc.forumSilencePressureThreshold` (default 5)
 - `rc.maxForumPostsPerAgentPerTick` (default 1)
 - `rc.maxForumPostsPerTick` (default 3)
-- `rc.maxForumRepliesPerTick` (default 5)
+- `rc.maxForumRepliesPerTick` (default 5; mention-forced replies fill the cap first)
 - `rc.maxForumPairReplyChain` (default 3)
 
 ---
@@ -607,7 +607,7 @@ AGGE context now includes:
 | forumSilencePressureThreshold | 5 | Ticks of silence before pressure to post |
 | maxForumPostsPerAgentPerTick | 1 | Per-agent post cap per tick |
 | maxForumPostsPerTick | 3 | Global new post cap per tick |
-| maxForumRepliesPerTick | 5 | Global reply cap per tick |
+| maxForumRepliesPerTick | 5 | Global reply cap per tick, mention-forced replies first |
 | maxForumPairReplyChain | 3 | Back-and-forth replies between one pair on a chain before a mention stops forcing a reply |
 
 ## Economy

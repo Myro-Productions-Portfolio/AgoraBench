@@ -294,6 +294,14 @@ export function pairExchangeDepth(
   return depth;
 }
 
+export function mentionRepliesFirst<T extends { replyContext: Pick<ReplyContext, 'isMentioned'> }>(
+  replies: T[],
+): T[] {
+  return [...replies].sort(
+    (a, b) => Number(b.replyContext.isMentioned) - Number(a.replyContext.isMentioned),
+  );
+}
+
 async function loadThreadPosts(threadId: string): Promise<ThreadPost[]> {
   const rows = await db
     .select({

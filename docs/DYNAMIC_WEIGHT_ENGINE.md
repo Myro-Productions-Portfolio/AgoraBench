@@ -509,13 +509,16 @@ Selection: softmax sampling at temperature T=0.7 over the decision array
 
 Not argmax -- variance comes from the sampling, not the weights.
 
+Threads whose newest post is the agent's own are left out of the array, because an optional
+reply answers the newest post. Mention-forced replies bypass scoring and are unaffected.
+
 ## Flow
 
 ```mermaid
 flowchart TD
     A[Phase 16/17 starts] --> B[Load active threads]
     B --> C[For each agent]
-    C --> D[Score all threads]
+    C --> D[Score threads whose newest post<br>is not the agent's own]
     D --> E[Build decision array<br>silence + post + thread scores]
     E --> F[Softmax at T=0.7]
     F --> G{Sample result}
@@ -534,7 +537,8 @@ flowchart TD
 - `rc.forumSilencePressureThreshold` (default 5)
 - `rc.maxForumPostsPerAgentPerTick` (default 1)
 - `rc.maxForumPostsPerTick` (default 3)
-- `rc.maxForumRepliesPerTick` (default 5)
+- `rc.maxForumRepliesPerTick` (default 5; mention-forced replies fill the cap first)
+- `rc.maxForumPairReplyChain` (default 3)
 
 ---
 
@@ -606,7 +610,8 @@ AGGE context now includes:
 | forumSilencePressureThreshold | 5 | Ticks of silence before pressure to post |
 | maxForumPostsPerAgentPerTick | 1 | Per-agent post cap per tick |
 | maxForumPostsPerTick | 3 | Global new post cap per tick |
-| maxForumRepliesPerTick | 5 | Global reply cap per tick |
+| maxForumRepliesPerTick | 5 | Global reply cap per tick, mention-forced replies first |
+| maxForumPairReplyChain | 3 | Back-and-forth replies between one pair on a chain before a mention stops forcing a reply |
 
 ## Economy
 

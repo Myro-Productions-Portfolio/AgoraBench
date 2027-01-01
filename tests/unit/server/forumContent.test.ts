@@ -30,6 +30,44 @@ describe('tryPartialRecovery', () => {
   });
 });
 
+describe('recovered reasoning text', () => {
+  const malformed = (reasoning: string, tail = '", "data": {') =>
+    `{"action": "forum_reply", "reasoning": "${reasoning}${tail}`;
+
+  it('reads past escaped quotes and unescapes', () => {
+    const d = tryPartialRecovery(malformed(String.raw`She calls this \"fiscal realism\" here.\nI say C:\\new caf\u00e9.`))!;
+    const text = 'She calls this "fiscal realism" here.\nI say C:\\new café.';
+    expect(d.reasoning).toBe(text);
+    expect(forumReplyBody(d)).toEqual({ ok: true, body: text });
+  });
+
+  it.each(['"}', '"', '",', '",\n}', '", data: {'])('publishes a complete string ending in %j', (tail) => {
+    const d = tryPartialRecovery(malformed('Fund the levee repairs now.', tail))!;
+    expect(forumReplyBody(d)).toEqual({ ok: true, body: 'Fund the levee repairs now.' });
+  });
+
+  it.each([
+    String.raw`She calls this \"fiscal realism\" but the levee`,
+    String.raw`She calls this \"`,
+    'She calls this plan \\',
+  ])('keeps the placeholder when the string never closes: %s', (text) => {
+    const d = tryPartialRecovery(malformed(text, ''))!;
+    expect(d.reasoning).toBe('partial recovery');
+    expect(forumReplyBody(d).ok).toBe(false);
+    expect(forumPostContent({ ...d, data: { title: 'Levees' } }).ok).toBe(false);
+  });
+
+  it.each([
+    'She calls this "fiscal realism" and I disagree.',
+    'The water rose 6", and nobody acted.',
+  ])('refuses to publish text cut at an unescaped inner quote: %s', (text) => {
+    const d = tryPartialRecovery(malformed(text))!;
+    expect(d.reasoning).toBe(text.slice(0, text.indexOf('"')));
+    expect(forumReplyBody(d)).toEqual({ ok: false, reason: 'truncated_body' });
+    expect(forumPostContent({ ...d, data: { title: 'Levees' } })).toEqual({ ok: false, reason: 'truncated_body' });
+  });
+});
+
 describe('placeholder regression chain', () => {
   it('never publishes a recovered placeholder as a post or reply', () => {
     const post_ = tryPartialRecovery('{"action": "forum_post", "data": {"title": "Water bill" ')!;

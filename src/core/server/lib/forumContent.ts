@@ -1,11 +1,12 @@
 import type { AgentDecision } from '../services/ai.js';
 
-export type ForumSkipReason = 'placeholder_body' | 'missing_title' | 'short_body';
+export type ForumSkipReason = 'placeholder_body' | 'truncated_body' | 'missing_title' | 'short_body';
 
 type BodyReason = Exclude<ForumSkipReason, 'missing_title'>;
 
 function bodyReason(d: AgentDecision): BodyReason | null {
   if (d.reasoningIsPlaceholder) return 'placeholder_body';
+  if (d.reasoningIsTruncated) return 'truncated_body';
   if (typeof d.reasoning !== 'string' || d.reasoning.trim().length < 10) return 'short_body';
   return null;
 }

@@ -31,6 +31,7 @@ export interface AgentDecision {
   action: string;
   reasoning: string;
   reasoningIsPlaceholder?: boolean;
+  reasoningIsTruncated?: boolean;
   data?: Record<string, unknown>;
 }
 

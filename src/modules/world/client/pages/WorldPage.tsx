@@ -220,10 +220,10 @@ export function WorldPage() {
             type="button"
             onClick={() => setCategory(chip.value)}
             aria-pressed={category === chip.value}
-            className={`px-3 py-1.5 text-xs rounded-full border transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold ${
+            className={`px-3 py-1.5 text-xs rounded-full border transition-colors motion-reduce:transition-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-gold ${
               category === chip.value
                 ? 'border-gold text-gold bg-gold/10'
-                : 'border-border text-text-secondary hover:bg-white/[0.03]'
+                : 'border-border text-text-secondary'
             }`}
           >
             {chip.label}
@@ -232,7 +232,7 @@ export function WorldPage() {
       </div>
 
       {summaryError && (
-        <div className="rounded border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm text-danger">
+        <div className="rounded-sm border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm text-danger">
           World events data unavailable.
         </div>
       )}
@@ -309,7 +309,7 @@ export function WorldPage() {
                             type="button"
                             onClick={() => selectState(h.fips)}
                             aria-pressed={selectedFips === h.fips}
-                            className="w-full flex items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+                            className="w-full flex items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-gold"
                           >
                             <span className="flex items-center gap-2 min-w-0">
                               <SeverityDot tier={tier} />
@@ -365,7 +365,7 @@ export function WorldPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedFips(null)}
-                    className="text-xs text-text-muted hover:text-text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold shrink-0"
+                    className="text-xs text-text-muted hover:text-text-secondary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-gold shrink-0"
                     aria-label="Clear selected state"
                   >
                     Clear

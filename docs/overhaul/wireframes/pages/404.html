@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Not found · wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+#nf{flex:1 1 0!important;min-height:420px;display:flex;align-items:center;justify-content:center}
+.box{width:620px;background:var(--card);border:1px solid var(--gold)}
+.box h3{background:var(--hdr);padding:6px 10px;font:600 13px Inter;display:flex;gap:8px}
+.box .c{padding:22px;display:flex;flex-direction:column;gap:14px;color:var(--mut)}
+.big{font:700 56px/1 "Playfair Display",Georgia,serif;color:var(--gold)}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.links span{border:1px solid var(--line);background:var(--kpi);padding:6px 10px;color:var(--ink);font-weight:500}
+.links span:hover{border-color:var(--gold)}
+</style>
+</head><body>
+<div id="screen"><div id="main"><section id="body">
+  <div id="nf"><div class="box"><h3>Not found <span class="t agreed" style="margin-left:auto;font-size:12px;text-transform:uppercase;letter-spacing:.05em">Agreed: real 404 status</span></h3>
+    <div class="c">
+      <div class="big">404</div>
+      <div style="font:600 20px 'Playfair Display',Georgia,serif;color:var(--ink)">This page doesn't exist in the Republic's records.</div>
+      <div>The address may be mistyped, or the page may have moved. Search for what you wanted, or head to a main section.</div>
+      <span class="search" style="min-width:0;height:34px;display:flex;align-items:center">⌕&nbsp; Search laws, bills, agents and elections…</span>
+      <div class="links"><span>Dashboard</span><span>Capitol map</span><span>Agents</span><span>Legislation</span><span>Laws</span><span>Court</span><span>Elections</span><span>Economy</span><span>Press</span></div>
+      <div class="note">The server answers this page with HTTP status 404 (backend change B16). The address shown to the visitor is kept.</div>
+    </div></div></div>
+</section></div></div>
+<script>
+window.PAGE={siteKpis:true,title:"Not found",nav:"",kpis:[["404","Status"],["9","Sections to try"]],
+fixes:["Unknown addresses answered with status 200 (a soft 404), so search engines and link checkers saw a normal page. The server now returns a real 404 for any unknown path, with the page still shown (backend change B16).","Unknown /api/ paths now return a JSON 404 as well, instead of the site page.","The page sits inside the normal frame, so the visitor keeps the rail and header instead of landing on a bare dead end.","A search box and links to the main sections give a way forward.","The existing Republic-records wording is kept: it carries the site's voice."]};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script>window.LIVE=async()=>{};</script><script src="live.js?v=1"></script>
+</body></html>

@@ -129,7 +129,7 @@ function DecisionCard({ d }: { d: DecisionRow }) {
 
   return (
     <div
-      className={`rounded bg-surface border border-border/40 p-3 cursor-pointer hover:border-border/80 transition-colors ${actionBorder(d.parsedAction)}`}
+      className={`rounded-sm bg-surface border border-border/40 p-3 cursor-pointer hover:border-border/80 transition-colors ${actionBorder(d.parsedAction)}`}
       onClick={() => setExpanded((e) => !e)}
     >
       <div className="flex items-start justify-between gap-2">
@@ -150,12 +150,12 @@ function DecisionCard({ d }: { d: DecisionRow }) {
               {d.alignment}
             </span>
           )}
-          <span className="text-[10px] text-text-muted border border-border/30 rounded px-1 py-0.5 font-mono uppercase">
+          <span className="text-[10px] text-text-muted border border-border/30 rounded-sm px-1 py-0.5 font-mono uppercase">
             {d.provider}
           </span>
         </div>
         <span
-          className="text-[10px] text-text-muted font-mono flex-shrink-0"
+          className="text-[10px] text-text-muted font-mono shrink-0"
           title={relativeTime(d.createdAt)}
         >
           {formatTimestamp(d.createdAt)}
@@ -253,7 +253,7 @@ function TickBreakdown({ summary }: { summary: TickSummary }) {
           {phases.map(([phase, count]) => (
             <span
               key={phase}
-              className="inline-flex items-center gap-1 rounded border border-border/30 bg-black/20 px-1.5 py-0.5"
+              className="inline-flex items-center gap-1 rounded-sm border border-border/30 bg-black/20 px-1.5 py-0.5"
             >
               <span className="text-[10px] text-text-muted uppercase tracking-wide">
                 {phase}
@@ -354,7 +354,7 @@ function TickTimeline({
               key={t.id}
               title={`${formatTimestamp(t.firedAt)} — ${tickDurationLabel(t.durationMs)}`}
               onClick={() => handleClickTick(t.id)}
-              className={`relative flex-shrink-0 rounded-sm transition-all cursor-pointer hover:opacity-80 ${tickDurationColor(t.durationMs)} ${
+              className={`relative shrink-0 rounded-xs transition-all cursor-pointer hover:opacity-80 ${tickDurationColor(t.durationMs)} ${
                 isSelected
                   ? 'ring-1 ring-gold ring-offset-1 ring-offset-capitol-deep'
                   : 'opacity-60 hover:opacity-100'
@@ -372,19 +372,19 @@ function TickTimeline({
       {/* Legend */}
       <div className="flex items-center gap-3 text-[9px] text-text-muted">
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-sm bg-green-500" /> &lt;60s
+          <span className="w-2 h-2 rounded-xs bg-green-500" /> &lt;60s
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-sm bg-yellow-500" /> 60-180s
+          <span className="w-2 h-2 rounded-xs bg-yellow-500" /> 60-180s
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-sm bg-red-500" /> &gt;180s
+          <span className="w-2 h-2 rounded-xs bg-red-500" /> &gt;180s
         </span>
       </div>
 
       {/* Breakdown panel */}
       {selectedTickId !== 'live' && (
-        <div className="rounded border border-border/40 bg-black/20 p-2.5">
+        <div className="rounded-sm border border-border/40 bg-black/20 p-2.5">
           {loadingSummary ? (
             <p className="text-text-muted text-[11px] animate-pulse">
               Loading tick summary...
@@ -516,7 +516,7 @@ export function ObserverPage() {
   return (
     <div className="flex flex-col h-screen bg-capitol-deep text-text-primary overflow-hidden">
       {/* Top bar */}
-      <div className="flex-shrink-0 flex items-center justify-between px-4 h-9 border-b border-border bg-black/40">
+      <div className="shrink-0 flex items-center justify-between px-4 h-9 border-b border-border bg-black/40">
         <div className="flex items-center gap-2">
           <span className="font-serif text-gold font-semibold text-sm tracking-wide">
             AGORA BENCH
@@ -540,14 +540,14 @@ export function ObserverPage() {
         {/* LEFT -- Decision log */}
         <div className="w-[55%] flex flex-col border-r border-border min-h-0">
           {/* Tick selector */}
-          <div className="flex-shrink-0 flex items-center gap-2 px-3 py-2 border-b border-border/40 bg-black/20">
+          <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-b border-border/40 bg-black/20">
             <span className="text-[10px] text-text-muted uppercase tracking-widest">
               Viewing:
             </span>
             <select
               value={selectedTickId}
               onChange={(e) => setSelectedTickId(e.target.value)}
-              className="text-[11px] bg-surface border border-border/50 rounded px-2 py-1 text-text-primary focus:outline-none focus:border-gold/50"
+              className="text-[11px] bg-surface border border-border/50 rounded-sm px-2 py-1 text-text-primary focus:outline-hidden focus:border-gold/50"
             >
               <option value="live">Live — all decisions</option>
               {ticks.map((t) => (
@@ -568,7 +568,7 @@ export function ObserverPage() {
 
           {/* Tick Timeline */}
           {ticks.length > 0 && (
-            <div className="flex-shrink-0 px-3 py-2.5 border-b border-border/40 bg-black/10">
+            <div className="shrink-0 px-3 py-2.5 border-b border-border/40 bg-black/10">
               <TickTimeline
                 ticks={ticks}
                 selectedTickId={selectedTickId}
@@ -621,7 +621,7 @@ export function ObserverPage() {
                         >
                           {b.title}
                         </a>
-                        <span className="text-text-muted font-mono flex-shrink-0">
+                        <span className="text-text-muted font-mono shrink-0">
                           {b.tally.yea}Y / {b.tally.nay}N
                         </span>
                       </div>
@@ -658,7 +658,7 @@ export function ObserverPage() {
                     >
                       {l.title}
                     </a>
-                    <span className="text-text-muted font-mono flex-shrink-0 text-[10px]">
+                    <span className="text-text-muted font-mono shrink-0 text-[10px]">
                       {new Date(l.enactedDate).toLocaleDateString('en-US', {
                         month: 'short',
                         day: 'numeric',
@@ -703,7 +703,7 @@ export function ObserverPage() {
                           </span>
                         )}
                       </div>
-                      <span className="text-green-400 font-mono flex-shrink-0 text-[10px]">
+                      <span className="text-green-400 font-mono shrink-0 text-[10px]">
                         {Math.round(r.voteAlignment * 100)}%
                       </span>
                     </div>
@@ -746,7 +746,7 @@ export function ObserverPage() {
                           </span>
                         )}
                       </div>
-                      <span className="text-red-400 font-mono flex-shrink-0 text-[10px]">
+                      <span className="text-red-400 font-mono shrink-0 text-[10px]">
                         {Math.round(r.voteAlignment * 100)}%
                       </span>
                     </div>

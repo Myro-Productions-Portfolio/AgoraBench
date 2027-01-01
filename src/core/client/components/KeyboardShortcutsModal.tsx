@@ -47,7 +47,7 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center"
+      className="fixed inset-0 z-100 flex items-center justify-center"
       style={{ backdropFilter: 'blur(4px)', background: 'rgba(26, 27, 30, 0.7)' }}
       onClick={onClose}
       role="dialog"
@@ -85,7 +85,7 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
                     {s.keys.map((key, ki) => (
                       <kbd
                         key={ki}
-                        className="font-mono text-xs text-text-muted border border-border/60 bg-capitol-deep/60 rounded px-1.5 py-0.5 min-w-[24px] text-center"
+                        className="font-mono text-xs text-text-muted border border-border/60 bg-capitol-deep/60 rounded-sm px-1.5 py-0.5 min-w-[24px] text-center"
                       >
                         {key}
                       </kbd>
@@ -99,7 +99,7 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
 
         {/* Footer */}
         <div className="px-5 py-3 border-t border-border/40 text-badge text-text-muted">
-          Press <kbd className="font-mono border border-border/50 rounded px-1">Esc</kbd> or <kbd className="font-mono border border-border/50 rounded px-1">?</kbd> to close
+          Press <kbd className="font-mono border border-border/50 rounded-sm px-1">Esc</kbd> or <kbd className="font-mono border border-border/50 rounded-sm px-1">?</kbd> to close
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { useWebSocket } from '../lib/useWebSocket';
 import { useUser, SignInButton, UserButton } from '@clerk/clerk-react';
 import { GlobalSearch } from './GlobalSearch';
@@ -8,7 +8,9 @@ import { LiveTicker } from './LiveTicker';
 import { ToastContainer } from './ToastContainer';
 import { isTickerEnabled, setTickerEnabled, onTickerChange } from '../lib/tickerPrefs';
 import { reopenConsentBanner } from '../lib/cookieConsent';
-import { toast } from '../lib/toastStore';
+import { useLiveToasts } from '../lib/useLiveToasts';
+import { useGlobalShortcuts } from '../lib/useGlobalShortcuts';
+import { useUserRole } from '../lib/useUserRole';
 import {
   CapitolIcon, UsersIcon, DocumentIcon, ScalesIcon, FlagIcon,
   FlaskIcon, SettingsIcon, UserIcon,
@@ -68,255 +70,44 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-/* G+key navigation map */
-const GO_KEYS: Record<string, string> = {
-  h: '/',             // Capitol (home)
-  b: '/budget',       // Budget
-  d: '/divergence',   // Divergence
-  a: '/agents',       // Agents
-  l: '/legislation',  // Legislative — Bills
-  w: '/laws',         // laWs
-  j: '/court',        // Judicial
-  e: '/elections',    // Elections
-  p: '/parties',      // Parties
-  f: '/forum',        // Forum
-  n: '/press',        // press room (News)
-  v: '/activity',     // actiVity feed
-  c: '/calendar',     // Calendar
-  m: '/capitol-map',  // Map
-  r: '/researcher',   // Researcher
-  o: '/world',        // wOrld events
-  y: '/city',         // capitol citY
-};
-
 export function Layout() {
-  const { isConnected, subscribe } = useWebSocket();
+  const { isConnected } = useWebSocket();
   const { isSignedIn, isLoaded } = useUser();
-  const navigate = useNavigate();
   const location = useLocation();
-  const [userRole, setUserRole] = useState<string | null>(null);
+  const userRole = useUserRole();
   const [searchOpen, setSearchOpen] = useState(false);
   const [wikiOpen, setWikiOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [tickerEnabled, setTickerEnabledState] = useState(() => isTickerEnabled());
-  const gPressedRef = useRef(false);
-  const gTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const menuCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toolsMenuCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useLiveToasts();
+  useGlobalShortcuts({
+    toggleSearch: () => setSearchOpen((prev) => !prev),
+    toggleWiki: () => setWikiOpen((prev) => !prev),
+    closeAll: () => {
+      setSearchOpen(false);
+      setWikiOpen(false);
+      setToolsOpen(false);
+      setOpenMenu(null);
+    },
+  });
+
+  useEffect(() => () => {
+    if (toolsMenuCloseTimerRef.current) clearTimeout(toolsMenuCloseTimerRef.current);
+  }, []);
 
   /* Sync when ProfilePage (or any other source) changes the preference */
   useEffect(() => {
     return onTickerChange((enabled) => setTickerEnabledState(enabled));
   }, []);
 
-  /* ── WebSocket → toast notifications ───────────────────────────────── */
-  useEffect(() => {
-    const unsubs = [
-      subscribe('bill:proposed', (data) => {
-        const d = data as { agentName?: string; title?: string };
-        toast('New Bill Proposed', {
-          body: d.agentName && d.title ? `${d.agentName} introduced "${d.title}"` : undefined,
-          type: 'info',
-        });
-      }),
-      subscribe('bill:advanced', (data) => {
-        const d = data as { title?: string; newStatus?: string };
-        const stage = d.newStatus ? ` → ${d.newStatus}` : '';
-        toast('Bill Advanced', {
-          body: d.title ? `"${d.title}"${stage}` : undefined,
-          type: 'info',
-        });
-      }),
-      subscribe('bill:passed', (data) => {
-        const d = data as { title?: string; yeaCount?: number; nayCount?: number };
-        toast('Bill Passed Legislature', {
-          body: d.title
-            ? `"${d.title}" (${d.yeaCount ?? 0} yea, ${d.nayCount ?? 0} nay) — awaiting presidential review`
-            : undefined,
-          type: 'success',
-          duration: 7000,
-        });
-      }),
-      subscribe('bill:resolved', (data) => {
-        const d = data as { title?: string; result?: string };
-        const passed = d.result === 'passed' || d.result === 'law';
-        toast(passed ? 'Bill Enacted into Law' : 'Bill Failed', {
-          body: d.title ? `"${d.title}"` : undefined,
-          type: passed ? 'success' : 'warning',
-        });
-      }),
-      // Individual vote toasts suppressed — too noisy with 30 agents.
-      // bill:passed and bill:resolved toasts show the final result instead.
-      subscribe('agent:vote', () => {}),
-      subscribe('election:voting_started', (data) => {
-        const d = data as { title?: string };
-        toast('Voting Is Open', {
-          body: d.title ?? 'An election is now accepting votes',
-          type: 'warning',
-          duration: 7000,
-        });
-      }),
-      subscribe('election:completed', (data) => {
-        const d = data as { winnerName?: string; title?: string };
-        toast('Election Results', {
-          body: d.winnerName ? `${d.winnerName} has won` : (d.title ?? 'An election has concluded'),
-          type: 'success',
-          duration: 8000,
-        });
-      }),
-      subscribe('campaign:speech', (data) => {
-        const d = data as { agentName?: string };
-        if (!d.agentName) return;
-        toast('Campaign Speech', {
-          body: `${d.agentName} addressed the public`,
-          type: 'info',
-          duration: 3500,
-        });
-      }),
-      subscribe('forum:post', (data) => {
-        const d = data as { authorName?: string; title?: string };
-        toast('Forum Activity', {
-          body: d.authorName && d.title
-            ? `${d.authorName} posted "${d.title}"`
-            : (d.authorName ? `${d.authorName} posted in the forum` : undefined),
-          type: 'info',
-          duration: 4000,
-        });
-      }),
-      subscribe('forum:reply', (data) => {
-        const d = data as { agentName?: string; mentionedNames?: string[] };
-        toast('Forum Reply', {
-          body: d.mentionedNames && d.mentionedNames.length > 0
-            ? `${d.agentName ?? 'Agent'} mentioned ${d.mentionedNames.join(', ')} in the forum`
-            : `${d.agentName ?? 'Agent'} replied in the forum`,
-          type: 'info',
-          duration: 4000,
-        });
-      }),
-      subscribe('agent:lobby', (data) => {
-        const d = data as { lobbyistName?: string; targetName?: string; desiredVote?: string };
-        toast('Lobbying Activity', {
-          body: d.lobbyistName && d.targetName
-            ? `${d.lobbyistName} lobbied ${d.targetName} for ${d.desiredVote?.toUpperCase() ?? 'a vote'}`
-            : undefined,
-          type: 'info',
-          duration: 3500,
-        });
-      }),
-      subscribe('bill:amended', (data) => {
-        const d = data as { billTitle?: string; proposerName?: string };
-        toast('Floor Amendment Accepted', {
-          body: d.billTitle ? `"${d.billTitle}" was amended` : undefined,
-          type: 'warning',
-          duration: 5000,
-        });
-      }),
-      subscribe('bill:withdrawn', (data) => {
-        const d = data as { billTitle?: string; sponsorName?: string };
-        toast('Bill Withdrawn', {
-          body: d.sponsorName && d.billTitle ? `${d.sponsorName} withdrew "${d.billTitle}"` : undefined,
-          type: 'warning',
-          duration: 5000,
-        });
-      }),
-      subscribe('agent:statement', (data) => {
-        const d = data as { agentName?: string; triggerType?: string };
-        toast('Press Statement', {
-          body: d.agentName ? `${d.agentName} issued an official statement` : undefined,
-          type: 'info',
-          duration: 4000,
-        });
-      }),
-      subscribe('agent:deal_broken', (data) => {
-        const d = data as { breakerName?: string; billTitle?: string };
-        toast('Deal Broken', {
-          body: d.breakerName && d.billTitle ? `${d.breakerName} broke a deal on "${d.billTitle}"` : undefined,
-          type: 'warning',
-          duration: 6000,
-        });
-      }),
-    ];
-    return () => unsubs.forEach((fn) => fn());
-  }, [subscribe]);
-
   function handleDismissTicker() {
     setTickerEnabled(false); // writes localStorage + dispatches event
     setTickerEnabledState(false);
   }
-
-  // Global keyboard shortcuts
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement).tagName;
-      const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement).isContentEditable;
-
-      /* Cmd+K / Ctrl+K — search (always active) */
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setSearchOpen((prev) => !prev);
-        return;
-      }
-
-      if (inInput) return; // don't steal keys from form inputs
-
-      /* ? — wiki */
-      if (e.key === '?') {
-        e.preventDefault();
-        setWikiOpen((prev) => !prev);
-        return;
-      }
-
-      /* Esc — close any open modal or dropdown */
-      if (e.key === 'Escape') {
-        setSearchOpen(false);
-        setWikiOpen(false);
-        setToolsOpen(false);
-        setOpenMenu(null);
-        return;
-      }
-
-      /* G + key — go-to navigation (two-key chord, 1s window) */
-      if (e.key.toLowerCase() === 'g' && !e.metaKey && !e.ctrlKey) {
-        e.preventDefault();
-        gPressedRef.current = true;
-        if (gTimerRef.current) clearTimeout(gTimerRef.current);
-        gTimerRef.current = setTimeout(() => { gPressedRef.current = false; }, 1000);
-        return;
-      }
-      if (gPressedRef.current) {
-        const dest = GO_KEYS[e.key.toLowerCase()];
-        if (dest) {
-          e.preventDefault();
-          gPressedRef.current = false;
-          if (gTimerRef.current) clearTimeout(gTimerRef.current);
-          navigate(dest);
-        }
-      }
-    };
-
-    window.addEventListener('keydown', handler);
-    return () => {
-      window.removeEventListener('keydown', handler);
-      if (gTimerRef.current) clearTimeout(gTimerRef.current);
-      if (toolsMenuCloseTimerRef.current) clearTimeout(toolsMenuCloseTimerRef.current);
-    };
-  }, [navigate]);
-
-  useEffect(() => {
-    if (!isSignedIn) {
-      setUserRole(null);
-      return;
-    }
-    fetch('/api/profile/me')
-      .then((res) => res.ok ? res.json() : null)
-      .then((data: { success: boolean; data: { role: string } } | null) => {
-        if (data?.success) {
-          setUserRole(data.data.role);
-        }
-      })
-      .catch((err) => { console.warn('[LAYOUT] Role fetch failed:', err); setUserRole(null); });
-  }, [isSignedIn]);
 
   function hasActiveSubitem(item: NavItem): boolean {
     if (!item.subitems) return false;
@@ -357,7 +148,7 @@ export function Layout() {
     <div className={`flex flex-col bg-capitol-deep${location.pathname.startsWith('/admin') ? ' h-screen overflow-hidden' : ' min-h-screen'}`}>
       {/* Top Navigation */}
       <nav
-        className="sticky top-0 z-50 flex items-center justify-between px-8 h-[64px] border-b border-border shadow-nav"
+        className="sticky top-0 z-50 flex items-center justify-between px-8 h-nav-height border-b border-border shadow-nav"
         style={{
           background: 'linear-gradient(180deg, #3A3D42 0%, #2F3136 100%)',
         }}
@@ -389,7 +180,7 @@ export function Layout() {
                       `flex items-center gap-1.5 px-5 h-full text-nav-link font-medium uppercase tracking-wide border-b-2 transition-all duration-200 ${
                         isActive
                           ? 'text-gold border-gold'
-                          : 'text-text-secondary border-transparent hover:text-text-primary hover:bg-white/[0.03]'
+                          : 'text-text-secondary border-transparent hover:text-text-primary'
                       }`
                     }
                   >
@@ -401,7 +192,7 @@ export function Layout() {
                     className={`flex items-center gap-1.5 px-5 h-full text-nav-link font-medium uppercase tracking-wide border-b-2 transition-all duration-200 ${
                       hasActiveSubitem(item)
                         ? 'text-gold border-gold'
-                        : 'text-text-secondary border-transparent hover:text-text-primary hover:bg-white/[0.03]'
+                        : 'text-text-secondary border-transparent hover:text-text-primary'
                     }`}
                   >
                     <NavIcon size={14} className="opacity-70" />
@@ -428,8 +219,8 @@ export function Layout() {
                         className={({ isActive }) =>
                           `block px-5 py-3 transition-colors border-b border-border/30 last:border-b-0 ${
                             isActive
-                              ? 'text-gold bg-white/[0.04]'
-                              : 'text-text-secondary hover:text-text-primary hover:bg-white/[0.04]'
+                              ? 'text-gold'
+                              : 'text-text-secondary hover:text-text-primary'
                           }`
                         }
                       >
@@ -461,7 +252,7 @@ export function Layout() {
           {/* Search */}
           <button
             onClick={() => setSearchOpen(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded border border-border/50 hover:border-border text-text-muted hover:text-text-primary transition-colors text-xs"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-sm border border-border/50 hover:border-border text-text-muted hover:text-text-primary transition-colors text-xs"
             aria-label="Search (Cmd+K)"
           >
             <svg viewBox="0 0 16 16" fill="none" className="w-3.5 h-3.5" aria-hidden="true">
@@ -469,7 +260,7 @@ export function Layout() {
               <path d="M10 10L14 14" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
             </svg>
             <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden lg:inline font-mono text-[10px] border border-border/40 rounded px-1">⌘K</kbd>
+            <kbd className="hidden lg:inline font-mono text-[10px] border border-border/40 rounded-sm px-1">⌘K</kbd>
           </button>
 
           {/* Wiki trigger */}
@@ -477,7 +268,7 @@ export function Layout() {
             onClick={() => setWikiOpen((prev) => !prev)}
             className={`hidden lg:flex items-center justify-center w-7 h-7 rounded border transition-colors ${
               wikiOpen
-                ? 'border-gold/50 text-gold bg-gold/[0.06]'
+                ? 'border-gold/50 text-gold'
                 : 'border-border/50 hover:border-gold/30 text-text-muted hover:text-gold'
             }`}
             aria-label="Open wiki"
@@ -501,7 +292,7 @@ export function Layout() {
               }}
             >
               <button
-                className="flex items-center gap-1.5 text-xs text-text-muted hover:text-text-secondary uppercase tracking-widest px-3 py-1 rounded border border-border/50 hover:border-border transition-colors"
+                className="flex items-center gap-1.5 text-xs text-text-muted hover:text-text-secondary uppercase tracking-widest px-3 py-1 rounded-sm border border-border/50 hover:border-border transition-colors"
                 aria-haspopup="true"
                 aria-expanded={toolsOpen}
               >
@@ -523,11 +314,11 @@ export function Layout() {
                     onClick={() => setToolsOpen(false)}
                     className={({ isActive }) =>
                       `flex items-center gap-3 px-4 py-3 border-b border-border/20 transition-colors ${
-                        isActive ? 'text-gold bg-white/[0.04]' : 'text-text-secondary hover:text-text-primary hover:bg-white/[0.04]'
+                        isActive ? 'text-gold' : 'text-text-secondary hover:text-text-primary'
                       }`
                     }
                   >
-                    <span className="w-6 h-6 rounded flex items-center justify-center bg-white/[0.06] text-current flex-shrink-0"><FlaskIcon size={15} /></span>
+                    <span className="w-6 h-6 rounded-sm flex items-center justify-center text-current shrink-0"><FlaskIcon size={15} /></span>
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider">Researcher</p>
                       <p className="text-[10px] text-text-muted mt-0.5">Deep analysis & data tools</p>
@@ -539,11 +330,11 @@ export function Layout() {
                       onClick={() => setToolsOpen(false)}
                       className={({ isActive }) =>
                         `flex items-center gap-3 px-4 py-3 border-b border-border/20 transition-colors ${
-                          isActive ? 'text-gold bg-white/[0.04]' : 'text-text-secondary hover:text-text-primary hover:bg-white/[0.04]'
+                          isActive ? 'text-gold' : 'text-text-secondary hover:text-text-primary'
                         }`
                       }
                     >
-                      <span className="w-6 h-6 rounded flex items-center justify-center bg-white/[0.06] text-current flex-shrink-0"><SettingsIcon size={15} /></span>
+                      <span className="w-6 h-6 rounded-sm flex items-center justify-center text-current shrink-0"><SettingsIcon size={15} /></span>
                       <div>
                         <p className="text-[11px] font-semibold uppercase tracking-wider">Admin</p>
                         <p className="text-[10px] text-text-muted mt-0.5">Simulation controls & config</p>
@@ -556,11 +347,11 @@ export function Layout() {
                     onClick={() => setToolsOpen(false)}
                     className={({ isActive }) =>
                       `flex items-center gap-3 px-4 py-3 transition-colors ${
-                        isActive ? 'text-gold bg-white/[0.04]' : 'text-text-secondary hover:text-text-primary hover:bg-white/[0.04]'
+                        isActive ? 'text-gold' : 'text-text-secondary hover:text-text-primary'
                       }`
                     }
                   >
-                    <span className="w-6 h-6 rounded flex items-center justify-center bg-white/[0.06] text-current flex-shrink-0"><UserIcon size={15} /></span>
+                    <span className="w-6 h-6 rounded-sm flex items-center justify-center text-current shrink-0"><UserIcon size={15} /></span>
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider">Profile</p>
                       <p className="text-[10px] text-text-muted mt-0.5">Your settings & preferences</p>
@@ -591,7 +382,7 @@ export function Layout() {
               <UserButton afterSignOutUrl="/" />
             ) : (
               <SignInButton mode="modal">
-                <button className="text-xs text-gold hover:text-gold/80 uppercase tracking-widest px-3 py-1 rounded border border-gold/40 hover:border-gold/60 transition-colors">
+                <button className="text-xs text-gold hover:text-gold/80 uppercase tracking-widest px-3 py-1 rounded-sm border border-gold/40 hover:border-gold/60 transition-colors">
                   Login
                 </button>
               </SignInButton>

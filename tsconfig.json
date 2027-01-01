@@ -17,6 +17,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "baseUrl": ".",
     "paths": {
+      "@/*": ["src/web/*"],
       "@modules/*": ["src/modules/*"],
       "@core/*": ["src/core/*"],
       "@shared/*": ["src/core/shared/*"],

@@ -90,7 +90,7 @@ function AgentSeat({ agent, seat, bubble, onClick }: AgentSeatProps) {
       </motion.div>
 
       {/* Name label on hover */}
-      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-1.5 py-0.5 bg-capitol-elevated border border-border rounded text-[0.55rem] text-text-primary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-30">
+      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-1.5 py-0.5 bg-capitol-elevated border border-border rounded-sm text-[0.55rem] text-text-primary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-30">
         {agent.displayName}
       </div>
     </div>
@@ -228,7 +228,7 @@ function DebugOverlay({ seats, buildingColor }: DebugOverlayProps) {
       {/* Live cursor readout */}
       {cursor && (
         <div
-          className="fixed pointer-events-none z-[100] px-2 py-1 rounded font-mono text-xs"
+          className="fixed pointer-events-none z-100 px-2 py-1 rounded-sm font-mono text-xs"
           style={{
             background: 'rgba(26,27,30,0.92)',
             border: '1px solid rgba(201,185,155,0.4)',
@@ -248,7 +248,7 @@ function DebugOverlay({ seats, buildingColor }: DebugOverlayProps) {
       {/* Copied confirmation */}
       {copied && (
         <div
-          className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded font-mono text-xs z-[101]"
+          className="absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-sm font-mono text-xs z-101"
           style={{
             background: 'rgba(26,27,30,0.95)',
             border: '1px solid rgba(201,185,155,0.6)',
@@ -261,7 +261,7 @@ function DebugOverlay({ seats, buildingColor }: DebugOverlayProps) {
 
       {/* Debug mode badge */}
       <div
-        className="absolute bottom-4 right-4 px-2 py-1 rounded font-mono text-[0.55rem] pointer-events-none"
+        className="absolute bottom-4 right-4 px-2 py-1 rounded-sm font-mono text-[0.55rem] pointer-events-none"
         style={{
           background: 'rgba(139,58,58,0.85)',
           border: '1px solid rgba(139,58,58,0.6)',
@@ -322,7 +322,7 @@ export function BuildingInteriorPage() {
   return (
     <div className="flex flex-col h-[calc(100vh-64px)] bg-capitol-deep overflow-hidden">
       {/* Header */}
-      <div className="flex items-center gap-3 px-4 py-2.5 bg-capitol-card border-b border-border z-30 flex-shrink-0">
+      <div className="flex items-center gap-3 px-4 py-2.5 bg-capitol-card border-b border-border z-30 shrink-0">
         <button
           className="btn-secondary text-xs flex items-center gap-1.5"
           onClick={() => navigate('/capitol-map')}
@@ -334,9 +334,9 @@ export function BuildingInteriorPage() {
           Map
         </button>
 
-        <div className="h-4 w-px bg-border flex-shrink-0" />
+        <div className="h-4 w-px bg-border shrink-0" />
 
-        <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: building.color }} />
+        <div className="w-2 h-2 rounded-full shrink-0" style={{ background: building.color }} />
         <span className="font-serif text-sm text-stone">{building.name}</span>
         <span className="badge-committee">{building.type}</span>
 
@@ -345,7 +345,7 @@ export function BuildingInteriorPage() {
             type="button"
             title="Toggle seat debug overlay"
             onClick={() => setIsDebug((d) => !d)}
-            className="w-7 h-7 rounded flex items-center justify-center text-sm transition-colors"
+            className="w-7 h-7 rounded-sm flex items-center justify-center text-sm transition-colors"
             style={{
               background: isDebug ? 'rgba(139,58,58,0.5)' : 'rgba(201,185,155,0.08)',
               border: `1px solid ${isDebug ? 'rgba(139,58,58,0.7)' : 'rgba(201,185,155,0.2)'}`,

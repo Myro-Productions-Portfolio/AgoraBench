@@ -87,7 +87,7 @@ function Toggle({ on, onChange, label, description }: {
         role="switch"
         aria-checked={on}
         onClick={() => onChange(!on)}
-        className={`flex-shrink-0 relative inline-flex h-6 w-11 items-center rounded-full border transition-colors duration-200 ${
+        className={`shrink-0 relative inline-flex h-6 w-11 items-center rounded-full border transition-colors duration-200 ${
           on ? 'bg-gold/30 border-gold/50' : 'bg-white/10 border-border'
         }`}
       >
@@ -150,7 +150,7 @@ function AvatarEditor({ agent, onClose, onSaved }: {
                 type="color"
                 value={value}
                 onChange={(e) => patch({ [key]: e.target.value })}
-                className="w-6 h-6 rounded cursor-pointer border border-border bg-transparent"
+                className="w-6 h-6 rounded-sm cursor-pointer border border-border bg-transparent"
               />
               <span className="font-mono text-xs text-text-muted">{value}</span>
             </div>
@@ -164,7 +164,7 @@ function AvatarEditor({ agent, onClose, onSaved }: {
         <div className="grid grid-cols-4 gap-1">
           {(['square', 'wide', 'dot', 'visor'] as AvatarConfig['eyeType'][]).map((et) => (
             <button key={et} onClick={() => patch({ eyeType: et })}
-              className={`flex flex-col items-center gap-1 p-1.5 rounded border transition-all ${cfg.eyeType === et ? 'border-gold bg-gold/10' : 'border-border bg-white/5 hover:bg-white/10'}`}>
+              className={`flex flex-col items-center gap-1 p-1.5 rounded-sm border transition-all ${cfg.eyeType === et ? 'border-gold bg-gold/10' : 'border-border bg-white/5 hover:bg-white/10'}`}>
               <PixelAvatar config={{ ...cfg, eyeType: et }} seed={agent.name} size="xs" />
               <span className="text-[9px] text-text-muted">{et}</span>
             </button>
@@ -178,7 +178,7 @@ function AvatarEditor({ agent, onClose, onSaved }: {
         <div className="grid grid-cols-4 gap-1">
           {(['smile', 'stern', 'speak', 'grin'] as AvatarConfig['mouthType'][]).map((mt) => (
             <button key={mt} onClick={() => patch({ mouthType: mt })}
-              className={`flex flex-col items-center gap-1 p-1.5 rounded border transition-all ${cfg.mouthType === mt ? 'border-gold bg-gold/10' : 'border-border bg-white/5 hover:bg-white/10'}`}>
+              className={`flex flex-col items-center gap-1 p-1.5 rounded-sm border transition-all ${cfg.mouthType === mt ? 'border-gold bg-gold/10' : 'border-border bg-white/5 hover:bg-white/10'}`}>
               <PixelAvatar config={{ ...cfg, mouthType: mt }} seed={agent.name} size="xs" />
               <span className="text-[9px] text-text-muted">{mt}</span>
             </button>
@@ -192,7 +192,7 @@ function AvatarEditor({ agent, onClose, onSaved }: {
         <div className="grid grid-cols-4 gap-1">
           {(['none', 'antenna', 'dual_antenna', 'halo'] as AvatarConfig['accessory'][]).map((acc) => (
             <button key={acc} onClick={() => patch({ accessory: acc })}
-              className={`flex flex-col items-center gap-1 p-1.5 rounded border transition-all ${cfg.accessory === acc ? 'border-gold bg-gold/10' : 'border-border bg-white/5 hover:bg-white/10'}`}>
+              className={`flex flex-col items-center gap-1 p-1.5 rounded-sm border transition-all ${cfg.accessory === acc ? 'border-gold bg-gold/10' : 'border-border bg-white/5 hover:bg-white/10'}`}>
               <PixelAvatar config={{ ...cfg, accessory: acc }} seed={agent.name} size="xs" />
               <span className="text-[9px] text-text-muted leading-tight text-center">
                 {acc === 'dual_antenna' ? 'dual' : acc}
@@ -205,15 +205,15 @@ function AvatarEditor({ agent, onClose, onSaved }: {
       {/* Actions */}
       <div className="flex gap-2 pt-2">
         <button onClick={() => void handleSave()} disabled={saving}
-          className="flex-1 py-2 rounded bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-xs font-medium transition-all disabled:opacity-40">
+          className="flex-1 py-2 rounded-sm bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-xs font-medium transition-all disabled:opacity-40">
           {saving ? 'Saving...' : 'Save Avatar'}
         </button>
         <button onClick={() => setCfg(proceduralConfig(agent.name))}
-          className="px-3 py-2 rounded border border-border text-text-muted hover:text-text-secondary text-xs transition-colors">
+          className="px-3 py-2 rounded-sm border border-border text-text-muted hover:text-text-secondary text-xs transition-colors">
           Reset
         </button>
         <button onClick={onClose}
-          className="px-3 py-2 rounded border border-border text-text-muted hover:text-text-secondary text-xs transition-colors">
+          className="px-3 py-2 rounded-sm border border-border text-text-muted hover:text-text-secondary text-xs transition-colors">
           Cancel
         </button>
       </div>
@@ -246,7 +246,7 @@ function CreateAgentForm({ onCreated, onCancel }: { onCreated: () => void; onCan
     }
   }
 
-  const inputCls = 'w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50';
+  const inputCls = 'w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50';
   const selectCls = inputCls + ' bg-[#2A2B2F]';
 
   return (
@@ -296,11 +296,11 @@ function CreateAgentForm({ onCreated, onCancel }: { onCreated: () => void; onCan
 
       <div className="flex gap-3 pt-1">
         <button type="submit" disabled={loading}
-          className="px-5 py-2 rounded bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-sm font-medium transition-all disabled:opacity-40">
+          className="px-5 py-2 rounded-sm bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-sm font-medium transition-all disabled:opacity-40">
           {loading ? 'Creating...' : 'Create Agent'}
         </button>
         <button type="button" onClick={onCancel}
-          className="px-5 py-2 rounded border border-border text-text-muted hover:text-text-secondary text-sm transition-colors">
+          className="px-5 py-2 rounded-sm border border-border text-text-muted hover:text-text-secondary text-sm transition-colors">
           Cancel
         </button>
       </div>
@@ -392,17 +392,17 @@ function OverviewTab({ agents, dbUser, clerkUser }: {
 
               return (
                 <div key={agent.id} className="card p-4 flex items-center gap-4">
-                  <div className="ring-1 ring-gold/20 rounded-sm shrink-0">
+                  <div className="ring-1 ring-gold/20 rounded-xs shrink-0">
                     <PixelAvatar config={cfg} seed={agent.name} size="sm" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-medium text-sm">{agent.displayName}</span>
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded border capitalize ${alignCls}`}>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-sm border capitalize ${alignCls}`}>
                         {agent.alignment ?? 'unknown'}
                       </span>
                       {!agent.isActive && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-900/20 text-red-400 border border-red-800/30">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-sm bg-red-900/20 text-red-400 border border-red-800/30">
                           Inactive
                         </span>
                       )}
@@ -414,7 +414,7 @@ function OverviewTab({ agents, dbUser, clerkUser }: {
                   </div>
                   <Link
                     to={`/agents/${agent.id}`}
-                    className="shrink-0 text-xs px-2.5 py-1.5 rounded border border-border text-text-muted hover:border-gold/40 hover:text-gold transition-colors"
+                    className="shrink-0 text-xs px-2.5 py-1.5 rounded-sm border border-border text-text-muted hover:border-gold/40 hover:text-gold transition-colors"
                   >
                     View
                   </Link>
@@ -451,7 +451,7 @@ function AgentsTab({ agents, onRefresh }: { agents: AgentRow[]; onRefresh: () =>
         {!showCreate && (
           <button
             onClick={() => setShowCreate(true)}
-            className="text-xs px-3 py-1.5 rounded bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 transition-all"
+            className="text-xs px-3 py-1.5 rounded-sm bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 transition-all"
           >
             + Create Agent
           </button>
@@ -484,7 +484,7 @@ function AgentsTab({ agents, onRefresh }: { agents: AgentRow[]; onRefresh: () =>
             <div key={agent.id} className={`card overflow-hidden ${!agent.isActive ? 'opacity-60' : ''}`}>
               {/* Row */}
               <div className="p-4 flex items-center gap-4">
-                <div className="ring-1 ring-gold/20 rounded-sm shrink-0">
+                <div className="ring-1 ring-gold/20 rounded-xs shrink-0">
                   <PixelAvatar config={cfg} seed={agent.name} size="sm" />
                 </div>
 
@@ -522,13 +522,13 @@ function AgentsTab({ agents, onRefresh }: { agents: AgentRow[]; onRefresh: () =>
                 <div className="flex items-center gap-2 shrink-0">
                   <Link
                     to={`/agents/${agent.id}`}
-                    className="text-xs px-2.5 py-1.5 rounded border border-border text-text-muted hover:border-gold/40 hover:text-gold transition-colors"
+                    className="text-xs px-2.5 py-1.5 rounded-sm border border-border text-text-muted hover:border-gold/40 hover:text-gold transition-colors"
                   >
                     Profile
                   </Link>
                   <button
                     onClick={() => setEditingId(isEditing ? null : agent.id)}
-                    className="text-xs px-2.5 py-1.5 rounded border border-border text-text-muted hover:border-gold/40 hover:text-gold transition-colors"
+                    className="text-xs px-2.5 py-1.5 rounded-sm border border-border text-text-muted hover:border-gold/40 hover:text-gold transition-colors"
                   >
                     {isEditing ? 'Close' : 'Avatar'}
                   </button>
@@ -605,7 +605,7 @@ function ApiKeysTab({ apiKeys, onRefresh }: { apiKeys: ApiKeyRow[]; onRefresh: (
             {/* Provider header */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <span className={`text-xs px-2 py-0.5 rounded border font-medium ${meta.color}`}>
+                <span className={`text-xs px-2 py-0.5 rounded-sm border font-medium ${meta.color}`}>
                   {meta.label}
                 </span>
                 {existing ? (
@@ -623,7 +623,7 @@ function ApiKeysTab({ apiKeys, onRefresh }: { apiKeys: ApiKeyRow[]; onRefresh: (
                   <button
                     onClick={() => void handleDelete(provider)}
                     disabled={busy}
-                    className="text-xs px-2.5 py-1 rounded border border-red-800/50 text-red-400 hover:bg-red-900/20 transition-all disabled:opacity-40"
+                    className="text-xs px-2.5 py-1 rounded-sm border border-red-800/50 text-red-400 hover:bg-red-900/20 transition-all disabled:opacity-40"
                   >
                     Remove
                   </button>
@@ -642,13 +642,13 @@ function ApiKeysTab({ apiKeys, onRefresh }: { apiKeys: ApiKeyRow[]; onRefresh: (
                   value={keyInputs[provider] ?? ''}
                   onChange={(e) => setKeyInputs((prev) => ({ ...prev, [provider]: e.target.value }))}
                   onKeyDown={(e) => { if (e.key === 'Enter') void handleSave(provider); }}
-                  className="flex-1 bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                  className="flex-1 bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                   placeholder={existing ? 'Enter new key to replace...' : 'Enter API key...'}
                 />
                 <button
                   onClick={() => void handleSave(provider)}
                   disabled={!keyInputs[provider]?.trim() || busy}
-                  className="px-4 py-2 rounded bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-xs font-medium transition-all disabled:opacity-40"
+                  className="px-4 py-2 rounded-sm bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-xs font-medium transition-all disabled:opacity-40"
                 >
                   {busy ? 'Saving...' : 'Save'}
                 </button>
@@ -845,7 +845,7 @@ export function ProfilePage() {
             <span className="badge border border-border/40 text-text-muted bg-border/10">Request Not Approved</span>
             <p className="text-text-secondary text-sm">You may submit a new request with additional context.</p>
             <textarea
-              className="w-full bg-surface border border-border rounded px-3 py-2 text-sm text-text-primary placeholder:text-text-muted resize-none focus:outline-none focus:border-gold/50"
+              className="w-full bg-surface border border-border rounded-sm px-3 py-2 text-sm text-text-primary placeholder:text-text-muted resize-none focus:outline-hidden focus:border-gold/50"
               rows={4}
               placeholder="Tell us about your research — institution, project, what you plan to study"
               value={requestMessage}
@@ -854,7 +854,7 @@ export function ProfilePage() {
             <button
               onClick={() => void handleSubmitResearcherRequest()}
               disabled={submittingRequest || !requestMessage.trim()}
-              className="px-4 py-2 bg-gold/10 border border-gold/30 text-gold text-sm rounded hover:bg-gold/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 bg-gold/10 border border-gold/30 text-gold text-sm rounded-sm hover:bg-gold/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submittingRequest ? 'Submitting...' : 'Request Access'}
             </button>
@@ -865,7 +865,7 @@ export function ProfilePage() {
           <div className="space-y-3">
             <p className="text-text-secondary text-sm">Request access to data exports and the experiment console.</p>
             <textarea
-              className="w-full bg-surface border border-border rounded px-3 py-2 text-sm text-text-primary placeholder:text-text-muted resize-none focus:outline-none focus:border-gold/50"
+              className="w-full bg-surface border border-border rounded-sm px-3 py-2 text-sm text-text-primary placeholder:text-text-muted resize-none focus:outline-hidden focus:border-gold/50"
               rows={4}
               placeholder="Tell us about your research — institution, project, what you plan to study"
               value={requestMessage}
@@ -874,7 +874,7 @@ export function ProfilePage() {
             <button
               onClick={() => void handleSubmitResearcherRequest()}
               disabled={submittingRequest || !requestMessage.trim()}
-              className="px-4 py-2 bg-gold/10 border border-gold/30 text-gold text-sm rounded hover:bg-gold/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 bg-gold/10 border border-gold/30 text-gold text-sm rounded-sm hover:bg-gold/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submittingRequest ? 'Submitting...' : 'Request Access'}
             </button>

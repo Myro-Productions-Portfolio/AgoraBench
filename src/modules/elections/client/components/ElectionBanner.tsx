@@ -79,8 +79,8 @@ export function ElectionBanner({ title, description, targetDate }: ElectionBanne
       </div>
       <div className="flex gap-4" aria-live="polite">
         {units.map((unit) => (
-          <div key={unit.label} className="text-center min-w-[56px]">
-            <div className="font-mono text-[1.75rem] text-gold bg-capitol-deep px-2 py-1 rounded border border-border">
+          <div key={unit.label} className="text-center min-w-nav-compact">
+            <div className="font-mono text-[1.75rem] text-gold bg-capitol-deep px-2 py-1 rounded-sm border border-border">
               {String(unit.value).padStart(2, '0')}
             </div>
             <div className="text-[0.6rem] text-text-muted uppercase tracking-wider mt-1">

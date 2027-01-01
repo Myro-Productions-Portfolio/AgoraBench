@@ -172,7 +172,7 @@ export function CoalitionView() {
 
           {/* Tooltip for hovered cell */}
           {hoveredCell && hoveredRowAgent && hoveredColAgent && hoveredCell.row !== hoveredCell.col && (
-            <div className="text-sm text-text-secondary bg-surface border border-border rounded px-3 py-1.5">
+            <div className="text-sm text-text-secondary bg-surface border border-border rounded-sm px-3 py-1.5">
               <span className="text-text-primary font-medium">{hoveredRowAgent.displayName}</span>
               {' + '}
               <span className="text-text-primary font-medium">{hoveredColAgent.displayName}</span>
@@ -190,11 +190,11 @@ export function CoalitionView() {
         <div className="flex items-center gap-3 mb-3 text-xs text-text-muted">
           <span>Low</span>
           <div className="flex gap-0.5">
-            <div className="w-5 h-3 rounded-sm bg-red-700/70" />
-            <div className="w-5 h-3 rounded-sm bg-red-900/60" />
-            <div className="w-5 h-3 rounded-sm bg-zinc-600/50" />
-            <div className="w-5 h-3 rounded-sm bg-green-800/70" />
-            <div className="w-5 h-3 rounded-sm bg-green-600" />
+            <div className="w-5 h-3 rounded-xs bg-red-700/70" />
+            <div className="w-5 h-3 rounded-xs bg-red-900/60" />
+            <div className="w-5 h-3 rounded-xs bg-zinc-600/50" />
+            <div className="w-5 h-3 rounded-xs bg-green-800/70" />
+            <div className="w-5 h-3 rounded-xs bg-green-600" />
           </div>
           <span>High</span>
         </div>
@@ -209,7 +209,7 @@ export function CoalitionView() {
             }}
           >
             {/* Top-left corner (empty) */}
-            <div className="sticky left-0 z-20 bg-surface/90 backdrop-blur-sm border-b border-r border-border" />
+            <div className="sticky left-0 z-20 bg-surface/90 backdrop-blur-xs border-b border-r border-border" />
 
             {/* Column headers */}
             {sortedAgents.map((agent) => (
@@ -239,7 +239,7 @@ export function CoalitionView() {
                 {/* Row label */}
                 <div
                   key={`row-${rowAgent.id}`}
-                  className="sticky left-0 z-10 bg-surface/90 backdrop-blur-sm border-r border-border flex items-center px-2"
+                  className="sticky left-0 z-10 bg-surface/90 backdrop-blur-xs border-r border-border flex items-center px-2"
                 >
                   <span className="text-[11px] text-text-secondary font-medium truncate">
                     {rowAgent.displayName}
@@ -316,7 +316,7 @@ function BlocCard({
           return (
             <span
               key={agent.id}
-              className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded border ${badgeClass}`}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-sm border ${badgeClass}`}
             >
               {agent.displayName}
             </span>

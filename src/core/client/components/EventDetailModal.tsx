@@ -69,7 +69,7 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center"
+      className="fixed inset-0 z-100 flex items-center justify-center"
       style={{ backdropFilter: 'blur(4px)', background: 'rgba(26, 27, 30, 0.75)' }}
       onClick={onClose}
       role="dialog"
@@ -86,10 +86,10 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2 flex-wrap">
-                <span className={`text-xs px-2 py-0.5 rounded border font-medium ${typeColor}`}>
+                <span className={`text-xs px-2 py-0.5 rounded-sm border font-medium ${typeColor}`}>
                   {typeLabel}
                 </span>
-                <span className={`text-xs px-2 py-0.5 rounded border font-medium ${statusColor}`}>
+                <span className={`text-xs px-2 py-0.5 rounded-sm border font-medium ${statusColor}`}>
                   {event.status}
                 </span>
               </div>
@@ -97,7 +97,7 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
             </div>
             <button
               onClick={onClose}
-              className="text-text-muted hover:text-text-primary transition-colors flex-shrink-0 text-lg leading-none mt-1"
+              className="text-text-muted hover:text-text-primary transition-colors shrink-0 text-lg leading-none mt-1"
               aria-label="Close"
             >
               ×
@@ -137,7 +137,7 @@ export function EventDetailModal({ event, onClose }: EventDetailModalProps) {
 
           {/* Outcome */}
           {event.outcome && (
-            <div className="rounded border border-border/50 bg-black/20 p-3">
+            <div className="rounded-sm border border-border/50 bg-black/20 p-3">
               <div className="text-badge text-text-muted uppercase tracking-wide mb-1">Outcome</div>
               <p className="text-sm text-text-secondary leading-relaxed">{event.outcome}</p>
             </div>

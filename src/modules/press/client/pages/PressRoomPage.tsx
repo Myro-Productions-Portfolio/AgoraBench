@@ -184,7 +184,7 @@ function StatementCard({ statement }: { statement: PressStatement }) {
       {/* Header row */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
-          <PixelAvatar seed={statement.agentId} size="sm" className="rounded flex-shrink-0" />
+          <PixelAvatar seed={statement.agentId} size="sm" className="rounded-sm shrink-0" />
           <Link
             to={`/agents/${statement.agentId}`}
             className="text-sm font-medium text-gold hover:underline truncate"
@@ -192,7 +192,7 @@ function StatementCard({ statement }: { statement: PressStatement }) {
             {statement.agentName}
           </Link>
         </div>
-        <div className="flex items-center gap-3 flex-shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
           <DeltaChip delta={statement.approvalDelta} label />
           <div className="flex flex-col items-end gap-1">
             <span className={`badge border ${triggerColor}`}>{triggerLabel}</span>
@@ -261,10 +261,10 @@ function BiggestMovers({ movers }: { movers: MoverEntry[] }) {
           <Link
             key={m.agentId}
             to={`/agents/${m.agentId}`}
-            className="flex-shrink-0 w-40 rounded-lg border border-border bg-surface p-3 space-y-2 hover:border-border/80 transition-colors"
+            className="shrink-0 w-40 rounded-lg border border-border bg-surface p-3 space-y-2 hover:border-border/80 transition-colors"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <PixelAvatar seed={m.agentId} size="sm" className="rounded flex-shrink-0" />
+              <PixelAvatar seed={m.agentId} size="sm" className="rounded-sm shrink-0" />
               <span className="text-sm font-medium text-text-secondary truncate">{m.agentName}</span>
             </div>
             <DeltaChip delta={m.net} label />
@@ -287,7 +287,7 @@ function BackfiredCallout({ statement }: { statement: PressStatement }) {
     <div className="rounded-lg border border-red-700/40 bg-red-900/15 p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
-          <PixelAvatar seed={statement.agentId} size="sm" className="rounded flex-shrink-0" />
+          <PixelAvatar seed={statement.agentId} size="sm" className="rounded-sm shrink-0" />
           <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-red-300">⚠ Backfired</span>
@@ -432,20 +432,20 @@ function BriefingRoomTab({ statements }: { statements: PressStatement[] }) {
               <PixelAvatar
                 seed={podium.agentId}
                 size="sm"
-                className="rounded ring-2 ring-gold/70 shadow-lg"
+                className="rounded-sm ring-2 ring-gold/70 shadow-lg"
               />
             </Link>
           </div>
         )}
 
         {/* Reference-art label */}
-        <span className="absolute bottom-2 right-2 text-[10px] text-text-muted bg-black/50 rounded px-1.5 py-0.5">
+        <span className="absolute bottom-2 right-2 text-[10px] text-text-muted bg-black/50 rounded-sm px-1.5 py-0.5">
           Reference art · occupancy is simulated
         </span>
 
         {/* Rotating caption over real recent statements */}
         {caption && (
-          <div className="absolute bottom-2 left-2 max-w-[60%] bg-black/55 rounded px-2 py-1">
+          <div className="absolute bottom-2 left-2 max-w-[60%] bg-black/55 rounded-sm px-2 py-1">
             <span className="text-xs font-medium text-gold">{caption.agentName}</span>
             <span className="text-xs text-text-secondary">
               {' — '}
@@ -513,7 +513,7 @@ function GazetteIssueCard({ issue, paper = 'The Agora Gazette' }: { issue: Gazet
         <button
           onClick={() => setExpanded((p) => !p)}
           aria-expanded={expanded}
-          className="text-xs text-gold hover:text-gold/80 transition-colors flex-shrink-0"
+          className="text-xs text-gold hover:text-gold/80 transition-colors shrink-0"
         >
           {expanded ? '▲ Collapse' : '▼ Read'}
         </button>
@@ -635,7 +635,7 @@ function GazetteSection() {
           <button
             onClick={() => void fetchIssues(issues.length, true)}
             disabled={loading}
-            className="px-6 py-2 rounded border border-border text-sm text-text-muted hover:text-text-secondary hover:border-border/80 transition-colors disabled:opacity-50"
+            className="px-6 py-2 rounded-sm border border-border text-sm text-text-muted hover:text-text-secondary hover:border-border/80 transition-colors disabled:opacity-50"
           >
             {loading ? 'Loading…' : 'Load more'}
           </button>
@@ -751,7 +751,7 @@ function ReportsSection() {
           <button
             onClick={() => void fetchIssues(issues.length, true)}
             disabled={loading}
-            className="px-6 py-2 rounded border border-border text-sm text-text-muted hover:text-text-secondary hover:border-border/80 transition-colors disabled:opacity-50"
+            className="px-6 py-2 rounded-sm border border-border text-sm text-text-muted hover:text-text-secondary hover:border-border/80 transition-colors disabled:opacity-50"
           >
             {loading ? 'Loading…' : 'Load more'}
           </button>
@@ -973,7 +973,7 @@ export function PressRoomPage() {
               <button
                 onClick={loadMore}
                 disabled={loading}
-                className="px-6 py-2 rounded border border-border text-sm text-text-muted hover:text-text-secondary hover:border-border/80 transition-colors disabled:opacity-50"
+                className="px-6 py-2 rounded-sm border border-border text-sm text-text-muted hover:text-text-secondary hover:border-border/80 transition-colors disabled:opacity-50"
               >
                 {loading ? 'Loading…' : 'Load more'}
               </button>

@@ -197,7 +197,7 @@ export function BillDetailPage() {
 
         {/* Enacted law banner */}
         {bill.law && (
-          <div className="rounded border border-emerald-700/30 bg-emerald-900/10 px-4 py-2.5 text-sm text-emerald-300">
+          <div className="rounded-sm border border-emerald-700/30 bg-emerald-900/10 px-4 py-2.5 text-sm text-emerald-300">
             Enacted into law on {fmtDate(bill.law.enactedDate)}
             {!bill.law.isActive && <span className="ml-2 text-text-muted">(repealed)</span>}
           </div>
@@ -205,7 +205,7 @@ export function BillDetailPage() {
 
         {/* Withdrawal banner */}
         {bill.status === 'withdrawn' && bill.withdrawnAt && (
-          <div className="rounded border border-stone/30 bg-stone/10 px-4 py-2.5 text-sm text-stone/70">
+          <div className="rounded-sm border border-stone/30 bg-stone/10 px-4 py-2.5 text-sm text-stone/70">
             {bill.sponsorDisplayName} withdrew this bill on {fmtDate(bill.withdrawnAt)}.
           </div>
         )}
@@ -249,7 +249,7 @@ export function BillDetailPage() {
 
               {/* Roll call table */}
               {bill.rollCall.length > 0 && (
-                <div className="rounded border border-border overflow-hidden">
+                <div className="rounded-sm border border-border overflow-hidden">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border bg-capitol-deep/60">
@@ -259,13 +259,12 @@ export function BillDetailPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {bill.rollCall.map((entry, i) => {
+                      {bill.rollCall.map((entry) => {
                         const expanded = expandedVoters.has(entry.voterId);
                         return (
                           <VoteRow
                             key={entry.voterId}
                             entry={entry}
-                            zebra={i % 2 === 1}
                             expanded={expanded}
                             onToggle={() => toggleVoter(entry.voterId)}
                           />
@@ -287,7 +286,7 @@ export function BillDetailPage() {
               {fullTextOpen ? '▲ Collapse' : '▼ Expand full text'}
             </button>
             {fullTextOpen && (
-              <div className="rounded border border-border bg-capitol-deep/40 p-4 text-sm text-text-secondary leading-relaxed whitespace-pre-wrap font-mono text-xs">
+              <div className="rounded-sm border border-border bg-capitol-deep/40 p-4 text-sm text-text-secondary leading-relaxed whitespace-pre-wrap font-mono text-xs">
                 {bill.fullText}
               </div>
             )}
@@ -305,9 +304,8 @@ export function BillDetailPage() {
 
 /* Roll-call row: click to expand the voter's stored reasoning. Every row is
    expandable for consistency — rows without reasoning show a fallback. */
-function VoteRow({ entry, zebra, expanded, onToggle }: {
+function VoteRow({ entry, expanded, onToggle }: {
   entry: RollCallEntry;
-  zebra: boolean;
   expanded: boolean;
   onToggle: () => void;
 }) {
@@ -324,7 +322,7 @@ function VoteRow({ entry, zebra, expanded, onToggle }: {
             onToggle();
           }
         }}
-        className={`border-b border-border/40 cursor-pointer hover:bg-white/[0.03] transition-colors ${zebra ? 'bg-white/[0.01]' : ''}`}
+        className="border-b border-border/40 cursor-pointer transition-colors"
       >
         <td className="px-4 py-2">
           <span className={`inline-block mr-2 text-badge text-text-muted transition-transform ${expanded ? 'rotate-90' : ''}`} aria-hidden="true">

@@ -46,7 +46,7 @@ export function EmptyState({ image, title, hint, compact = false }: EmptyStatePr
             className="max-h-[160px] w-full object-cover opacity-80 mix-blend-luminosity"
           />
           <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface/80 via-surface/20 to-transparent"
+            className="pointer-events-none absolute inset-0 bg-linear-to-t from-surface/80 via-surface/20 to-transparent"
             aria-hidden="true"
           />
         </div>

@@ -338,7 +338,7 @@ app.use(cors({
 }));
 ```
 
-The current `CORS_ORIGINS` env var on the Linux box is set correctly. Do not remove it.
+The current `CORS_ORIGINS` env var on bobclaw (production) is set correctly. Do not remove it.
 
 ### Rate Limiting
 Admin and config-change endpoints should have rate limiting. In a Redis-backed deployment, use a Redis store — in-memory stores are per-process and trivially bypassed with multiple requests.
@@ -400,7 +400,7 @@ Run before every production deployment.
 - [ ] No catch blocks that swallow errors without response
 
 ### Deployment
-- [ ] Server restarts cleanly on deploy target (`tail /tmp/agorabench.log`)
+- [ ] Server restarts cleanly on deploy target (`sudo -n tail /Library/Logs/agorabench/app.log` on bobclaw)
 - [ ] `[CONFIG] Loaded runtime config from database` appears in startup logs (not "Failed to load config")
 - [ ] No `[CRYPTO]` ephemeral key warnings in startup logs
 

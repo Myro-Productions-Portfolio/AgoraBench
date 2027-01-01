@@ -204,7 +204,7 @@ export function LegislationPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search bills by title or summary..."
-          className="w-full md:w-96 px-4 py-2 rounded border border-border bg-black/20 text-text-primary placeholder:text-text-muted text-sm focus:outline-none focus:border-gold/60 transition-colors"
+          className="w-full md:w-96 px-4 py-2 rounded-sm border border-border bg-black/20 text-text-primary placeholder:text-text-muted text-sm focus:outline-hidden focus:border-gold/60 transition-colors"
         />
       </div>
 
@@ -230,12 +230,12 @@ export function LegislationPage() {
               {/* Extra badges for new statuses and amendment type */}
               <div className="flex gap-2 flex-wrap">
                 {(bill.status === 'tabled' || bill.status === 'presidential_veto' || bill.status === 'withdrawn' || bill.status === 'expired') && (
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${getStatusColor(bill.status)}`}>
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium ${getStatusColor(bill.status)}`}>
                     {getStatusLabel(bill.status)}
                   </span>
                 )}
                 {bill.billType === 'amendment' && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium text-amber-400 bg-amber-400/10">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium text-amber-400 bg-amber-400/10">
                     Amendment Bill
                   </span>
                 )}
@@ -278,7 +278,7 @@ export function LegislationPage() {
               const isOpen = !closedCommittees.has(committee);
               const committeeItems = lawsByCommittee[committee];
               return (
-                <div key={committee} className="rounded border border-border overflow-hidden">
+                <div key={committee} className="rounded-sm border border-border overflow-hidden">
                   {/* Accordion header */}
                   <button
                     className="w-full flex items-center justify-between px-5 py-3 bg-black/20 hover:bg-black/30 transition-colors text-left"
@@ -330,7 +330,7 @@ export function LegislationPage() {
                             {isExpanded && (
                               <div className="mt-4 border-t border-border pt-4" onClick={(e) => e.stopPropagation()}>
                                 <div className="text-xs text-text-muted uppercase tracking-wide mb-1.5">Full Text</div>
-                                <pre className="text-xs text-text-secondary font-mono bg-black/20 rounded border border-border p-3 overflow-y-auto max-h-[200px] whitespace-pre-wrap leading-relaxed">
+                                <pre className="text-xs text-text-secondary font-mono bg-black/20 rounded-sm border border-border p-3 overflow-y-auto max-h-[200px] whitespace-pre-wrap leading-relaxed">
                                   {law.text}
                                 </pre>
                               </div>

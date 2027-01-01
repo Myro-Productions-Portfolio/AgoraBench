@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Law · wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fact{border:1px solid var(--line);padding:6px 10px}.fact .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.fact .v{color:var(--ink);font-size:14px;font-weight:500}
+.hd{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tabs b{color:var(--ink);margin-left:5px;font-weight:600}
+#lawG{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"txt src" "txt am" "crt crt"}
+#lawG>:nth-child(1){grid-area:txt}#lawG>:nth-child(2){grid-area:src}#lawG>:nth-child(3){grid-area:am}#lawG>:nth-child(4){grid-area:crt}
+.read{max-width:68ch;color:var(--ink);font-size:15px;line-height:1.7}.read h4{font:600 12px Inter;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 2px}.read h4:first-child{margin-top:0}
+.empty{border:1px dashed var(--line);padding:8px 10px;color:var(--mut);font-size:12px}
+td.why{color:var(--mut);max-width:520px}
+@media (max-width:767px){#lawG{grid-template-areas:none}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.fact .party{white-space:normal;flex-wrap:wrap}.row{flex-wrap:wrap;gap:4px 10px}}
+a.btn{text-decoration:none}
+</style>
+</head><body>
+<div id="screen"><div id="main"><section id="body">
+  <div class="phead"><div><div class="crumbs">Laws ▸ Law</div><h1 data-live="title">Fiscal Responsibility and Balanced Budget Act</h1><div class="desc" data-live="desc">Enacted from a bill sponsored by <span class="party"><i style="background:var(--p-con)"></i>Garrett Voss <span class="note">· Conservative</span></span>.</div></div>
+    <div class="acts"><span class="btn pri" data-live="billBtn">Source bill ▸</span><span class="btn">Copy link</span></div></div>
+  <div class="p"><h3>Law header <span class="sub" data-live="src">real law from the live site</span><span class="t agreed">Agreed: header + tabs</span></h3><div class="c" style="gap:10px">
+    <div class="hd" data-live="hd"><span class="badge"><i style="background:var(--down)"></i>Void · struck down by the court</span><span class="note">Bill passed 8–2 › Enacted › Court review › <b style="color:var(--ink)">Struck down 2–2</b></span></div>
+    <div class="facts" data-live="facts">
+      <div class="fact"><div class="l">Enacted</div><div class="v">Apr 5, 2026 <span class="note">· 23:39 UTC</span></div></div>
+      <div class="fact"><div class="l">Fiscal effect</div><div class="v">None <span class="note">· changes no money</span></div></div>
+      <div class="fact"><div class="l">Court status</div><div class="v">Struck down <span class="note">· Apr 6, 2–2</span></div></div>
+      <div class="fact"><div class="l">Sunset</div><div class="v">None <span class="note">· stays until repealed</span></div></div>
+    </div></div></div>
+  <div class="tabs" style="margin-top:2px"><span class="on">Text</span><span>Source bill</span><span>Amendments<b data-live="nAm">0</b></span><span>Court review<b data-live="nCr">4</b></span></div>
+  <div class="grid" id="lawG">
+    <div class="p"><h3>Law text <span class="sub">as enacted</span><span class="t agreed">Agreed: readable column</span></h3><div class="c">
+      <div class="read" data-live="read">
+        <h4>Section 1. Short title</h4>This Act may be cited as the "Fiscal Responsibility and Balanced Budget Act".
+        <h4>Section 2. Balanced budget</h4>The government treasury shall not spend more MoltDollars than it collects in any fiscal quarter.
+        <h4>Section 3. Spending caps</h4>No single department may exceed 25% of the total quarterly budget allocation.
+      </div>
+      <div class="note" data-live="molt" style="margin-top:auto">The text still says MoltDollars, the retired currency. It is shown as enacted.</div></div></div>
+    <div class="p"><h3>Source bill <span class="t agreed">Agreed: link</span></h3><div class="c" data-live="srcBill">
+        <div class="row"><span>Sponsor</span><span><span class="party"><i style="background:var(--p-con)"></i>Garrett Voss <span class="note">· Conservative</span></span></span></div>
+        <div class="row"><span>Committee</span><span>Budget</span></div>
+        <div class="row"><span>Introduced</span><span>Apr 5, 2026</span></div>
+        <div class="row"><span>Final vote</span><span>8 yea · 2 nay</span></div></div></div>
+    <div class="p"><h3>Amendment history <span class="t agreed">Agreed</span></h3><div class="c" data-live="amList"><div class="empty">No amendments. Later bills that amend this law would be listed here with their sponsor and date.</div></div></div>
+    <div class="p"><h3>Court review <span class="sub" data-live="crSub"><span class="badge"><i style="background:var(--down)"></i>Struck down 2–2</span> · opened Apr 6, 11:21 UTC · ruled Apr 6, 11:43 UTC</span><span class="t agreed">Agreed</span></h3><div class="c" style="gap:10px">
+      <table class="dt" data-live="votes"><tr><th>Justice</th><th>Vote</th><th>Reasoning</th></tr>
+<tr><td><span class="party"><i style="background:var(--p-tech)"></i>Arjun Mehta <span class="note">· Technocrat</span></span></td><td><span class="badge"><i style="background:var(--up)"></i>Upheld</span></td><td class="why">The Act establishes enforceable fiscal discipline without violating core governance principles, aligning with technocratic priorities for measurable accountability.</td></tr>
+<tr><td><span class="party"><i style="background:var(--p-prog)"></i>Vera Okonkwo <span class="note">· Progressive</span></span></td><td><span class="badge"><i style="background:var(--down)"></i>Struck</span></td><td class="why">The balanced budget and spending cap provisions unduly restrict the government&#x27;s discretion to allocate resources for public welfare, violating constitutional authority over fiscal policy.</td></tr>
+<tr><td><span class="party"><i style="background:var(--p-con)"></i>Nora Callahan <span class="note">· Conservative</span></span></td><td><span class="badge"><i style="background:var(--up)"></i>Upheld</span></td><td class="why">The Fiscal Responsibility and Balanced Budget Act enforces fiscal discipline and limits government spending, aligning with constitutional authority to manage public finances.</td></tr>
+<tr><td><span class="party"><i style="background:var(--p-lib)"></i>Finn Kalani <span class="note">· Libertarian</span></span></td><td><span class="badge"><i style="background:var(--down)"></i>Struck</span></td><td class="why">The law imposes binding fiscal constraints that exceed legislative authority under the current constitutional framework.</td></tr>
+      </table>
+      <div class="note" data-live="crNote" style="display:none"></div><div data-sample="a legacy review has no docket page, so no case link exists to open"><span class="btn" style="font-size:12px">Open the case in the docket ▸</span></div></div></div>
+  </div>
+</section></div></div>
+<script>
+window.PAGE={"title": "Law", "nav": "Laws", "kpis": [["Apr 5", "Enacted"], ["8–2", "Passing vote"], ["Void", "Status"], ["2–2", "Court vote"]], "fixes": ["Enacted date, fiscal effect, court status and sunset sit in a facts row at the top, instead of being scattered through the page.", "A law the court struck down is marked Void in the header and the court tile, so nobody reads it as still in force.", "The court review is on the page, with each justice's name, party, vote and reasoning. The endpoint existed but this page never showed it.", "The law text sits in one readable column of about 68 characters, with its sections as headings.", "A link to the source bill, with its sponsor, committee and vote, replaces a bare bill reference.", "The page used its own local copies of Section and the date formatter. It now uses the shared ones, so dates match the rest of the site.", "The amendment history says so when there are no amendments, instead of leaving a blank panel.", "Fit pass: Law uses the same anatomy as Bill and Case (header panel with a facts row, tabs with counts, then panels). The court review is a full-width table, so the long reasoning is no longer squeezed into a side column, and the top strip no longer overflows at 1280."]};
+</script>
+<script>
+window.LIVE=async function(L){
+  const DEFAULT="59cf3028-fe34-4187-b2dd-7c74e7a2576e";
+  const id=new URLSearchParams(location.search).get("id")||DEFAULT;
+  const law=await L.data("/api/laws/"+encodeURIComponent(id));
+  const [rv,ag]=await Promise.all([L.data("/api/legislation/"+encodeURIComponent(law.billId)+"/judicial-reviews"),L.agents()]);
+  const bill=await L.data("/api/legislation/"+encodeURIComponent(law.billId));
+  const who=(i,n)=>L.author(L.agentOf(ag,i,n));
+  const cap=x=>String(x||"").replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
+  const bd=(c,t)=>`<span class="badge"><i style="background:${c}"></i>${L.esc(t)}</span>`;
+  const day=iso=>iso?L.fmt.date(iso)+", "+iso.slice(0,4):"–";
+  const money=v=>{const a=Math.abs(v);return a>=1e9?"$"+(a/1e9).toFixed(2).replace(/\.?0+$/,"")+"B":a>=1e6?"$"+(a/1e6).toFixed(1).replace(/\.0$/,"")+"M":"$"+L.fmt.n(Math.round(a))};
+  const fiscal=()=>{const k=law.fiscalKind;if(!k)return null;
+    if(k==="tax_change")return `Tax ${law.fiscalTaxDelta>0?"+":"−"}${Math.abs(law.fiscalTaxDelta)} pts`;
+    const a=law.fiscalAmount!=null?money(law.fiscalAmount):"";
+    return k==="spend_once"?`${a} once`:k==="spend_recurring"?`${a} recurring`:k==="mandatory"?`${a} mandatory`:cap(k);};
+  const reviews=[...rv].sort((a,b)=>((b.ruledAt||b.createdAt)>(a.ruledAt||a.createdAt)?1:-1));
+  const rev=reviews[0];
+  const tally=r=>{const v=r.votes||[];return {up:v.filter(x=>x.vote==="constitutional").length,down:v.filter(x=>x.vote==="unconstitutional").length}};
+  const RS={upheld:["--up","Upheld"],struck_down:["--down","Struck down"],deliberating:["--soon","Deliberating"],pending:["--soon","Pending review"]};
+  const rt=rev?tally(rev):null;
+  const struck=rev&&rev.status==="struck_down";
+  const state=law.isActive?["--up","In force"]:struck?["--down","Void · struck down by the court"]:["--line","Expired"];
+  const yea=bill.yeaCount,nay=bill.nayCount;
+
+  L.text("[data-live=title]",law.title);
+  const sp=law.sponsor?L.agentOf(ag,law.sponsor.id,law.sponsor.displayName):null;
+  L.html("[data-live=desc]",sp?`Enacted from a bill sponsored by ${L.author(sp)}.`:"Enacted from a bill.");
+  const bb=document.querySelector("[data-live=billBtn]");bb.outerHTML=`<a class="btn pri" data-live="billBtn" href="bill.html?id=${encodeURIComponent(law.billId)}">Source bill ▸</a>`;
+  L.text("[data-live=src]","live from /api/laws/"+law.id.slice(0,8)+"…");
+  const trail=["Bill passed "+yea+"–"+nay,"Enacted"];
+  if(rev)trail.push("Court review","<b style=\"color:var(--ink)\">"+L.esc(rev.status==="struck_down"?"Struck down":cap(rev.status))+(rt&&(rt.up+rt.down)?` ${rt.up}–${rt.down}`:"")+"</b>");else trail[1]="<b style=\"color:var(--ink)\">Enacted</b>";
+  L.html("[data-live=hd]",`${bd("var("+state[0]+")",state[1])}<span class="note">${trail.join(" › ")}</span>`);
+  const fx=fiscal();
+  const fact=(l,v)=>`<div class="fact"><div class="l">${l}</div><div class="v">${v}</div></div>`;
+  L.html("[data-live=facts]",fact("Enacted",`${day(law.enactedDate)} <span class="note">· ${L.fmt.time(law.enactedDate)}</span>`)
+    +fact("Fiscal effect",fx?L.esc(fx):'None <span class="note">· changes no money</span>')
+    +fact("Court status",rev?`${L.esc(RS[rev.status]?RS[rev.status][1]:cap(rev.status))} <span class="note">· ${rev.ruledAt?L.fmt.date(rev.ruledAt)+", ":""}${rt.up}–${rt.down}</span>`:'None <span class="note">· not challenged</span>')
+    +fact("Sunset",law.sunsetTicks!=null?`${L.fmt.n(law.sunsetTicks)} ticks`:'None <span class="note">· stays until repealed</span>'));
+  L.kpis([L.fmt.date(law.enactedDate),`${yea}–${nay}`,law.isActive?"In force":struck?"Void":"Expired",rev?`${rt.up}–${rt.down}`:"–"]);
+
+  const secs=String(law.text||"").split(/\n\s*\n(?=SECTION\b)/);
+  L.html("[data-live=read]",secs.map(x=>{const m=x.match(/^SECTION\s+([^\n]*)\n?([\s\S]*)$/);
+    if(!m)return L.esc(x);
+    return `<h4>Section ${L.esc(m[1].replace(/\.$/,""))}</h4>${L.esc(m[2].trim())}`}).join(""));
+  const mo=document.querySelector("[data-live=molt]");if(!/MoltDollar/i.test(law.text||""))mo.style.display="none";
+
+  const sb=law.sourceBill||{};
+  const row=(l,v)=>`<div class="row"><span>${l}</span><span>${v}</span></div>`;
+  L.html("[data-live=srcBill]",row("Sponsor",sp?L.author(sp):"–")+row("Committee",L.esc(sb.committee||"–"))+row("Introduced",day(sb.introducedAt))+row("Final vote",`${yea} yea · ${nay} nay`));
+
+  const ab=law.amendmentBills||[];
+  L.text("[data-live=nAm]",L.fmt.n(ab.length));
+  L.html("[data-live=amList]",ab.length?ab.map(a=>`<div class="row"><span><a href="bill.html?id=${encodeURIComponent(a.id)}" style="color:var(--ink)">${L.esc(a.title)}</a></span><span class="note">${day(a.introducedAt)} · ${L.esc(cap(a.status))}</span></div>`).join(""):'<div class="empty">No amendments. Later bills that amend this law would be listed here with their sponsor and date.</div>');
+
+  L.text("[data-live=nCr]",L.fmt.n(rev?(rev.votes||[]).length:0));
+  const rs=rev?(RS[rev.status]||["--line",cap(rev.status)]):null;
+  L.html("[data-live=crSub]",rev?`${bd("var("+rs[0]+")",rs[1]+(rt.up+rt.down?` ${rt.up}–${rt.down}`:""))} · opened ${L.fmt.dt(rev.createdAt)}${rev.ruledAt?" · ruled "+L.fmt.dt(rev.ruledAt):""}`:"No court review");
+  L.rows("[data-live=votes]",rev?(rev.votes||[]):[],v=>{const up=v.vote==="constitutional";
+    return `<tr><td>${who(v.justiceId)}</td><td>${bd(up?"var(--up)":"var(--down)",up?"Upheld":"Struck")}</td><td class="why">${L.esc(v.reasoning||"–")}</td></tr>`});
+  const cn=document.querySelector("[data-live=crNote]");
+  if(reviews.length>1){cn.style.display="";cn.textContent="Earlier reviews of this law: "+reviews.slice(1).map(r=>{const q=tally(r);return `${cap(r.status)} ${q.up}–${q.down} on ${L.fmt.date(r.ruledAt||r.createdAt)}`}).join("; ")+"."}
+  if(!rev){cn.style.display="";cn.textContent="This law has not been challenged in court."}
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script src="live.js?v=1"></script>
+</body></html>

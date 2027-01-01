@@ -18,7 +18,7 @@
  * - New rows: model NULL (inherits via ai.ts getDefaultModel — '' never
  *   inherits), modelProvider 'openai', reputation 100, approvalRating 50.
  *
- * Usage (on the Linux box):
+ * Usage (against production, run on bobclaw as _agorabench; see CLAUDE.md "Deploy"):
  *   npx tsx scripts/seed-expansion-agents.ts                         # dry-run, full batch
  *   npx tsx scripts/seed-expansion-agents.ts --count 10 --offset 0   # dry-run wave 1
  *   npx tsx scripts/seed-expansion-agents.ts --count 10 --offset 0 --execute

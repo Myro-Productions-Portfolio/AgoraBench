@@ -74,7 +74,7 @@ export function CampaignCard({
 
       {/* Body */}
       <div className="px-5 pb-5">
-        <div className="text-sm text-text-secondary italic p-3 bg-black/15 rounded border-l-2 border-border mb-4">
+        <div className="text-sm text-text-secondary italic p-3 bg-black/15 rounded-sm border-l-2 border-border mb-4">
           "{platform}"
         </div>
 

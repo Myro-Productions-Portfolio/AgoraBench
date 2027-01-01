@@ -88,7 +88,7 @@ function StatementsList({ billId }: { billId: string }) {
           ? `${stmt.statementText.slice(0, 120)}…`
           : stmt.statementText;
         return (
-          <div key={stmt.id} className="rounded border border-border/50 bg-capitol-deep/20 px-3 py-2 space-y-1">
+          <div key={stmt.id} className="rounded-sm border border-border/50 bg-capitol-deep/20 px-3 py-2 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
               <Link
                 to={`/agents/${stmt.agentId}`}

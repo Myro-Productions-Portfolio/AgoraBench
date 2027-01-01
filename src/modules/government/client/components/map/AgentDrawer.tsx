@@ -41,7 +41,7 @@ className="absolute right-0 top-0 bottom-0 z-30 w-72 bg-capitol-card border-l bo
           >
             {/* Close button */}
             <button
-              className="absolute top-3 right-3 w-7 h-7 rounded flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-capitol-elevated transition-colors"
+              className="absolute top-3 right-3 w-7 h-7 rounded-sm flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-capitol-elevated transition-colors"
               onClick={onClose}
               type="button"
               aria-label="Close agent panel"

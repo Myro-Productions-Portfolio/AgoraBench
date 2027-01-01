@@ -1,7 +1,6 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
-import { Layout } from './components/Layout';
 import { DashboardPage } from './pages/DashboardPage';
 import { LegislationPage } from '../../modules/legislation/client/pages/LegislationPage';
 import { ElectionsPage } from '../../modules/elections/client/pages/ElectionsPage';
@@ -35,7 +34,12 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { CookieConsent } from './components/CookieConsent';
+import { FlagPage, FrameSwitch } from './components/FlagRoute';
 import { setTokenProvider } from './lib/api';
+
+const NewLawsPage = lazy(() => import('@/pages/laws/LawsPage').then((m) => ({ default: m.LawsPage })));
+const NewNotFoundPage = lazy(() => import('@/pages/not-found/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const DesignPage = lazy(() => import('@/pages/design/DesignPage').then((m) => ({ default: m.DesignPage })));
 
 export function App() {
   const { getToken } = useAuth();
@@ -49,11 +53,19 @@ export function App() {
     <>
     <Routes>
       <Route path="/observe" element={<ObserverPage />} />
-      <Route element={<Layout />}>
+      <Route
+        path="/_design"
+        element={
+          <Suspense fallback={null}>
+            <DesignPage />
+          </Suspense>
+        }
+      />
+      <Route element={<FrameSwitch />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/legislation" element={<LegislationPage />} />
+        <Route path="/laws" element={<FlagPage id="laws" old={<LawsPage />} next={<NewLawsPage />} />} />
         <Route path="/legislation/:id" element={<BillDetailPage />} />
-        <Route path="/laws" element={<LawsPage />} />
         <Route path="/laws/:id" element={<LawDetailPage />} />
         <Route path="/court" element={<CourtPage />} />
         <Route path="/court/records" element={<CourtRecordsPage />} />
@@ -80,7 +92,7 @@ export function App() {
         <Route path="/researcher" element={<ResearcherPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route path="*" element={<FlagPage id="not-found" old={<NotFoundPage />} next={<NewNotFoundPage />} />} />
       </Route>
     </Routes>
     <CookieConsent />

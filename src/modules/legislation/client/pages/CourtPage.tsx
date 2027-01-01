@@ -311,7 +311,7 @@ export function CourtPage() {
     : [];
 
   return (
-    <div className="max-w-screen-xl mx-auto px-6 py-8 space-y-8">
+    <div className="max-w-(--breakpoint-xl) mx-auto px-6 py-8 space-y-8">
       {/* Header */}
       <div className="flex items-end justify-between flex-wrap gap-3">
         <div className="space-y-1">
@@ -379,7 +379,7 @@ export function CourtPage() {
           <div
             className={
               cases.length > 6
-                ? 'grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[52rem] overflow-y-auto pr-2'
+                ? 'grid grid-cols-1 md:grid-cols-2 gap-4 max-h-208 overflow-y-auto pr-2'
                 : 'grid grid-cols-1 md:grid-cols-2 gap-4'
             }
           >
@@ -394,7 +394,7 @@ export function CourtPage() {
       <div id="archive" className="rounded-lg border border-border bg-capitol-card overflow-hidden">
         <button
           onClick={() => setArchiveOpen((v) => !v)}
-          className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-white/[0.02] transition-colors"
+          className="w-full flex items-center justify-between px-5 py-4 text-left transition-colors"
           aria-expanded={archiveOpen}
         >
           <div>
@@ -427,7 +427,7 @@ export function CourtPage() {
                   </thead>
                   <tbody className="divide-y divide-border/40">
                     {archive.map((r) => (
-                      <tr key={r.id} className="hover:bg-white/[0.02] transition-colors">
+                      <tr key={r.id} className="transition-colors">
                         <td className="px-4 py-3">
                           <Link to={`/laws/${r.lawId}`} className="text-gold hover:underline text-sm">
                             {r.lawTitle}

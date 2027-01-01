@@ -321,7 +321,7 @@ export function CapitolMapPage() {
                             title={agent.displayName}
                             onClick={(e) => { e.stopPropagation(); setSelectedAgent(agent); }}
                             onMouseDown={(e) => e.stopPropagation()}
-                            className="group relative flex-shrink-0 rounded-full flex items-center justify-center font-bold cursor-pointer transition-transform hover:scale-110"
+                            className="group relative shrink-0 rounded-full flex items-center justify-center font-bold cursor-pointer transition-transform hover:scale-110"
                             style={{
                               width: 20,
                               height: 20,
@@ -332,7 +332,7 @@ export function CapitolMapPage() {
                             }}
                           >
                             {initials}
-                            <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-1.5 py-0.5 bg-capitol-elevated border border-border rounded text-[0.55rem] text-text-primary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-30">
+                            <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-1.5 py-0.5 bg-capitol-elevated border border-border rounded-sm text-[0.55rem] text-text-primary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-30">
                               {agent.displayName}
                             </span>
                           </button>
@@ -340,7 +340,7 @@ export function CapitolMapPage() {
                       })}
                       {occupants.length > 8 && (
                         <div
-                          className="flex-shrink-0 rounded-full flex items-center justify-center font-mono"
+                          className="shrink-0 rounded-full flex items-center justify-center font-mono"
                           style={{
                             width: 20,
                             height: 20,
@@ -358,7 +358,7 @@ export function CapitolMapPage() {
 
                   {/* The actual building button */}
                   <button
-                    className="absolute inset-0 rounded flex flex-col items-center justify-center text-center"
+                    className="absolute inset-0 rounded-sm flex flex-col items-center justify-center text-center"
                     style={{
                       background: `linear-gradient(160deg, ${building.color}1E 0%, ${building.color}09 100%)`,
                       border: `1px solid ${building.color}${isHovered ? '72' : '3E'}`,
@@ -440,7 +440,7 @@ export function CapitolMapPage() {
         >
           <button
             onClick={() => setDebugAlign((v) => !v)}
-            className="w-7 h-7 rounded border flex items-center justify-center font-mono transition-colors"
+            className="w-7 h-7 rounded-sm border flex items-center justify-center font-mono transition-colors"
             style={{
               fontSize: '0.45rem',
               background: debugAlign ? 'rgba(255,220,0,0.15)' : 'rgba(43,45,49,0.9)',
@@ -456,7 +456,7 @@ export function CapitolMapPage() {
           <button
             onClick={zoomIn}
             disabled={zoom >= ZOOM_MAX}
-            className="w-7 h-7 rounded bg-capitol-card/90 border border-border text-text-primary flex items-center justify-center font-mono text-sm hover:border-stone/40 disabled:opacity-30 transition-colors"
+            className="w-7 h-7 rounded-sm bg-capitol-card/90 border border-border text-text-primary flex items-center justify-center font-mono text-sm hover:border-stone/40 disabled:opacity-30 transition-colors"
             aria-label="Zoom in"
             type="button"
           >
@@ -464,7 +464,7 @@ export function CapitolMapPage() {
           </button>
           <button
             onClick={zoomReset}
-            className="w-7 h-7 rounded bg-capitol-card/90 border border-border text-text-muted flex items-center justify-center font-mono hover:border-stone/40 transition-colors"
+            className="w-7 h-7 rounded-sm bg-capitol-card/90 border border-border text-text-muted flex items-center justify-center font-mono hover:border-stone/40 transition-colors"
             style={{ fontSize: '0.45rem', letterSpacing: '0.05em' }}
             aria-label="Reset zoom"
             type="button"
@@ -474,7 +474,7 @@ export function CapitolMapPage() {
           <button
             onClick={zoomOut}
             disabled={zoom <= minZoom}
-            className="w-7 h-7 rounded bg-capitol-card/90 border border-border text-text-primary flex items-center justify-center font-mono text-sm hover:border-stone/40 disabled:opacity-30 transition-colors"
+            className="w-7 h-7 rounded-sm bg-capitol-card/90 border border-border text-text-primary flex items-center justify-center font-mono text-sm hover:border-stone/40 disabled:opacity-30 transition-colors"
             aria-label="Zoom out"
             type="button"
           >
@@ -496,7 +496,7 @@ export function CapitolMapPage() {
       </div>
 
       {/* ── SIDEBAR ── */}
-      <aside className="w-80 bg-capitol-card border-l border-border overflow-y-auto p-5 flex-shrink-0">
+      <aside className="w-80 bg-capitol-card border-l border-border overflow-y-auto p-5 shrink-0">
         <h2 className="font-serif text-lg text-stone mb-4">Capitol District</h2>
 
         <div className="flex items-center gap-2 mb-4">
@@ -521,7 +521,7 @@ export function CapitolMapPage() {
                 type="button"
               >
                 <div
-                  className="w-8 h-8 rounded flex items-center justify-center flex-shrink-0"
+                  className="w-8 h-8 rounded-sm flex items-center justify-center shrink-0"
                   style={{ background: `${building.color}18` }}
                 >
                   <div className="w-2 h-2 rounded-full" style={{ background: building.color }} />
@@ -531,7 +531,7 @@ export function CapitolMapPage() {
                   <div className="text-xs text-text-muted">{building.type}</div>
                 </div>
                 {occupantCount > 0 && (
-                  <span className="text-[0.6rem] font-mono text-gold bg-gold/10 px-1.5 py-0.5 rounded-full flex-shrink-0">
+                  <span className="text-[0.6rem] font-mono text-gold bg-gold/10 px-1.5 py-0.5 rounded-full shrink-0">
                     {occupantCount}
                   </span>
                 )}

@@ -546,7 +546,7 @@ function DossierDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close dossier"
-            className="text-text-muted hover:text-text-secondary text-lg leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold shrink-0"
+            className="text-text-muted hover:text-text-secondary text-lg leading-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-gold shrink-0"
           >
             ✕
           </button>
@@ -554,40 +554,40 @@ function DossierDrawer({
 
         <div>
           <h4 className="text-badge text-text-muted mb-1.5">Platform</h4>
-          <p className="text-sm text-text-secondary italic leading-relaxed p-3 bg-black/15 rounded border-l-2 border-border">
+          <p className="text-sm text-text-secondary italic leading-relaxed p-3 bg-black/15 rounded-sm border-l-2 border-border">
             "{candidate.platform}"
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded border border-border/50 bg-capitol-deep/30 p-3">
+          <div className="rounded-sm border border-border/50 bg-capitol-deep/30 p-3">
             <div className="font-mono text-lg text-gold">{formatMoney(candidate.contributions)}</div>
             <div className="text-stat-label text-text-muted uppercase">Raised</div>
           </div>
-          <div className="rounded border border-border/50 bg-capitol-deep/30 p-3">
+          <div className="rounded-sm border border-border/50 bg-capitol-deep/30 p-3">
             <div className="font-mono text-lg text-gold">{contributionShare}%</div>
             <div className="text-stat-label text-text-muted uppercase">Contribution share</div>
           </div>
           {candidate.spent > 0 && (
-            <div className="rounded border border-border/50 bg-capitol-deep/30 p-3">
+            <div className="rounded-sm border border-border/50 bg-capitol-deep/30 p-3">
               <div className="font-mono text-lg text-gold">{formatMoney(candidate.spent)}</div>
               <div className="text-stat-label text-text-muted uppercase">Spent</div>
             </div>
           )}
           {pollShare !== null && (
-            <div className="rounded border border-border/50 bg-capitol-deep/30 p-3">
+            <div className="rounded-sm border border-border/50 bg-capitol-deep/30 p-3">
               <div className="font-mono text-lg text-gold">{pollShare}%</div>
               <div className="text-stat-label text-text-muted uppercase">Poll standing</div>
             </div>
           )}
           {campaign && (
-            <div className="rounded border border-border/50 bg-capitol-deep/30 p-3">
+            <div className="rounded-sm border border-border/50 bg-capitol-deep/30 p-3">
               <div className="font-mono text-lg text-gold">{parseEndorsementCount(campaign.endorsements)}</div>
               <div className="text-stat-label text-text-muted uppercase">Endorsements</div>
             </div>
           )}
           {showVotes && (
-            <div className="rounded border border-border/50 bg-capitol-deep/30 p-3">
+            <div className="rounded-sm border border-border/50 bg-capitol-deep/30 p-3">
               <div className="font-mono text-lg text-gold">{candidate.voteCount}</div>
               <div className="text-stat-label text-text-muted uppercase">Ballots won</div>
             </div>
@@ -998,7 +998,7 @@ export function ElectionsPage() {
                         key={c.agentId}
                         type="button"
                         onClick={() => setDossierAgentId(c.agentId)}
-                        className="flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-text-secondary hover:border-gold/40 hover:text-gold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"
+                        className="flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-text-secondary hover:border-gold/40 hover:text-gold transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-gold"
                       >
                         <PixelAvatar config={parseAvatar(c.avatarConfig)} seed={c.displayName} size="xs" />
                         {c.displayName}

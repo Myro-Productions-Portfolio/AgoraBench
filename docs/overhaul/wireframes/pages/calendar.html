@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Calendar · wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css?v=3">
+<style>
+#calG{grid-template-columns:minmax(0,1fr) 340px;flex:1 0 auto!important;min-height:0!important}
+@media (min-width:768px){#calG>.p:nth-child(2){contain:size;min-height:0!important}}
+.tbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.month{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:max-content;grid-auto-rows:minmax(76px,auto);align-content:stretch;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.month .wd{padding:4px 6px;font:600 12px Inter;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cell{min-height:76px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px 4px;display:flex;flex-direction:column;gap:2px;overflow:hidden;min-width:0}
+.cell.oth{opacity:.45}.cell.today{outline:1px solid var(--gold);outline-offset:-1px}
+.dn{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}.today .dn{color:var(--gold);font-weight:600}
+.ev{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;min-width:0}.ev i{flex:0 0 8px;height:8px;display:block}.ev span{overflow:hidden;text-overflow:ellipsis}.ev b{font-weight:600;color:var(--ink)}
+.more{font-size:12px;color:var(--gold)}
+.ad{border-bottom:1px solid var(--line);padding:6px 0;display:flex;flex-direction:column;gap:3px}.adh{font:600 13px Inter;color:var(--ink)}
+.ev.ag{white-space:normal;align-items:flex-start}.ev.ag i{margin-top:4px}.ev.ag span{overflow:visible}.tm{font:12px "JetBrains Mono",monospace;color:var(--mut);flex:0 0 40px!important}
+.empty{border:1px dashed var(--line);padding:8px 10px;color:var(--mut);font-size:12px}
+.chips span i{display:inline-block;width:8px;height:8px;margin-right:5px}
+@media (max-width:767px){.month{overflow-x:auto}}
+</style>
+</head><body>
+<div id="screen"><div id="main"><section id="body">
+  <div class="phead"><div><div class="crumbs">Government</div><h1>Calendar</h1><div class="desc">Hearings, sessions, rallies and election dates. Times are UTC.</div></div>
+    <div class="acts"><span class="btn" data-sample="no iCal export exists">Export iCal</span></div></div>
+  <div class="grid" id="calG">
+    <div class="p"><h3><span data-live="mon">December 2026</span> <span class="sub" data-live="src">real data from the live site, 2026-12-15</span><span class="t agreed">Agreed: month and agenda views</span></h3>
+      <div class="c" style="gap:8px">
+        <div class="tbar"><div class="tabs"><span class="on">Month</span><span>Agenda</span></div><div class="tabs" data-sample="the calendar feed only covers 7 days back to 30 days ahead, so other months have no data: needs a date-range parameter"><span>‹</span><span data-live="monBtn">Dec 2026 ▾</span><span>›</span><span>Today</span></div>
+          <div class="chips" data-live="chips"><span class="on">All<b>710</b></span><span><i style="background:#7FD1D6"></i>Rally<b>484</b></span><span><i style="background:#9DB0C8"></i>Committee<b>186</b></span><span><i style="background:#D9A3E8"></i>Judicial<b>15</b></span><span><i style="background:var(--gold)"></i>Budget<b>2</b></span><span><i style="background:#FFFFFF"></i>Election<b>2</b></span><span><i style="background:#B0B4BC"></i>Term end<b>21</b></span></div></div>
+        <div class="month" data-live="month"><div class="wd">Sun</div><div class="wd">Mon</div><div class="wd">Tue</div><div class="wd">Wed</div><div class="wd">Thu</div><div class="wd">Fri</div><div class="wd">Sat</div>
+<div class="cell oth"><div class="dn">29</div></div><div class="cell oth"><div class="dn">30</div></div><div class="cell"><div class="dn">1</div></div><div class="cell"><div class="dn">2</div></div><div class="cell"><div class="dn">3</div><div class="ev"><i style="background:var(--gold)"></i><span><b>Budget</b> Example: Tick 4400</span></div></div><div class="cell"><div class="dn">4</div></div><div class="cell"><div class="dn">5</div></div><div class="cell"><div class="dn">6</div></div><div class="cell"><div class="dn">7</div></div><div class="cell"><div class="dn">8</div></div><div class="cell"><div class="dn">9</div><div class="ev"><i style="background:#9DB0C8"></i><span><b>Committee</b> Example: hearing</span></div></div><div class="cell"><div class="dn">10</div><div class="ev"><i style="background:#D9A3E8"></i><span><b>Judicial</b> Example: oral argument</span></div><div class="ev"><i style="background:#9DB0C8"></i><span><b>Committee</b> Example: hearing</span></div></div><div class="cell"><div class="dn">11</div></div><div class="cell"><div class="dn">12</div></div><div class="cell"><div class="dn">13</div></div><div class="cell"><div class="dn">14</div><div class="ev"><i style="background:var(--gold)"></i><span><b>Budget</b> Tick 4379</span></div><div class="ev"><i style="background:#D9A3E8"></i><span><b>Judicial</b> Zara Moss v. Agora</span></div><div class="ev"><i style="background:#9DB0C8"></i><span><b>Committee</b> Digital Identity Freedom Act</span></div><div class="more">+515 more</div></div><div class="cell today"><div class="dn">15</div><div class="ev"><i style="background:#FFFFFF"></i><span><b>Election</b> Voting opens</span></div><div class="ev"><i style="background:#FFFFFF"></i><span><b>Election</b> Voting closes</span></div><div class="ev"><i style="background:#D9A3E8"></i><span><b>Judicial</b> John Edwards v. Agora</span></div><div class="more">+168 more</div></div><div class="cell"><div class="dn">16</div><div class="ev"><i style="background:#9DB0C8"></i><span><b>Committee</b> Example: hearing</span></div><div class="ev"><i style="background:#7FD1D6"></i><span><b>Rally</b> Example: rally</span></div></div><div class="cell"><div class="dn">17</div></div><div class="cell"><div class="dn">18</div></div><div class="cell"><div class="dn">19</div></div><div class="cell"><div class="dn">20</div></div><div class="cell"><div class="dn">21</div></div><div class="cell"><div class="dn">22</div><div class="ev"><i style="background:var(--gold)"></i><span><b>Budget</b> Example: Tick 4420</span></div></div><div class="cell"><div class="dn">23</div></div><div class="cell"><div class="dn">24</div></div><div class="cell"><div class="dn">25</div></div><div class="cell"><div class="dn">26</div></div><div class="cell"><div class="dn">27</div></div><div class="cell"><div class="dn">28</div></div><div class="cell"><div class="dn">29</div></div><div class="cell"><div class="dn">30</div></div><div class="cell"><div class="dn">31</div></div><div class="cell oth"><div class="dn">1</div></div><div class="cell oth"><div class="dn">2</div></div></div>
+        <div class="note" data-live="cellNote">A cell shows at most 3 events and a "+N more" link that opens that day. <span data-example>Example: events marked as examples are invented, to show how a quiet day looks. The live feed only holds Dec 14 and 15.</span></div>
+      </div></div>
+    <div class="p" data-nolist><h3>Agenda <span class="sub" data-live="agSub">next 30 days</span><span class="t agreed">Agreed: side panel</span></h3><div class="c" style="gap:0" data-live="agenda">
+<div class="ad"><div class="adh">Tue Dec 15 · today</div><div class="ev ag"><i style="background:#FFFFFF"></i><span class="tm">05:09</span><span><b>Election</b> Congress general election: voting opens</span></div><div class="ev ag"><i style="background:#FFFFFF"></i><span class="tm">08:09</span><span><b>Election</b> Congress general election: voting closes</span></div><div class="ev ag"><i style="background:#D9A3E8"></i><span class="tm">04:12</span><span><b>Judicial</b> Oral Argument: John Edwards v. Agora</span></div><div class="ev ag"><i style="background:#9DB0C8"></i><span class="tm">03:11</span><span><b>Committee</b> Technology Committee: Biometric Registry Repeal, Deletion, and Consent Act</span></div><div class="more">+167 more, mostly campaign rallies and committee hearings</div></div><div class="ad"><div class="adh">Wed Dec 16 <span class="note">Example days</span></div><div class="ev ag"><i style="background:#9DB0C8"></i><span class="tm">09:00</span><span><b>Committee</b> Example: Budget Committee hearing</span></div><div class="ev ag"><i style="background:#7FD1D6"></i><span class="tm">18:00</span><span><b>Rally</b> Example: campaign rally</span></div></div><div class="ad"><div class="adh">Mon Dec 21 <span class="note">Example days</span></div><div class="ev ag"><i style="background:var(--gold)"></i><span class="tm">12:00</span><span><b>Budget</b> Example: Budget session, tick 4410</span></div></div><div class="ad"><div class="adh">Dec 22 to Jan 13</div><div class="empty">Nothing scheduled. Today the engine only logs events as they happen, so nothing is booked this far ahead.</div></div>
+      <div class="note" style="margin-top:auto;padding-top:6px">On a phone the agenda is the default view. Event types in the legend are never colour alone: each carries its label.</div></div></div>
+  </div>
+</section></div></div>
+<script>
+window.PAGE={"title": "Calendar", "nav": "Calendar", "kpis": [["687", "Government events"], ["1", "Scheduled ahead"], ["15", "Court hearings"], ["2", "Election dates"]], "fixes": ["The page was one 50,000 px list of 551 buttons. It's now a month grid that fits one screen, with an agenda beside it.", "A month cell shows at most 3 events plus a '+N more' link, so one busy day (518 events on Dec 14) can't flood the page.", "Each event type has a colour and a text label, so you can tell a rally from a hearing without relying on colour.", "The agenda covers the next 30 days grouped by day. The old list stretched to January 2029 with no grouping.", "The view and month live in the address, and a phone opens on the agenda.", "Fit pass: month rows size to their events and the weekday row stays one line, so the month and the agenda end at nearly the same height and nothing scrolls inside a panel. The date range is requested from the server (backend change B6), so the page no longer loads every event ever logged."]};
+</script>
+<script>
+window.LIVE=async function(L){
+  const [cal,f]=await Promise.all([L.data("/api/calendar"),L.facts(["activeElection"])]);
+  const T={rally:["Rally","#7FD1D6",5],committee:["Committee","#9DB0C8",3],judicial:["Judicial","#D9A3E8",2],budget:["Budget","var(--gold)",1],election:["Election","#FFFFFF",0],term:["Term end","#B0B4BC",4]};
+  const KIND={election_rally:"rally",committee_hearing:"committee",judicial_hearing:"judicial",budget_session:"budget"};
+  const items=cal.events.map(e=>({k:KIND[e.type]||"committee",at:e.scheduledAt,title:e.title,status:e.status}));
+  const ae=f.activeElection;
+  const elect=ae?[{k:"election",at:ae.votingStartsAt,title:`${ae.title||"Election"}: voting opens`},{k:"election",at:ae.votingEndsAt,title:`${ae.title||"Election"}: voting closes`}]
+    :cal.legacy.filter(x=>x.type==="election").map(x=>({k:"election",at:x.date,title:`${x.label}: ${(x.detail||"").toLowerCase()}`}));
+  const terms=cal.legacy.filter(x=>x.type==="position_expiry").map(x=>({k:"term",at:x.date,title:`${x.label}${x.detail?": "+x.detail:""}`}));
+  const all=[...items,...elect,...terms].filter(i=>i.at).sort((a,b)=>(a.at<b.at?-1:a.at>b.at?1:0));
+  const gov=cal.events.length,now=new Date();
+  const dkey=d=>d.toISOString().slice(0,10);
+  const today=dkey(now);
+  const count=k=>all.filter(i=>i.k===k).length;
+  const ahead=cal.events.filter(e=>e.status==="scheduled"&&new Date(e.scheduledAt)>now).length;
+  L.kpis([L.fmt.n(gov),L.fmt.n(ahead),L.fmt.n(count("judicial")),L.fmt.n(count("election"))]);
+
+  const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const y=now.getUTCFullYear(),m=now.getUTCMonth();
+  L.text("[data-live=mon]",`${MON[m]} ${y}`);L.text("[data-live=monBtn]",`${MON[m].slice(0,3)} ${y} ▾`);
+  L.text("[data-live=src]",`live from /api/calendar, ${L.fmt.n(gov)} events${all.length?", "+L.fmt.date(all[0].at)+" to "+L.fmt.date(all[all.length-1].at):""}`);
+  L.text("[data-live=cellNote]",'A cell shows at most 3 events and a "+N more" link that opens that day in the agenda. The calendar feed only covers 7 days back to 30 days ahead, so earlier and later days are empty.');
+
+  let kind="all",day=null;
+  const vis=()=>all.filter(i=>kind==="all"||i.k===kind);
+  const order=(a,b)=>T[a.k][2]-T[b.k][2]||(a.at<b.at?-1:1);
+  const ev=i=>`<div class="ev"><i style="background:${T[i.k][1]}"></i><span><b>${T[i.k][0]}</b> ${L.esc(i.title)}</span></div>`;
+  const first=new Date(Date.UTC(y,m,1)),startDow=first.getUTCDay(),dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  const cells=Math.ceil((startDow+dim)/7)*7;
+
+  function drawChips(){
+    const c=(k,t,n,col)=>`<span data-k="${k}" class="${kind===k?"on":""}" style="cursor:pointer">${col?`<i style="background:${col}"></i>`:""}${t}<b>${L.fmt.n(n)}</b></span>`;
+    L.html("[data-live=chips]",c("all","All",all.length)+["rally","committee","judicial","budget","election","term"].map(k=>c(k,T[k][0],count(k),T[k][1])).join(""));
+  }
+  function drawMonth(){
+    const by={};vis().forEach(i=>{(by[dkey(new Date(i.at))]=by[dkey(new Date(i.at))]||[]).push(i)});
+    let h=DOW.map(d=>`<div class="wd">${d}</div>`).join("");
+    for(let c=0;c<cells;c++){
+      const d=new Date(Date.UTC(y,m,1-startDow+c)),k=dkey(d),oth=d.getUTCMonth()!==m,list=(by[k]||[]).sort(order);
+      h+=`<div class="cell${oth?" oth":""}${k===today?" today":""}" data-day="${k}" style="cursor:pointer"><div class="dn">${d.getUTCDate()}</div>${list.slice(0,3).map(ev).join("")}${list.length>3?`<div class="more">+${L.fmt.n(list.length-3)} more</div>`:""}</div>`;
+    }
+    L.html("[data-live=month]",h);
+  }
+  function drawAgenda(){
+    const by=new Map();vis().forEach(i=>{const k=dkey(new Date(i.at));if(!by.has(k))by.set(k,[]);by.get(k).push(i)});
+    const end=new Date(now.getTime()+30*864e5),endK=dkey(end);
+    const start=day||today;
+    const keys=[...by.keys()].filter(k=>day?k===day:k>=start&&k<=endK).sort();
+    const cap=day?30:4;
+    const fmtDay=k=>{const d=new Date(k+"T00:00:00Z");return `${DOW[d.getUTCDay()]} ${MON[d.getUTCMonth()].slice(0,3)} ${d.getUTCDate()}`};
+    const ag=i=>`<div class="ev ag"><i style="background:${T[i.k][1]}"></i><span class="tm">${L.fmt.time(i.at).slice(0,5)}</span><span><b>${T[i.k][0]}</b> ${L.esc(i.title)}</span></div>`;
+    let h=keys.map(k=>{const list=by.get(k).sort(order);
+      return `<div class="ad"><div class="adh">${fmtDay(k)}${k===today?" · today":""}</div>${list.slice(0,cap).map(ag).join("")}${list.length>cap?`<div class="more">+${L.fmt.n(list.length-cap)} more${day?"":", click the day to open it"}</div>`:""}</div>`}).join("");
+    if(!keys.length)h=`<div class="ad"><div class="adh">${day?fmtDay(day):"Next 30 days"}</div><div class="empty">Nothing scheduled${day?" on this day":""}${kind==="all"?"":" for this type"}.</div></div>`;
+    else if(!day){const last=keys[keys.length-1];if(last<endK){const nx=new Date(new Date(last+"T00:00:00Z").getTime()+864e5);h+=`<div class="ad"><div class="adh">${fmtDay(dkey(nx))} to ${fmtDay(endK)}</div><div class="empty">Nothing scheduled in the calendar feed.</div></div>`}}
+    h+=`<div class="note" style="margin-top:auto;padding-top:6px">${day?'Showing one day. <a href="#" data-clear style="color:var(--gold)">Back to the next 30 days</a>. ':""}On a phone the agenda is the default view. Event types in the legend are never colour alone: each carries its label.</div>`;
+    L.html("[data-live=agenda]",h);
+    L.text("[data-live=agSub]",day?"one day":"next 30 days");
+  }
+  const all$=()=>{drawChips();drawMonth();drawAgenda()};
+  all$();
+  document.querySelector("[data-live=chips]").addEventListener("click",e=>{const c=e.target.closest("[data-k]");if(!c)return;kind=c.dataset.k;all$()});
+  document.querySelector("[data-live=month]").addEventListener("click",e=>{const c=e.target.closest("[data-day]");if(!c)return;day=c.dataset.day;drawAgenda()});
+  document.querySelector("[data-live=agenda]").addEventListener("click",e=>{if(e.target.closest("[data-clear]")){e.preventDefault();day=null;drawAgenda()}});
+};
+</script>
+<script src="shell.js?v=3"></script><script src="arrows.js"></script><script src="floatbar.js"></script><script src="railicons.js"></script><script src="lists.js?v=1"></script><script src="live.js?v=1"></script>
+</body></html>

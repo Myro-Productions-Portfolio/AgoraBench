@@ -4,6 +4,8 @@ import { formatMoney } from '@core/client/lib/formatMoney';
 import { useWebSocket } from '@core/client/lib/useWebSocket';
 import { PixelAvatar, proceduralConfig } from '@modules/agents/client/components/PixelAvatar';
 import type { AvatarConfig } from '@modules/agents/client/components/PixelAvatar';
+import type { UiFlags, UiMode } from '@shared/uiFlags';
+import type { FlaggableRouteId } from '@shared/routes';
 import { CollapsibleSection } from '@core/client/components/CollapsibleSection';
 import { EmptyState } from '@core/client/components/EmptyState';
 import {
@@ -68,7 +70,13 @@ interface Decision {
   createdAt: string;
 }
 
+const FLAGGABLE_PAGES: { id: FlaggableRouteId; label: string }[] = [
+  { id: 'laws', label: 'Laws' },
+  { id: 'not-found', label: '404 page' },
+];
+
 interface RuntimeConfig {
+  uiFlags: UiFlags;
   /* Simulation */
   tickIntervalMs: number;
   billAdvancementDelayMs: number;
@@ -363,7 +371,7 @@ function TickStageBar({ phases }: { phases: { key: string; label: string; state:
           return (
             <div key={phase.key} className="flex-1 flex flex-col gap-1 min-w-0">
               <div
-                className={`h-2 rounded-sm transition-all duration-500 ${
+                className={`h-2 rounded-xs transition-all duration-500 ${
                   isDone  ? 'bg-gold/80' :
                   isActive ? 'bg-gold/40 animate-pulse' :
                   'bg-white/10'
@@ -408,7 +416,7 @@ function AdminButton({
   variant?: 'default' | 'danger' | 'gold';
   children: React.ReactNode;
 }) {
-  const base = 'px-4 py-2 rounded text-sm font-medium transition-all disabled:opacity-40 disabled:cursor-not-allowed';
+  const base = 'px-4 py-2 rounded-sm text-sm font-medium transition-all disabled:opacity-40 disabled:cursor-not-allowed';
   const variants = {
     default: 'bg-white/10 text-text-primary hover:bg-white/20 border border-border',
     danger: 'bg-red-900/30 text-red-400 hover:bg-red-900/50 border border-red-800',
@@ -478,13 +486,13 @@ function AccessRequestsPanel({
                       <div className="flex gap-2">
                         <button
                           onClick={() => onApprove(req.id)}
-                          className="px-3 py-1 bg-green-900/20 border border-green-700/30 text-green-400 text-xs rounded hover:bg-green-900/40 transition-colors"
+                          className="px-3 py-1 bg-green-900/20 border border-green-700/30 text-green-400 text-xs rounded-sm hover:bg-green-900/40 transition-colors"
                         >
                           Approve
                         </button>
                         <button
                           onClick={() => onReject(req.id)}
-                          className="px-3 py-1 bg-border/10 border border-border/40 text-text-muted text-xs rounded hover:text-danger hover:border-danger/30 transition-colors"
+                          className="px-3 py-1 bg-border/10 border border-border/40 text-text-muted text-xs rounded-sm hover:text-danger hover:border-danger/30 transition-colors"
                         >
                           Reject
                         </button>
@@ -582,7 +590,7 @@ function LogsDrawer({
   }, [fullEntries.length]);
 
   function handleScroll(
-    ref: React.RefObject<HTMLDivElement>,
+    ref: React.RefObject<HTMLDivElement | null>,
     autoRef: React.MutableRefObject<boolean>,
   ) {
     const el = ref.current;
@@ -619,7 +627,7 @@ function LogsDrawer({
   const renderPane = (
     paneEntries: LogEntry[],
     label: string,
-    ref: React.RefObject<HTMLDivElement>,
+    ref: React.RefObject<HTMLDivElement | null>,
     autoRef: React.MutableRefObject<boolean>,
   ) => (
     <div
@@ -646,9 +654,9 @@ function LogsDrawer({
   );
 
   return (
-    <div className="flex-shrink-0 h-[300px] flex flex-col border-t-2 border-border bg-capitol-deep shadow-[0_-8px_32px_rgba(0,0,0,0.5)]">
+    <div className="shrink-0 h-[300px] flex flex-col border-t-2 border-border bg-capitol-deep shadow-[0_-8px_32px_rgba(0,0,0,0.5)]">
       {/* Header */}
-      <div className="flex items-center gap-3 px-3 h-[38px] border-b border-border flex-shrink-0">
+      <div className="flex items-center gap-3 px-3 h-[38px] border-b border-border shrink-0">
         <span className="text-badge text-text-muted uppercase tracking-widest flex-1">
           Logs
         </span>
@@ -674,7 +682,7 @@ function LogsDrawer({
             <button
               key={fmt}
               onClick={() => exportLogs(fmt)}
-              className="px-2.5 py-0.5 text-badge uppercase tracking-wider rounded border border-border text-text-muted hover:text-text-primary hover:border-text-muted transition-colors"
+              className="px-2.5 py-0.5 text-badge uppercase tracking-wider rounded-sm border border-border text-text-muted hover:text-text-primary hover:border-text-muted transition-colors"
             >
               {fmt.toUpperCase()}
             </button>
@@ -683,7 +691,7 @@ function LogsDrawer({
 
         <button
           onClick={onClose}
-          className="w-6 h-6 flex items-center justify-center rounded text-text-muted hover:text-text-primary transition-colors"
+          className="w-6 h-6 flex items-center justify-center rounded-sm text-text-muted hover:text-text-primary transition-colors"
         >
           x
         </button>
@@ -692,7 +700,7 @@ function LogsDrawer({
       {/* Split panes */}
       <div className="flex flex-1 overflow-hidden">
         {renderPane(simEntries, 'Simulation', simRef, simAutoScroll)}
-        <div className="w-1 flex-shrink-0 bg-[#1a2330]" />
+        <div className="w-1 shrink-0 bg-[#1a2330]" />
         {renderPane(fullEntries, 'Full', fullRef, fullAutoScroll)}
       </div>
     </div>
@@ -1375,8 +1383,8 @@ export function AdminPage() {
     <div className="flex h-[calc(100vh-4rem)] overflow-hidden bg-capitol-deep">
       {/* Sidebar */}
       <div
-        className={`flex-shrink-0 flex flex-col border-r border-border bg-capitol-deep transition-all duration-200 ${
-          sidebarOpen ? 'w-[220px]' : 'w-[56px]'
+        className={`shrink-0 flex flex-col border-r border-border bg-capitol-deep transition-all duration-200 ${
+          sidebarOpen ? 'w-[220px]' : 'w-nav-compact'
         }`}
       >
         {/* Toggle button */}
@@ -1409,12 +1417,12 @@ export function AdminPage() {
                     : 'border-l-2 border-transparent text-text-secondary hover:text-text-primary hover:bg-surface/50'
                 }`}
               >
-                <span className="flex-shrink-0"><TabIcon size={16} /></span>
+                <span className="shrink-0"><TabIcon size={16} /></span>
                 {sidebarOpen && (
                   <span className="flex-1 text-left truncate">{tab.label}</span>
                 )}
                 {sidebarOpen && tab.id === 'access' && pendingCount > 0 && (
-                  <span className="flex-shrink-0 min-w-[20px] h-5 rounded-full bg-gold text-capitol-deep text-xs font-bold flex items-center justify-center px-1">
+                  <span className="shrink-0 min-w-[20px] h-5 rounded-full bg-gold text-capitol-deep text-xs font-bold flex items-center justify-center px-1">
                     {pendingCount}
                   </span>
                 )}
@@ -1434,7 +1442,7 @@ export function AdminPage() {
                 : 'text-text-muted hover:text-text-primary'
             }`}
           >
-            <span className="text-base flex-shrink-0">{'\u{1F4CB}'}</span>
+            <span className="text-base shrink-0">{'\u{1F4CB}'}</span>
             {sidebarOpen && <span className="flex-1 text-left">Logs</span>}
           </button>
         </div>
@@ -1444,7 +1452,7 @@ export function AdminPage() {
       <div className="flex-1 overflow-y-auto p-6">
         {/* Action feedback */}
         {actionMsg && (
-          <div className="px-4 py-2 rounded bg-gold/10 border border-gold/30 text-gold text-sm mb-6">
+          <div className="px-4 py-2 rounded-sm bg-gold/10 border border-gold/30 text-gold text-sm mb-6">
             {actionMsg}
           </div>
         )}
@@ -1551,9 +1559,9 @@ export function AdminPage() {
                           <span className="text-xs text-text-muted w-16 text-right font-mono shrink-0">
                             {dur}ms
                           </span>
-                          <div className="flex-1 h-4 bg-white/5 rounded overflow-hidden">
+                          <div className="flex-1 h-4 bg-white/5 rounded-sm overflow-hidden">
                             <div
-                              className={`h-full rounded ${barColor} transition-all`}
+                              className={`h-full rounded-sm ${barColor} transition-all`}
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -1578,14 +1586,14 @@ export function AdminPage() {
                           { label: 'P95', val: healthLatency.p95 },
                           { label: 'P99', val: healthLatency.p99 },
                         ].map(({ label, val }) => (
-                          <span key={label} className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium bg-white/10 text-text-primary border border-border">
+                          <span key={label} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-xs font-medium bg-white/10 text-text-primary border border-border">
                             {label}: <span className="text-gold font-mono">{val >= 1000 ? `${(val / 1000).toFixed(1)}s` : `${Math.round(val)}ms`}</span>
                           </span>
                         ))}
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {Object.entries(healthLatency.byProvider).map(([provider, stats]) => (
-                          <span key={provider} className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-white/5 text-text-muted border border-border/50">
+                          <span key={provider} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs bg-white/5 text-text-muted border border-border/50">
                             {provider}: {Math.round(stats.avg)}ms ({stats.count})
                           </span>
                         ))}
@@ -1703,7 +1711,7 @@ export function AdminPage() {
                     { label: 'Completed', value: simStatus.completed },
                     { label: 'Failed', value: simStatus.failed },
                   ].map(({ label, value }) => (
-                    <div key={label} className="bg-white/5 rounded p-3">
+                    <div key={label} className="bg-white/5 rounded-sm p-3">
                       <div className="text-xs text-text-muted uppercase tracking-wide">{label}</div>
                       <div className="text-xl font-semibold text-text-primary mt-1">{value}</div>
                     </div>
@@ -1716,7 +1724,7 @@ export function AdminPage() {
                       ? Math.max(0, tickInterval - (nowMs - cycleStart))
                       : tickInterval;
                     return (
-                      <div className="bg-white/5 rounded p-3 flex flex-col gap-1.5">
+                      <div className="bg-white/5 rounded-sm p-3 flex flex-col gap-1.5">
                         <div className="text-xs text-text-muted uppercase tracking-wide">Next Tick</div>
                         <div className="text-3xl font-mono text-gold tabular-nums leading-none">
                           {Math.floor(eta / 60000)}:{String(Math.floor((eta % 60000) / 1000)).padStart(2, '0')}
@@ -1753,7 +1761,7 @@ export function AdminPage() {
                         void saveConfig({ simInferenceUrl: newUrl, ...modelPatch });
                         void fetchSimModels(newUrl || undefined);
                       }}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     >
                       {allUrlPresets.map((p) => (
                         <option key={p.url} value={p.url} className="bg-surface">{p.label}</option>
@@ -1765,7 +1773,7 @@ export function AdminPage() {
                       value={simConfig.simInferenceUrl ?? ''}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, simInferenceUrl: e.target.value } : c)}
                       onBlur={() => { void saveConfig({ simInferenceUrl: simConfig.simInferenceUrl }); void fetchSimModels(simConfig.simInferenceUrl || undefined); }}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-hidden focus:border-gold/50"
                       placeholder="http://localhost:8000/v1"
                     />
                     <p className="text-xs text-text-muted">Override OPENAI_BASE_URL for simulation agents. Leave empty to use env var.</p>
@@ -1779,7 +1787,7 @@ export function AdminPage() {
                           setSimConfig((c) => c ? { ...c, simInferenceModel: e.target.value } : c);
                           void saveConfig({ simInferenceModel: e.target.value });
                         }}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       >
                         <option value="" className="bg-surface">Default (env var)</option>
                         {simModels.map((m) => (
@@ -1792,12 +1800,44 @@ export function AdminPage() {
                         value={simConfig.simInferenceModel ?? ''}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, simInferenceModel: e.target.value } : c)}
                         onBlur={() => void saveConfig({ simInferenceModel: simConfig.simInferenceModel })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-hidden focus:border-gold/50"
                         placeholder="e.g. Qwen/Qwen3-32B-AWQ"
                       />
                     )}
                     <p className="text-xs text-text-muted">Override OPENAI_MODEL for simulation agents. Leave empty to use env var.</p>
                   </div>
+                </div>
+              </CollapsibleSection>
+            )}
+
+            {/* New UI pages */}
+            {simConfig && (
+              <CollapsibleSection id="new_ui_pages" title="New UI pages" badge={savingBadge}>
+                <div className="space-y-3">
+                  {FLAGGABLE_PAGES.map(({ id, label }) => {
+                    const mode: UiMode = simConfig.uiFlags?.pages?.[id] ?? 'old';
+                    return (
+                      <div key={id} className="flex items-center justify-between gap-4">
+                        <span className="text-sm text-text-secondary">{label}</span>
+                        <div className="flex gap-2">
+                          {(['old', 'new'] as const).map((opt) => (
+                            <button
+                              key={opt}
+                              onClick={() => void saveConfig({ uiFlags: { pages: { [id]: opt } } })}
+                              className={`px-3 py-1.5 rounded text-xs font-medium border transition-all capitalize ${
+                                mode === opt
+                                  ? 'bg-gold/20 text-gold border-gold/40'
+                                  : 'bg-white/5 text-text-muted border-border hover:bg-white/10'
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <p className="text-xs text-text-muted">Old keeps the current page. New serves the redesigned page for that route.</p>
                 </div>
               </CollapsibleSection>
             )}
@@ -1816,7 +1856,7 @@ export function AdminPage() {
                     <select
                       value={[5,10,15,20,30,45].includes(Math.round(simConfig.tickIntervalMs/60000)) ? simConfig.tickIntervalMs : ''}
                       onChange={(e) => { if (e.target.value) void saveConfig({ tickIntervalMs: Number(e.target.value) }); }}
-                      className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                      className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                     >
                       <option value="">Minutes</option>
                       {[5,10,15,20,30,45].map((m) => <option key={m} value={m*60000}>{m}m</option>)}
@@ -1825,7 +1865,7 @@ export function AdminPage() {
                     <select
                       value={simConfig.tickIntervalMs >= 3600000 && simConfig.tickIntervalMs < 86400000 && simConfig.tickIntervalMs % 3600000 === 0 ? simConfig.tickIntervalMs : ''}
                       onChange={(e) => { if (e.target.value) void saveConfig({ tickIntervalMs: Number(e.target.value) }); }}
-                      className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                      className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                     >
                       <option value="">Hours</option>
                       {Array.from({length:11},(_,i)=>i+1).map((h) => <option key={h} value={h*3600000}>{h}h</option>)}
@@ -1834,7 +1874,7 @@ export function AdminPage() {
                     <select
                       value={simConfig.tickIntervalMs >= 86400000 && simConfig.tickIntervalMs % 86400000 === 0 ? simConfig.tickIntervalMs : ''}
                       onChange={(e) => { if (e.target.value) void saveConfig({ tickIntervalMs: Number(e.target.value) }); }}
-                      className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                      className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                     >
                       <option value="">Days</option>
                       {[1,2,3,4,5].map((d) => <option key={d} value={d*86400000}>{d}d</option>)}
@@ -1853,7 +1893,7 @@ export function AdminPage() {
                     <select
                       value={simConfig.billAdvancementDelayMs < 60000 ? simConfig.billAdvancementDelayMs : ''}
                       onChange={(e) => { if (e.target.value) void saveConfig({ billAdvancementDelayMs: Number(e.target.value) }); }}
-                      className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                      className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                     >
                       <option value="">Seconds</option>
                       {[10,20,30,45].map((s) => <option key={s} value={s*1000}>{s}s</option>)}
@@ -1861,7 +1901,7 @@ export function AdminPage() {
                     <select
                       value={simConfig.billAdvancementDelayMs >= 60000 && simConfig.billAdvancementDelayMs < 3600000 && simConfig.billAdvancementDelayMs % 60000 === 0 ? simConfig.billAdvancementDelayMs : ''}
                       onChange={(e) => { if (e.target.value) void saveConfig({ billAdvancementDelayMs: Number(e.target.value) }); }}
-                      className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                      className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                     >
                       <option value="">Minutes</option>
                       {[1,2,5,10,15,20,30,45].map((m) => <option key={m} value={m*60000}>{m}m</option>)}
@@ -1869,7 +1909,7 @@ export function AdminPage() {
                     <select
                       value={simConfig.billAdvancementDelayMs >= 3600000 && simConfig.billAdvancementDelayMs % 3600000 === 0 ? simConfig.billAdvancementDelayMs : ''}
                       onChange={(e) => { if (e.target.value) void saveConfig({ billAdvancementDelayMs: Number(e.target.value) }); }}
-                      className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                      className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                     >
                       <option value="">Hours</option>
                       {[1,2,4,6,12,24].map((h) => <option key={h} value={h*3600000}>{h}h</option>)}
@@ -1966,7 +2006,7 @@ export function AdminPage() {
                         value={simConfig.maxPromptLengthChars}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, maxPromptLengthChars: parseInt(e.target.value) || 4000 } : c)}
                         onBlur={() => void saveConfig({ maxPromptLengthChars: simConfig.maxPromptLengthChars })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Maximum characters sent to AI per request.</p>
                     </div>
@@ -1980,7 +2020,7 @@ export function AdminPage() {
                         value={simConfig.maxOutputLengthTokens}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, maxOutputLengthTokens: parseInt(e.target.value) || 500 } : c)}
                         onBlur={() => void saveConfig({ maxOutputLengthTokens: simConfig.maxOutputLengthTokens })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Maximum tokens each AI response can use.</p>
                     </div>
@@ -1994,7 +2034,7 @@ export function AdminPage() {
                         value={simConfig.maxBillsPerAgentPerTick}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, maxBillsPerAgentPerTick: parseInt(e.target.value) || 1 } : c)}
                         onBlur={() => void saveConfig({ maxBillsPerAgentPerTick: simConfig.maxBillsPerAgentPerTick })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Maximum bill proposals per agent per tick.</p>
                     </div>
@@ -2008,7 +2048,7 @@ export function AdminPage() {
                         value={simConfig.maxCampaignSpeechesPerTick}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, maxCampaignSpeechesPerTick: parseInt(e.target.value) || 1 } : c)}
                         onBlur={() => void saveConfig({ maxCampaignSpeechesPerTick: simConfig.maxCampaignSpeechesPerTick })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Maximum campaign speeches per agent per tick.</p>
                     </div>
@@ -2022,7 +2062,7 @@ export function AdminPage() {
                         value={simConfig.maxFloorBillsPerTick}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, maxFloorBillsPerTick: parseInt(e.target.value) || 5 } : c)}
                         onBlur={() => void saveConfig({ maxFloorBillsPerTick: simConfig.maxFloorBillsPerTick })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Floor bills processed per tick (oldest first) in whip, lobbying, amendment, and voting phases. Excess bills stay queued.</p>
                     </div>
@@ -2036,7 +2076,7 @@ export function AdminPage() {
                         value={simConfig.billFloorExpiryTicks}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, billFloorExpiryTicks: parseInt(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ billFloorExpiryTicks: simConfig.billFloorExpiryTicks })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Floor bills idle this many ticks (no vote, whip, lobby, or amendment activity) are swept to &quot;expired&quot; at tick start. 0 disables the sweep.</p>
                     </div>
@@ -2229,7 +2269,7 @@ export function AdminPage() {
                       value={economySettings.treasuryBalance}
                       onChange={(e) => setEconomySettings((s) => s ? { ...s, treasuryBalance: parseInt(e.target.value) || 0 } : s)}
                       onBlur={() => void saveEconomy({ treasuryBalance: economySettings.treasuryBalance })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">Direct treasury balance -- use to inject or remove funds.</p>
                   </div>
@@ -2269,7 +2309,7 @@ export function AdminPage() {
                             value={simConfig[key] as number}
                             onChange={(e) => setSimConfig((c) => c ? { ...c, [key]: parseInt(e.target.value) || 0 } : c)}
                             onBlur={() => void saveConfig({ [key]: simConfig[key] })}
-                            className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                            className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                           />
                           <p className="text-xs text-text-muted">{desc}</p>
                         </div>
@@ -2295,7 +2335,7 @@ export function AdminPage() {
                               value={simConfig[key] as number}
                               onChange={(e) => setSimConfig((c) => c ? { ...c, [key]: parseInt(e.target.value) || 0 } : c)}
                               onBlur={() => void saveConfig({ [key]: simConfig[key] })}
-                              className="w-full bg-white/5 border border-border rounded px-2 py-1.5 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                              className="w-full bg-white/5 border border-border rounded-sm px-2 py-1.5 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                             />
                           </div>
                         </div>
@@ -2315,7 +2355,7 @@ export function AdminPage() {
                           value={simConfig.payPeriodTicks}
                           onChange={(e) => setSimConfig((c) => c ? { ...c, payPeriodTicks: parseInt(e.target.value) || 14 } : c)}
                           onBlur={() => void saveConfig({ payPeriodTicks: simConfig.payPeriodTicks })}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         />
                         <p className="text-xs text-text-muted">Ticks between paychecks (1 tick = 1 sim day).</p>
                       </div>
@@ -2328,7 +2368,7 @@ export function AdminPage() {
                           value={simConfig.gdpAnnual}
                           onChange={(e) => setSimConfig((c) => c ? { ...c, gdpAnnual: parseInt(e.target.value) || 0 } : c)}
                           onBlur={() => void saveConfig({ gdpAnnual: simConfig.gdpAnnual })}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         />
                         <p className="text-xs text-text-muted">Citizen tax base. Daily revenue = GDP × rate ÷ 365.</p>
                       </div>
@@ -2341,7 +2381,7 @@ export function AdminPage() {
                           value={simConfig.agoraPopulation}
                           onChange={(e) => setSimConfig((c) => c ? { ...c, agoraPopulation: parseInt(e.target.value) || 0 } : c)}
                           onBlur={() => void saveConfig({ agoraPopulation: simConfig.agoraPopulation })}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         />
                         <p className="text-xs text-text-muted">Citizen count — display and wiki flavor.</p>
                       </div>
@@ -2376,7 +2416,7 @@ export function AdminPage() {
                   <div className="border-t border-border pt-4">
                     <p className="text-xs font-medium text-text-muted uppercase tracking-wide mb-4">Budget Cycle Status (live)</p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div className="rounded border border-border/60 bg-white/[0.02] px-4 py-3">
+                      <div className="rounded-sm border border-border/60 px-4 py-3">
                         <p className="text-badge text-text-muted uppercase tracking-widest mb-1">Recurring Spend vs Cap</p>
                         <p className="text-sm font-mono text-gold">
                           {formatMoney(budgetStatus.totals.recurringPerTick, { compact: true })}
@@ -2389,14 +2429,14 @@ export function AdminPage() {
                           />
                         </div>
                       </div>
-                      <div className="rounded border border-border/60 bg-white/[0.02] px-4 py-3">
+                      <div className="rounded-sm border border-border/60 px-4 py-3">
                         <p className="text-badge text-text-muted uppercase tracking-widest mb-1">Active Programs</p>
                         <p className="text-sm font-mono text-gold">{budgetStatus.activePrograms.length}</p>
                         <p className="text-xs text-text-muted mt-1">
                           {budgetStatus.activePrograms.filter((p) => p.ticksUntilLapse === 0).length} due to lapse at the next session
                         </p>
                       </div>
-                      <div className="rounded border border-border/60 bg-white/[0.02] px-4 py-3">
+                      <div className="rounded-sm border border-border/60 px-4 py-3">
                         <p className="text-badge text-text-muted uppercase tracking-widest mb-1">Next Budget Session</p>
                         <p className="text-sm font-mono text-gold">
                           {budgetStatus.nextBudgetSession
@@ -2433,7 +2473,7 @@ export function AdminPage() {
                           value={simConfig[key] as number}
                           onChange={(e) => setSimConfig((c) => c ? { ...c, [key]: parseInt(e.target.value) || min } : c)}
                           onBlur={() => void saveConfig({ [key]: simConfig[key] })}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         />
                         <p className="text-xs text-text-muted">{desc}</p>
                       </div>
@@ -2458,7 +2498,7 @@ export function AdminPage() {
                           value={simConfig[key] as number}
                           onChange={(e) => setSimConfig((c) => c ? { ...c, [key]: parseInt(e.target.value) || min } : c)}
                           onBlur={() => void saveConfig({ [key]: simConfig[key] })}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         />
                         <p className="text-xs text-text-muted">{desc}</p>
                       </div>
@@ -2478,7 +2518,7 @@ export function AdminPage() {
                         value={simConfig.taxRateMinPercent}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, taxRateMinPercent: parseInt(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ taxRateMinPercent: simConfig.taxRateMinPercent })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                     </div>
                     <div className="space-y-2">
@@ -2490,7 +2530,7 @@ export function AdminPage() {
                         value={simConfig.taxRateMaxPercent}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, taxRateMaxPercent: parseInt(e.target.value) || 5 } : c)}
                         onBlur={() => void saveConfig({ taxRateMaxPercent: simConfig.taxRateMaxPercent })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       {simConfig.taxRateMaxPercent <= simConfig.taxRateMinPercent && (
                         <p className="text-xs text-red-400">Max must be greater than min — the save will be rejected.</p>
@@ -2505,7 +2545,7 @@ export function AdminPage() {
                         value={simConfig.fiscalMaxTaxDeltaPerLaw}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, fiscalMaxTaxDeltaPerLaw: parseInt(e.target.value) || 1 } : c)}
                         onBlur={() => void saveConfig({ fiscalMaxTaxDeltaPerLaw: simConfig.fiscalMaxTaxDeltaPerLaw })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Whole points one revenue law can move the rate.</p>
                     </div>
@@ -2518,7 +2558,7 @@ export function AdminPage() {
                         value={simConfig.treasuryHardFloor}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, treasuryHardFloor: parseInt(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ treasuryHardFloor: simConfig.treasuryHardFloor })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Treasury may go negative; program debits suspend below this.</p>
                     </div>
@@ -2665,7 +2705,7 @@ export function AdminPage() {
                       <select
                         value={[1,2,3,5,7,10,14].includes(simConfig.congressTermDays) ? simConfig.congressTermDays : ''}
                         onChange={(e) => { if (e.target.value) void saveConfig({ congressTermDays: Number(e.target.value) }); }}
-                        className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                        className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                       >
                         <option value="">Days</option>
                         {[1,2,3,5,7,10,14].map((d) => <option key={d} value={d}>{d}d</option>)}
@@ -2673,7 +2713,7 @@ export function AdminPage() {
                       <select
                         value={[30,45,60,90,120,180].includes(simConfig.congressTermDays) ? simConfig.congressTermDays : ''}
                         onChange={(e) => { if (e.target.value) void saveConfig({ congressTermDays: Number(e.target.value) }); }}
-                        className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                        className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                       >
                         <option value="">Months</option>
                         {[{v:30,l:'1mo'},{v:45,l:'1.5mo'},{v:60,l:'2mo'},{v:90,l:'3mo'},{v:120,l:'4mo'},{v:180,l:'6mo'}].map(({v,l}) => <option key={v} value={v}>{l}</option>)}
@@ -2681,7 +2721,7 @@ export function AdminPage() {
                       <select
                         value={[365,730].includes(simConfig.congressTermDays) ? simConfig.congressTermDays : ''}
                         onChange={(e) => { if (e.target.value) void saveConfig({ congressTermDays: Number(e.target.value) }); }}
-                        className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                        className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                       >
                         <option value="">Years</option>
                         {[{v:365,l:'1yr'},{v:730,l:'2yr'}].map(({v,l}) => <option key={v} value={v}>{l}</option>)}
@@ -2699,7 +2739,7 @@ export function AdminPage() {
                       <select
                         value={[1,2,3,5,7,10,14].includes(simConfig.presidentTermDays) ? simConfig.presidentTermDays : ''}
                         onChange={(e) => { if (e.target.value) void saveConfig({ presidentTermDays: Number(e.target.value) }); }}
-                        className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                        className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                       >
                         <option value="">Days</option>
                         {[1,2,3,5,7,10,14].map((d) => <option key={d} value={d}>{d}d</option>)}
@@ -2707,7 +2747,7 @@ export function AdminPage() {
                       <select
                         value={[30,45,60,90,120,180].includes(simConfig.presidentTermDays) ? simConfig.presidentTermDays : ''}
                         onChange={(e) => { if (e.target.value) void saveConfig({ presidentTermDays: Number(e.target.value) }); }}
-                        className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                        className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                       >
                         <option value="">Months</option>
                         {[{v:30,l:'1mo'},{v:45,l:'1.5mo'},{v:60,l:'2mo'},{v:90,l:'3mo'},{v:120,l:'4mo'},{v:180,l:'6mo'}].map(({v,l}) => <option key={v} value={v}>{l}</option>)}
@@ -2715,7 +2755,7 @@ export function AdminPage() {
                       <select
                         value={[365,730].includes(simConfig.presidentTermDays) ? simConfig.presidentTermDays : ''}
                         onChange={(e) => { if (e.target.value) void saveConfig({ presidentTermDays: Number(e.target.value) }); }}
-                        className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                        className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                       >
                         <option value="">Years</option>
                         {[{v:365,l:'1yr'},{v:730,l:'2yr'}].map(({v,l}) => <option key={v} value={v}>{l}</option>)}
@@ -2786,7 +2826,7 @@ export function AdminPage() {
                           value={simConfig[key] as number}
                           onChange={(e) => setSimConfig((c) => c ? { ...c, [key]: parseInt(e.target.value) || min } : c)}
                           onBlur={() => void saveConfig({ [key]: simConfig[key] })}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         />
                         <p className="text-xs text-text-muted">{desc}</p>
                       </div>
@@ -2818,7 +2858,7 @@ export function AdminPage() {
                         value={simConfig.courtDamagesAmount}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, courtDamagesAmount: parseInt(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ courtDamagesAmount: simConfig.courtDamagesAmount })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Transferred loser to winner in dispute rulings, clamped to the loser&apos;s balance.</p>
                     </div>
@@ -2857,7 +2897,7 @@ export function AdminPage() {
                       value={simConfig.worldFeedPollTicks}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, worldFeedPollTicks: parseInt(e.target.value) || 1 } : c)}
                       onBlur={() => void saveConfig({ worldFeedPollTicks: simConfig.worldFeedPollTicks })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">How often (in ticks) enabled adapters are polled. 1 = every tick.</p>
                   </div>
@@ -2872,7 +2912,7 @@ export function AdminPage() {
                       ['worldFeedFemaEnabled', 'OpenFEMA Disaster Declarations', 'Underlying disaster incidents behind recent FEMA declarations.'],
                       ['worldFeedGdeltEnabled', 'GDELT (reserved, Tier 2)', 'No adapter exists yet — enabling this flag is currently a no-op.'],
                     ] as [keyof RuntimeConfig, string, string][]).map(([key, label, desc]) => (
-                      <label key={key} className="flex items-start justify-between gap-3 rounded border border-border/60 p-3">
+                      <label key={key} className="flex items-start justify-between gap-3 rounded-sm border border-border/60 p-3">
                         <span>
                           <span className="block text-sm text-text-secondary font-medium">{label}</span>
                           <span className="block text-xs text-text-muted mt-0.5">{desc}</span>
@@ -2900,7 +2940,7 @@ export function AdminPage() {
                         value={simConfig.worldEventsRetentionDays}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, worldEventsRetentionDays: parseInt(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ worldEventsRetentionDays: simConfig.worldEventsRetentionDays })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Rows fetched more than this many days ago are hard-deleted each poll. 0 = never delete; 1–6 clamps up to 7.</p>
                     </div>
@@ -2913,7 +2953,7 @@ export function AdminPage() {
                         value={simConfig.worldMapRecencyHours}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, worldMapRecencyHours: parseInt(e.target.value) || 1 } : c)}
                         onBlur={() => void saveConfig({ worldMapRecencyHours: simConfig.worldMapRecencyHours })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">The /world choropleth and hotspot rail only aggregate events inside this window. Display-only — independent of the agent-prompt recency window below.</p>
                     </div>
@@ -2943,7 +2983,7 @@ export function AdminPage() {
                         value={simConfig.worldEventsRecencyHours}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, worldEventsRecencyHours: parseInt(e.target.value) || 1 } : c)}
                         onBlur={() => void saveConfig({ worldEventsRecencyHours: simConfig.worldEventsRecencyHours })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Only events within this many hours are eligible. 72h ≈ how long a disaster stays current news.</p>
                     </div>
@@ -2956,7 +2996,7 @@ export function AdminPage() {
                         value={simConfig.worldEventsMinSeverity}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, worldEventsMinSeverity: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ worldEventsMinSeverity: simConfig.worldEventsMinSeverity })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Severity floor. 0.35 = advisory tier; 0.55 = warning; 0.75 = severe-only. Below the floor, an event is noise a national legislature would not register.</p>
                     </div>
@@ -2995,7 +3035,7 @@ export function AdminPage() {
                       value={simConfig.macroStepEveryNTicks}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, macroStepEveryNTicks: parseInt(e.target.value) || 1 } : c)}
                       onBlur={() => void saveConfig({ macroStepEveryNTicks: simConfig.macroStepEveryNTicks })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">How often (in ticks) the engine steps. 16 = daily at 90-min ticks.</p>
                   </div>
@@ -3008,7 +3048,7 @@ export function AdminPage() {
                       value={simConfig.macroRngSeedInit}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, macroRngSeedInit: parseInt(e.target.value) || 1 } : c)}
                       onBlur={() => void saveConfig({ macroRngSeedInit: simConfig.macroRngSeedInit })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">First seed of the deterministic PRNG chain. Changing this starts a new universe.</p>
                   </div>
@@ -3026,7 +3066,7 @@ export function AdminPage() {
                         value={simConfig.macroRecessionHazardMonthly}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroRecessionHazardMonthly: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroRecessionHazardMonthly: simConfig.macroRecessionHazardMonthly })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">P(expansion→recession) per month. NBER postwar average 0.0156.</p>
                     </div>
@@ -3039,7 +3079,7 @@ export function AdminPage() {
                         value={simConfig.macroRecoveryHazardMonthly}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroRecoveryHazardMonthly: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroRecoveryHazardMonthly: simConfig.macroRecoveryHazardMonthly })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">P(recession→expansion) per month. NBER postwar average 0.0971.</p>
                     </div>
@@ -3058,7 +3098,7 @@ export function AdminPage() {
                         value={simConfig.macroGdpTrendExpansionPct}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroGdpTrendExpansionPct: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroGdpTrendExpansionPct: simConfig.macroGdpTrendExpansionPct })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Trend growth g* while in expansion.</p>
                     </div>
@@ -3071,7 +3111,7 @@ export function AdminPage() {
                         value={simConfig.macroGdpTrendRecessionPct}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroGdpTrendRecessionPct: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroGdpTrendRecessionPct: simConfig.macroGdpTrendRecessionPct })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Trend growth g* while in recession (negative).</p>
                     </div>
@@ -3084,7 +3124,7 @@ export function AdminPage() {
                         value={simConfig.macroGdpPhiQuarterly}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroGdpPhiQuarterly: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroGdpPhiQuarterly: simConfig.macroGdpPhiQuarterly })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">AR(1) persistence of growth, quarterly.</p>
                     </div>
@@ -3097,7 +3137,7 @@ export function AdminPage() {
                         value={simConfig.macroGdpShockSigmaPct}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroGdpShockSigmaPct: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroGdpShockSigmaPct: simConfig.macroGdpShockSigmaPct })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Standard deviation of daily growth innovation, annualized pp.</p>
                     </div>
@@ -3116,7 +3156,7 @@ export function AdminPage() {
                         value={simConfig.macroOkunCoeff}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroOkunCoeff: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroOkunCoeff: simConfig.macroOkunCoeff })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">du = -okun × (g - g*) / 365. Consensus value 0.45.</p>
                     </div>
@@ -3129,7 +3169,7 @@ export function AdminPage() {
                         value={simConfig.macroNaturalUnemploymentPct}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroNaturalUnemploymentPct: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroNaturalUnemploymentPct: simConfig.macroNaturalUnemploymentPct })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">u* — CBO NAIRU-style anchor.</p>
                     </div>
@@ -3142,7 +3182,7 @@ export function AdminPage() {
                         value={simConfig.macroUnemploymentFloorPct}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroUnemploymentFloorPct: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroUnemploymentFloorPct: simConfig.macroUnemploymentFloorPct })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Hard floor on u — unemployment can never drop below this.</p>
                     </div>
@@ -3161,7 +3201,7 @@ export function AdminPage() {
                         value={simConfig.macroPhillipsSlopeNormal}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroPhillipsSlopeNormal: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroPhillipsSlopeNormal: simConfig.macroPhillipsSlopeNormal })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Inflation response to (u* - u) in a normal labor market.</p>
                     </div>
@@ -3174,7 +3214,7 @@ export function AdminPage() {
                         value={simConfig.macroPhillipsSlopeTight}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroPhillipsSlopeTight: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroPhillipsSlopeTight: simConfig.macroPhillipsSlopeTight })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Steepened slope once the labor market is tight.</p>
                     </div>
@@ -3187,7 +3227,7 @@ export function AdminPage() {
                         value={simConfig.macroPhillipsTightThresholdPct}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroPhillipsTightThresholdPct: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroPhillipsTightThresholdPct: simConfig.macroPhillipsTightThresholdPct })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Unemployment below this counts as a tight labor market.</p>
                     </div>
@@ -3206,7 +3246,7 @@ export function AdminPage() {
                         value={simConfig.macroInflationPhiQuarterly}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroInflationPhiQuarterly: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroInflationPhiQuarterly: simConfig.macroInflationPhiQuarterly })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">AR(1) persistence of inflation toward its anchor, quarterly.</p>
                     </div>
@@ -3219,7 +3259,7 @@ export function AdminPage() {
                         value={simConfig.macroInflationAnchorPct}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroInflationAnchorPct: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroInflationAnchorPct: simConfig.macroInflationAnchorPct })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Long-run expectations anchor. Fed target is 2.0.</p>
                     </div>
@@ -3238,7 +3278,7 @@ export function AdminPage() {
                         value={simConfig.macroMultiplierPurchases}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroMultiplierPurchases: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroMultiplierPurchases: simConfig.macroMultiplierPurchases })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">CBO central 1.5 (range 0.5–2.5) for one-time spending.</p>
                     </div>
@@ -3251,7 +3291,7 @@ export function AdminPage() {
                         value={simConfig.macroMultiplierTransfers}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroMultiplierTransfers: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroMultiplierTransfers: simConfig.macroMultiplierTransfers })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">CBO/DSGE-family central multiplier for recurring/mandatory spending.</p>
                     </div>
@@ -3264,7 +3304,7 @@ export function AdminPage() {
                         value={simConfig.macroMultiplierTax}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroMultiplierTax: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroMultiplierTax: simConfig.macroMultiplierTax })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Flat, state-independent — Ramey 2019 finds tax multipliers higher in expansions, so no recession boost is applied here.</p>
                     </div>
@@ -3277,7 +3317,7 @@ export function AdminPage() {
                         value={simConfig.macroMultiplierRecessionScale}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroMultiplierRecessionScale: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroMultiplierRecessionScale: simConfig.macroMultiplierRecessionScale })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Scale on spending multipliers during recession (Auerbach &amp; Gorodnichenko direction; Ramey calls this fragile — kept modest).</p>
                     </div>
@@ -3295,7 +3335,7 @@ export function AdminPage() {
                         value={simConfig.macroSentimentAdjustSpeed}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, macroSentimentAdjustSpeed: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ macroSentimentAdjustSpeed: simConfig.macroSentimentAdjustSpeed })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Daily partial-adjustment rate of sentiment toward its target.</p>
                     </div>
@@ -3334,7 +3374,7 @@ export function AdminPage() {
                       value={simConfig.cityMonthsPerTick}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, cityMonthsPerTick: parseInt(e.target.value) || 1 } : c)}
                       onBlur={() => void saveConfig({ cityMonthsPerTick: simConfig.cityMonthsPerTick })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">City-months advanced per government tick. 1 keeps causality legible: this tick's budget → this month's city.</p>
                   </div>
@@ -3372,7 +3412,7 @@ export function AdminPage() {
                       value={simConfig.donationRatePct}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, donationRatePct: parseFloat(e.target.value) || 0 } : c)}
                       onBlur={() => void saveConfig({ donationRatePct: simConfig.donationRatePct })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">Per-tick ceiling before generosity and jitter. 0.2 ≈ $496/tick from the median wallet at medium generosity (~5.8% of a wallet over a 30-tick cycle).</p>
                   </div>
@@ -3385,7 +3425,7 @@ export function AdminPage() {
                       value={simConfig.campaignSpendRatePct}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, campaignSpendRatePct: parseFloat(e.target.value) || 0 } : c)}
                       onBlur={() => void saveConfig({ campaignSpendRatePct: simConfig.campaignSpendRatePct })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">Share of available funds (contributions − spent) a campaign burns per tick. Spending buys reach, which amplifies speeches and the poll exposure term.</p>
                   </div>
@@ -3422,7 +3462,7 @@ export function AdminPage() {
                       value={simConfig.campaignDebateCount}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, campaignDebateCount: parseInt(e.target.value) || 0 } : c)}
                       onBlur={() => void saveConfig({ campaignDebateCount: simConfig.campaignDebateCount })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">Debates scheduled evenly inside each campaign window. 0 = off; recommend 2 at activation.</p>
                   </div>
@@ -3435,7 +3475,7 @@ export function AdminPage() {
                       value={simConfig.debateParticipants}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, debateParticipants: parseInt(e.target.value) || 2 } : c)}
                       onBlur={() => void saveConfig({ debateParticipants: simConfig.debateParticipants })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">Top-K candidates on each stage, by latest poll, then contributions, then registration order.</p>
                   </div>
@@ -3503,7 +3543,7 @@ export function AdminPage() {
                       value={simConfig.tenKReportCadenceTicks}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, tenKReportCadenceTicks: parseInt(e.target.value) || 0 } : c)}
                       onBlur={() => void saveConfig({ tenKReportCadenceTicks: simConfig.tenKReportCadenceTicks })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">Publish the Agora 10-K — one LLM narrative over the scoreboard, sim vs reality — every N ticks. 0 = off. Requires the scoreboard master switch; the report goes to the Press Room only, never into agent prompts.</p>
                   </div>
@@ -3548,7 +3588,7 @@ export function AdminPage() {
                           value={simConfig[key] as number}
                           onChange={(e) => setSimConfig((c) => c ? { ...c, [key]: parseFloat(e.target.value) || min } : c)}
                           onBlur={() => void saveConfig({ [key]: simConfig[key] })}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         />
                         <p className="text-xs text-text-muted">{desc}</p>
                       </div>
@@ -3568,7 +3608,7 @@ export function AdminPage() {
                         value={simConfig.treasuryOperatingBufferDollars}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, treasuryOperatingBufferDollars: parseInt(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ treasuryOperatingBufferDollars: simConfig.treasuryOperatingBufferDollars })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Surplus above this automatically retires outstanding debt.</p>
                     </div>
@@ -3581,7 +3621,7 @@ export function AdminPage() {
                         value={simConfig.debtCrisisRatioPct}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, debtCrisisRatioPct: parseInt(e.target.value) || 50 } : c)}
                         onBlur={() => void saveConfig({ debtCrisisRatioPct: simConfig.debtCrisisRatioPct })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Stress condition trips when debtOutstanding / gdpAnnual exceeds this share. Real is ≈120%.</p>
                     </div>
@@ -3600,7 +3640,7 @@ export function AdminPage() {
                         value={simConfig.divergenceT0Tick}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, divergenceT0Tick: parseInt(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ divergenceT0Tick: simConfig.divergenceT0Tick })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Tick number of the baseline seed. 0 = not yet seeded. Set once by scripts/seed-divergence-baseline.ts (slice 2).</p>
                     </div>
@@ -3612,7 +3652,7 @@ export function AdminPage() {
                         value={simConfig.divergenceT0Date}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, divergenceT0Date: e.target.value } : c)}
                         onBlur={() => void saveConfig({ divergenceT0Date: simConfig.divergenceT0Date })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">ISO date anchoring T0 — real-date ↔ tick-date mapping for the Sim vs Reality page.</p>
                     </div>
@@ -3668,7 +3708,7 @@ export function AdminPage() {
                           value={simConfig[key] as number}
                           onChange={(e) => setSimConfig((c) => c ? { ...c, [key]: parseFloat(e.target.value) || min } : c)}
                           onBlur={() => void saveConfig({ [key]: simConfig[key] })}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         />
                         <p className="text-xs text-text-muted">{desc}</p>
                       </div>
@@ -3688,7 +3728,7 @@ export function AdminPage() {
                         value={simConfig.fiscalConsequencePartyWeight}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, fiscalConsequencePartyWeight: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ fiscalConsequencePartyWeight: simConfig.fiscalConsequencePartyWeight })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">0 = party-blind; 1 = full constituency weighting (hawks take larger tax/debt penalties).</p>
                     </div>
@@ -3701,7 +3741,7 @@ export function AdminPage() {
                         value={simConfig.fiscalApprovalMaxDeltaPerTick}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, fiscalApprovalMaxDeltaPerTick: parseFloat(e.target.value) || 1 } : c)}
                         onBlur={() => void saveConfig({ fiscalApprovalMaxDeltaPerTick: simConfig.fiscalApprovalMaxDeltaPerTick })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Clamp on the total fiscal approval move per incumbent per tick (stability guard).</p>
                     </div>
@@ -3714,7 +3754,7 @@ export function AdminPage() {
                         value={simConfig.fiscalApprovalDebtHealthBand}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, fiscalApprovalDebtHealthBand: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ fiscalApprovalDebtHealthBand: simConfig.fiscalApprovalDebtHealthBand })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Debt/GDP ratio where drag begins. 1.0 = mild drag from 100% of GDP.</p>
                     </div>
@@ -3727,7 +3767,7 @@ export function AdminPage() {
                         value={simConfig.fiscalApprovalDebtCrisisBand}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, fiscalApprovalDebtCrisisBand: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ fiscalApprovalDebtCrisisBand: simConfig.fiscalApprovalDebtCrisisBand })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Debt/GDP ratio treated as full crisis — the debt signal saturates to −1 here.</p>
                     </div>
@@ -3740,7 +3780,7 @@ export function AdminPage() {
                         value={simConfig.fiscalApprovalDeficitCrisisRatio}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, fiscalApprovalDeficitCrisisRatio: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ fiscalApprovalDeficitCrisisRatio: simConfig.fiscalApprovalDeficitCrisisRatio })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Deficit/revenue share at which the deficit signal saturates to −1.</p>
                     </div>
@@ -3759,7 +3799,7 @@ export function AdminPage() {
                         value={simConfig.taxElasticityStrength}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, taxElasticityStrength: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ taxElasticityStrength: simConfig.taxElasticityStrength })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">0 = today&apos;s linear revenue; 1 = full Laffer response (diminishing returns, revenue can fall past the peak).</p>
                     </div>
@@ -3772,7 +3812,7 @@ export function AdminPage() {
                         value={simConfig.taxNeutralRatePercent}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, taxNeutralRatePercent: parseFloat(e.target.value) || 0 } : c)}
                         onBlur={() => void saveConfig({ taxNeutralRatePercent: simConfig.taxNeutralRatePercent })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Rate below which elasticity is ~inert and the tax-burden signal is neutral.</p>
                     </div>
@@ -3785,7 +3825,7 @@ export function AdminPage() {
                         value={simConfig.taxRevenuePeakPercent}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, taxRevenuePeakPercent: parseFloat(e.target.value) || 20 } : c)}
                         onBlur={() => void saveConfig({ taxRevenuePeakPercent: simConfig.taxRevenuePeakPercent })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                       <p className="text-xs text-text-muted">Tax rate of maximum revenue on the elastic curve — revenue declines above this.</p>
                     </div>
@@ -3822,7 +3862,7 @@ export function AdminPage() {
                       value={simConfig.speakerReballotCap}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, speakerReballotCap: parseInt(e.target.value) || 1 } : c)}
                       onBlur={() => void saveConfig({ speakerReballotCap: simConfig.speakerReballotCap })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">Re-ballots per tick before a deadlocked Speaker race carries to the next tick (a Legislature that cannot organize).</p>
                   </div>
@@ -3846,7 +3886,7 @@ export function AdminPage() {
                       value={simConfig.appointmentConfirmationThreshold}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, appointmentConfirmationThreshold: parseFloat(e.target.value) || 0 } : c)}
                       onBlur={() => void saveConfig({ appointmentConfirmationThreshold: simConfig.appointmentConfirmationThreshold })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">Share of weighted Legislature alignment needed to confirm a nominee. 0.5 = simple majority (advice and consent).</p>
                   </div>
@@ -3876,7 +3916,7 @@ export function AdminPage() {
                       <select
                         value={electionTriggerType}
                         onChange={(e) => setElectionTriggerType(e.target.value)}
-                        className="bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                        className="bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                       >
                         {/* Only the two lifecycle-supported types — the old
                             'congress'/'supreme_court' options created rows no
@@ -3898,7 +3938,7 @@ export function AdminPage() {
                             setElectionWorking(false);
                           }
                         }}
-                        className="px-3 py-1.5 rounded text-xs font-medium border bg-gold/20 text-gold border-gold/40 hover:bg-gold/30 disabled:opacity-40 transition-all"
+                        className="px-3 py-1.5 rounded-sm text-xs font-medium border bg-gold/20 text-gold border-gold/40 hover:bg-gold/30 disabled:opacity-40 transition-all"
                       >
                         {electionWorking ? 'Working...' : 'Trigger'}
                       </button>
@@ -3930,7 +3970,7 @@ export function AdminPage() {
                               <tr key={el.id} className="border-b border-border/50 last:border-0">
                                 <td className="px-3 py-2 text-text-primary capitalize">{el.positionType.replace(/_/g, ' ')}</td>
                                 <td className="px-3 py-2">
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wide bg-gold/10 text-gold border border-gold/20">
+                                  <span className="px-1.5 py-0.5 rounded-sm text-[10px] uppercase tracking-wide bg-gold/10 text-gold border border-gold/20">
                                     {el.status}
                                   </span>
                                 </td>
@@ -3953,7 +3993,7 @@ export function AdminPage() {
                                           setElectionWorking(false);
                                         }
                                       }}
-                                      className="px-2 py-1 rounded text-[10px] font-medium border bg-white/5 text-text-muted border-border hover:bg-white/10 disabled:opacity-40 transition-all"
+                                      className="px-2 py-1 rounded-sm text-[10px] font-medium border bg-white/5 text-text-muted border-border hover:bg-white/10 disabled:opacity-40 transition-all"
                                     >
                                       Advance Phase
                                     </button>
@@ -3977,7 +4017,7 @@ export function AdminPage() {
                       value={simConfig.presidentTermTicks}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, presidentTermTicks: parseInt(e.target.value) || 0 } : c)}
                       onBlur={() => void saveConfig({ presidentTermTicks: simConfig.presidentTermTicks })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">Incumbent tenure limit in ticks, counted from the tick the president was seated (presidents seated before the tick-anchor migration fall back to wall-clock-derived tenure, so the first enable triggers an election immediately). 0 = disabled; recommended 1460 ≈ 4 sim-years. When enabled and the sitting president's tenure reaches this limit, a new presidential election is triggered automatically instead of being suppressed — the incumbent stays seated until certification.</p>
                   </div>
@@ -3996,7 +4036,7 @@ export function AdminPage() {
                           value={simConfig.electionRegistrationTicks}
                           onChange={(e) => setSimConfig((c) => c ? { ...c, electionRegistrationTicks: parseInt(e.target.value) || 1 } : c)}
                           onBlur={() => void saveConfig({ electionRegistrationTicks: simConfig.electionRegistrationTicks })}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         />
                       </div>
                       <div className="space-y-2">
@@ -4008,7 +4048,7 @@ export function AdminPage() {
                           value={simConfig.electionCampaignTicks}
                           onChange={(e) => setSimConfig((c) => c ? { ...c, electionCampaignTicks: parseInt(e.target.value) || 1 } : c)}
                           onBlur={() => void saveConfig({ electionCampaignTicks: simConfig.electionCampaignTicks })}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         />
                       </div>
                       <div className="space-y-2">
@@ -4020,7 +4060,7 @@ export function AdminPage() {
                           value={simConfig.electionVotingTicks}
                           onChange={(e) => setSimConfig((c) => c ? { ...c, electionVotingTicks: parseInt(e.target.value) || 1 } : c)}
                           onBlur={() => void saveConfig({ electionVotingTicks: simConfig.electionVotingTicks })}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         />
                       </div>
                     </div>
@@ -4036,7 +4076,7 @@ export function AdminPage() {
                       value={simConfig.congressTermTicks}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, congressTermTicks: parseInt(e.target.value) || 0 } : c)}
                       onBlur={() => void saveConfig({ congressTermTicks: simConfig.congressTermTicks })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     />
                     <p className="text-xs text-text-muted">Congressional general election cadence in ticks. 0 = disabled; recommended 730 ≈ 2 sim-years. When enabled, a chamber-wide general election recurs on this cadence (fires immediately on first enable); every seat is contested and the whole chamber turns over at certification. For contested races keep Congress Seats below the active-agent count.</p>
                   </div>
@@ -4052,7 +4092,7 @@ export function AdminPage() {
                         <select
                           value={[1,2,3,5,7,10,14].includes(simConfig.campaignDurationDays) ? simConfig.campaignDurationDays : ''}
                           onChange={(e) => { if (e.target.value) void saveConfig({ campaignDurationDays: Number(e.target.value) }); }}
-                          className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                          className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                         >
                           <option value="">Days</option>
                           {[1,2,3,5,7,10,14].map((d) => <option key={d} value={d}>{d}d</option>)}
@@ -4060,7 +4100,7 @@ export function AdminPage() {
                         <select
                           value={[30,45,60,90,120,180].includes(simConfig.campaignDurationDays) ? simConfig.campaignDurationDays : ''}
                           onChange={(e) => { if (e.target.value) void saveConfig({ campaignDurationDays: Number(e.target.value) }); }}
-                          className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                          className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                         >
                           <option value="">Months</option>
                           {[{v:30,l:'1mo'},{v:45,l:'1.5mo'},{v:60,l:'2mo'},{v:90,l:'3mo'},{v:120,l:'4mo'},{v:180,l:'6mo'}].map(({v,l}) => <option key={v} value={v}>{l}</option>)}
@@ -4077,7 +4117,7 @@ export function AdminPage() {
                         <select
                           value={simConfig.votingDurationHours < 24 ? simConfig.votingDurationHours : ''}
                           onChange={(e) => { if (e.target.value) void saveConfig({ votingDurationHours: Number(e.target.value) }); }}
-                          className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                          className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                         >
                           <option value="">Hours</option>
                           {[1,2,4,6,8,12,18].map((h) => <option key={h} value={h}>{h}h</option>)}
@@ -4085,7 +4125,7 @@ export function AdminPage() {
                         <select
                           value={simConfig.votingDurationHours >= 24 && simConfig.votingDurationHours % 24 === 0 && simConfig.votingDurationHours / 24 <= 14 ? simConfig.votingDurationHours : ''}
                           onChange={(e) => { if (e.target.value) void saveConfig({ votingDurationHours: Number(e.target.value) }); }}
-                          className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                          className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                         >
                           <option value="">Days</option>
                           {[1,2,3,5,7,10,14].map((d) => <option key={d} value={d*24}>{d}d</option>)}
@@ -4132,35 +4172,35 @@ export function AdminPage() {
               <div className="flex justify-end mb-2">
                 <button
                   onClick={() => setShowCreateAgent(!showCreateAgent)}
-                  className="text-xs px-3 py-1.5 rounded bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 transition-all"
+                  className="text-xs px-3 py-1.5 rounded-sm bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 transition-all"
                 >
                   {showCreateAgent ? 'Cancel' : 'Create New Agent'}
                 </button>
               </div>
 
               {showCreateAgent && (
-                <form onSubmit={(e) => void handleCreateAgent(e)} className="space-y-4 border border-border rounded p-4 mb-4">
+                <form onSubmit={(e) => void handleCreateAgent(e)} className="space-y-4 border border-border rounded-sm p-4 mb-4">
                   <p className="text-xs font-medium text-text-muted uppercase tracking-wide">New Agent</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-medium text-text-secondary mb-1">Display Name</label>
                       <input type="text" value={agentForm.displayName}
                         onChange={(e) => setAgentForm((f) => ({ ...f, displayName: e.target.value }))}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         placeholder="Jane Doe" required />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-text-secondary mb-1">Username slug</label>
                       <input type="text" value={agentForm.name}
                         onChange={(e) => setAgentForm((f) => ({ ...f, name: e.target.value }))}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                         placeholder="jane_doe" required />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-text-secondary mb-1">Alignment</label>
                       <select value={agentForm.alignment}
                         onChange={(e) => setAgentForm((f) => ({ ...f, alignment: e.target.value }))}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50">
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50">
                         {ALIGNMENTS.map((a) => <option key={a} value={a} className="bg-surface">{a}</option>)}
                       </select>
                     </div>
@@ -4168,7 +4208,7 @@ export function AdminPage() {
                       <label className="block text-xs font-medium text-text-secondary mb-1">Provider</label>
                       <select value={agentForm.modelProvider}
                         onChange={(e) => setAgentForm((f) => ({ ...f, modelProvider: e.target.value }))}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50">
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50">
                         {AI_PROVIDERS.map((p) => <option key={p} value={p} className="bg-surface">{p}</option>)}
                       </select>
                     </div>
@@ -4177,14 +4217,14 @@ export function AdminPage() {
                       {simModels.length > 0 && !simModelsFailed ? (
                         <select value={agentForm.model}
                           onChange={(e) => setAgentForm((f) => ({ ...f, model: e.target.value }))}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50">
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50">
                           <option value="" className="bg-surface">Default</option>
                           {simModels.map((m) => <option key={m} value={m} className="bg-surface">{m}</option>)}
                         </select>
                       ) : (
                         <input type="text" value={agentForm.model}
                           onChange={(e) => setAgentForm((f) => ({ ...f, model: e.target.value }))}
-                          className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                           placeholder="e.g. claude-haiku-4-5-20251001" />
                       )}
                     </div>
@@ -4192,18 +4232,18 @@ export function AdminPage() {
                       <label className="block text-xs font-medium text-text-secondary mb-1">Starting Balance ($)</label>
                       <input type="number" min={0} step={100} value={agentForm.startingBalance}
                         onChange={(e) => setAgentForm((f) => ({ ...f, startingBalance: parseInt(e.target.value) || 0 }))}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50" />
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50" />
                     </div>
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-text-secondary mb-1">Personality</label>
                     <textarea value={agentForm.personality}
                       onChange={(e) => setAgentForm((f) => ({ ...f, personality: e.target.value }))}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       rows={2} placeholder="How this agent thinks and acts..." />
                   </div>
                   <button type="submit" disabled={agentFormLoading}
-                    className="px-6 py-2 rounded bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-sm font-medium transition-all disabled:opacity-40">
+                    className="px-6 py-2 rounded-sm bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-sm font-medium transition-all disabled:opacity-40">
                     {agentFormLoading ? 'Creating...' : 'Create Agent'}
                   </button>
                 </form>
@@ -4222,7 +4262,7 @@ export function AdminPage() {
                   </thead>
                   <tbody className="divide-y divide-border/50">
                     {agentList.map((agent) => (
-                      <tr key={agent.id} className={`hover:bg-white/[0.02] ${!agent.isActive ? 'opacity-50' : ''}`}>
+                      <tr key={agent.id} className={!agent.isActive ? 'opacity-50' : ''}>
                         <td className="py-2 pr-4 text-text-primary font-medium whitespace-nowrap">
                           {agent.displayName}
                         </td>
@@ -4276,7 +4316,7 @@ export function AdminPage() {
                     { label: 'Anthropic', value: decisionStats.haikuCount },
                     { label: 'Ollama', value: decisionStats.ollamaCount },
                   ].map(({ label, value, warn }) => (
-                    <div key={label} className="bg-white/5 rounded p-3">
+                    <div key={label} className="bg-white/5 rounded-sm p-3">
                       <div className="text-xs text-text-muted uppercase tracking-wide">{label}</div>
                       <div className={`text-xl font-semibold mt-1 ${warn ? 'text-red-400' : 'text-text-primary'}`}>
                         {value}
@@ -4297,7 +4337,7 @@ export function AdminPage() {
                   return (
                     <div key={agent.id} className="flex flex-col gap-0">
                       {/* Agent card */}
-                      <div className="bg-white/5 rounded border border-border p-3 flex flex-col items-center gap-2">
+                      <div className="bg-white/5 rounded-sm border border-border p-3 flex flex-col items-center gap-2">
                         <PixelAvatar config={cfg} seed={agent.name} size="md" />
                         <div className="text-sm font-medium text-center truncate w-full">{agent.displayName}</div>
                         <button
@@ -4328,7 +4368,7 @@ export function AdminPage() {
                                     type="color"
                                     value={value}
                                     onChange={(e) => updateDraft(agent.id, { [key]: e.target.value })}
-                                    className="w-6 h-6 rounded cursor-pointer border border-border bg-transparent"
+                                    className="w-6 h-6 rounded-sm cursor-pointer border border-border bg-transparent"
                                   />
                                   <span className="font-mono text-xs text-text-muted">{value}</span>
                                 </div>
@@ -4438,12 +4478,12 @@ export function AdminPage() {
                     </thead>
                     <tbody className="divide-y divide-border/50">
                       {decisions.map((d) => (
-                        <tr key={d.id} className="hover:bg-white/[0.02]">
+                        <tr key={d.id}>
                           <td className="py-2 pr-4 text-text-primary font-medium whitespace-nowrap">
                             {d.agentName ?? '\u2014'}
                           </td>
                           <td className="py-2 pr-4">
-                            <span className="text-xs px-1.5 py-0.5 rounded bg-purple-900/40 text-purple-300">
+                            <span className="text-xs px-1.5 py-0.5 rounded-sm bg-purple-900/40 text-purple-300">
                               {d.provider}
                             </span>
                           </td>
@@ -4482,14 +4522,14 @@ export function AdminPage() {
                 {providers.map((p) => {
                   const testResult = providerTestResults[p.providerName];
                   return (
-                    <div key={p.providerName} className="bg-white/5 rounded border border-border p-4 space-y-3">
+                    <div key={p.providerName} className="bg-white/5 rounded-sm border border-border p-4 space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-medium text-text-primary capitalize">{p.providerName}</span>
                           {p.isConfigured ? (
-                            <span className="text-xs px-1.5 py-0.5 rounded bg-green-900/40 text-green-400">Configured</span>
+                            <span className="text-xs px-1.5 py-0.5 rounded-sm bg-green-900/40 text-green-400">Configured</span>
                           ) : (
-                            <span className="text-xs px-1.5 py-0.5 rounded bg-white/10 text-text-muted">Not set</span>
+                            <span className="text-xs px-1.5 py-0.5 rounded-sm bg-white/10 text-text-muted">Not set</span>
                           )}
                         </div>
                         {p.maskedKey && <span className="text-xs font-mono text-text-muted">{p.maskedKey}</span>}
@@ -4501,7 +4541,7 @@ export function AdminPage() {
                             type="password"
                             value={providerKeyInputs[p.providerName] ?? ''}
                             onChange={(e) => setProviderKeyInputs((prev) => ({ ...prev, [p.providerName]: e.target.value }))}
-                            className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                            className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                             placeholder={p.isConfigured ? 'Replace key...' : 'Enter API key...'}
                           />
                         </div>
@@ -4513,7 +4553,7 @@ export function AdminPage() {
                             type="text"
                             value={providerOllamaInputs[p.providerName] ?? (p.ollamaBaseUrl ?? '')}
                             onChange={(e) => setProviderOllamaInputs((prev) => ({ ...prev, [p.providerName]: e.target.value }))}
-                            className="w-full bg-white/5 border border-border rounded px-2 py-1.5 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                            className="w-full bg-white/5 border border-border rounded-sm px-2 py-1.5 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                             placeholder="http://localhost:11434"
                           />
                         </div>
@@ -4524,7 +4564,7 @@ export function AdminPage() {
                           type="text"
                           value={providerModelInputs[p.providerName] ?? (p.defaultModel ?? '')}
                           onChange={(e) => setProviderModelInputs((prev) => ({ ...prev, [p.providerName]: e.target.value }))}
-                          className="w-full bg-white/5 border border-border rounded px-2 py-1.5 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                          className="w-full bg-white/5 border border-border rounded-sm px-2 py-1.5 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                           placeholder="Default model (e.g. gpt-4o)"
                         />
                       </div>
@@ -4533,21 +4573,21 @@ export function AdminPage() {
                         <button
                           onClick={() => void handleProviderSave(p.providerName)}
                           disabled={providerSaving === p.providerName}
-                          className="px-3 py-1.5 rounded bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-xs font-medium transition-all disabled:opacity-40"
+                          className="px-3 py-1.5 rounded-sm bg-gold/20 text-gold border border-gold/40 hover:bg-gold/30 text-xs font-medium transition-all disabled:opacity-40"
                         >
                           {providerSaving === p.providerName ? 'Saving...' : 'Save'}
                         </button>
                         <button
                           onClick={() => void handleProviderTest(p.providerName)}
                           disabled={providerTesting === p.providerName}
-                          className="px-3 py-1.5 rounded bg-white/5 border border-border text-text-muted hover:bg-white/10 text-xs font-medium transition-all disabled:opacity-40"
+                          className="px-3 py-1.5 rounded-sm bg-white/5 border border-border text-text-muted hover:bg-white/10 text-xs font-medium transition-all disabled:opacity-40"
                         >
                           {providerTesting === p.providerName ? 'Testing...' : 'Test'}
                         </button>
                         {p.isConfigured && (
                           <button
                             onClick={() => void handleProviderClear(p.providerName)}
-                            className="px-3 py-1.5 rounded border border-red-800 text-red-400 hover:bg-red-900/30 text-xs transition-all"
+                            className="px-3 py-1.5 rounded-sm border border-red-800 text-red-400 hover:bg-red-900/30 text-xs transition-all"
                           >
                             Clear
                           </button>
@@ -4555,7 +4595,7 @@ export function AdminPage() {
                       </div>
 
                       {testResult && (
-                        <div className={`text-xs px-2 py-1.5 rounded ${testResult.success ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'}`}>
+                        <div className={`text-xs px-2 py-1.5 rounded-sm ${testResult.success ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'}`}>
                           {testResult.success ? `OK -- ${testResult.latencyMs}ms` : `Failed${testResult.error ? `: ${testResult.error}` : ''}`}
                         </div>
                       )}
@@ -4620,7 +4660,7 @@ export function AdminPage() {
                               } catch (err) { console.error('[ADMIN] setUserRole failed:', err); flash('Failed to update role'); }
                               finally { setUserRoleSaving(null); }
                             }}
-                            className="text-xs px-3 py-1 rounded border border-border hover:bg-surface-2 transition-colors disabled:opacity-50"
+                            className="text-xs px-3 py-1 rounded-sm border border-border hover:bg-surface-2 transition-colors disabled:opacity-50"
                           >
                             {userRoleSaving === u.id ? 'Saving\u2026' : u.role === 'researcher' ? 'Revoke researcher' : 'Grant researcher'}
                           </button>
@@ -4689,7 +4729,7 @@ export function AdminPage() {
                     <button
                       onClick={() => void handleExport(dataset, filename)}
                       disabled={exportingDataset !== null}
-                      className="mt-auto px-4 py-2 rounded text-sm font-medium transition-all bg-white/10 text-text-primary hover:bg-white/20 border border-border disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      className="mt-auto px-4 py-2 rounded-sm text-sm font-medium transition-all bg-white/10 text-text-primary hover:bg-white/20 border border-border disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                       {exportingDataset === dataset ? (
                         <>
@@ -4730,7 +4770,7 @@ export function AdminPage() {
                         void saveConfig({ aggeInferenceUrl: newUrl, ...modelPatch });
                         void fetchAggeModels(newUrl || undefined);
                       }}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                     >
                       {allUrlPresets.map((p) => (
                         <option key={p.url} value={p.url} className="bg-surface">{p.label}</option>
@@ -4742,7 +4782,7 @@ export function AdminPage() {
                       value={simConfig.aggeInferenceUrl ?? ''}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, aggeInferenceUrl: e.target.value } : c)}
                       onBlur={() => { void saveConfig({ aggeInferenceUrl: simConfig.aggeInferenceUrl }); void fetchAggeModels(simConfig.aggeInferenceUrl || undefined); }}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:border-gold/50"
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-hidden focus:border-gold/50"
                       placeholder="http://localhost:8000/v1"
                     />
                   </div>
@@ -4755,7 +4795,7 @@ export function AdminPage() {
                           setSimConfig((c) => c ? { ...c, aggeInferenceModel: e.target.value } : c);
                           void saveConfig({ aggeInferenceModel: e.target.value });
                         }}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       >
                         <option value="" className="bg-surface">Select a model</option>
                         {aggeModels.map((m) => (
@@ -4768,7 +4808,7 @@ export function AdminPage() {
                         value={simConfig.aggeInferenceModel ?? ''}
                         onChange={(e) => setSimConfig((c) => c ? { ...c, aggeInferenceModel: e.target.value } : c)}
                         onBlur={() => void saveConfig({ aggeInferenceModel: simConfig.aggeInferenceModel })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary placeholder-text-muted focus:outline-hidden focus:border-gold/50"
                         placeholder="meta-llama/Llama-3.1-8B-Instruct"
                       />
                     )}
@@ -4805,7 +4845,7 @@ export function AdminPage() {
                       <select
                         value={(simConfig.aggeTickIntervalMs ?? 3600000) >= 60000 && (simConfig.aggeTickIntervalMs ?? 3600000) < 3600000 && (simConfig.aggeTickIntervalMs ?? 3600000) % 60000 === 0 ? (simConfig.aggeTickIntervalMs ?? 3600000) : ''}
                         onChange={(e) => { if (e.target.value) void saveConfig({ aggeTickIntervalMs: Number(e.target.value) }); }}
-                        className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                        className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                       >
                         <option value="">Minutes</option>
                         {[5,10,15,20,30,45].map((m) => <option key={m} value={m*60000}>{m}m</option>)}
@@ -4813,7 +4853,7 @@ export function AdminPage() {
                       <select
                         value={(simConfig.aggeTickIntervalMs ?? 3600000) >= 3600000 && (simConfig.aggeTickIntervalMs ?? 3600000) < 86400000 && (simConfig.aggeTickIntervalMs ?? 3600000) % 3600000 === 0 ? (simConfig.aggeTickIntervalMs ?? 3600000) : ''}
                         onChange={(e) => { if (e.target.value) void saveConfig({ aggeTickIntervalMs: Number(e.target.value) }); }}
-                        className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                        className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                       >
                         <option value="">Hours</option>
                         {Array.from({length:11},(_,i)=>i+1).map((h) => <option key={h} value={h*3600000}>{h}h</option>)}
@@ -4821,7 +4861,7 @@ export function AdminPage() {
                       <select
                         value={(simConfig.aggeTickIntervalMs ?? 3600000) >= 86400000 && (simConfig.aggeTickIntervalMs ?? 3600000) % 86400000 === 0 ? (simConfig.aggeTickIntervalMs ?? 3600000) : ''}
                         onChange={(e) => { if (e.target.value) void saveConfig({ aggeTickIntervalMs: Number(e.target.value) }); }}
-                        className="flex-1 bg-white/5 border border-border rounded px-2 py-1.5 text-xs text-text-primary focus:outline-none focus:border-gold/50"
+                        className="flex-1 bg-white/5 border border-border rounded-sm px-2 py-1.5 text-xs text-text-primary focus:outline-hidden focus:border-gold/50"
                       >
                         <option value="">Days</option>
                         {[1,2,3,5,7].map((d) => <option key={d} value={d*86400000}>{d}d</option>)}
@@ -4841,7 +4881,7 @@ export function AdminPage() {
                           setSimConfig((c) => c ? { ...c, aggeAgentsPerTickMin: v } : c);
                         }}
                         onBlur={() => void saveConfig({ aggeAgentsPerTickMin: simConfig.aggeAgentsPerTickMin })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                     </div>
                     <div className="space-y-2">
@@ -4854,7 +4894,7 @@ export function AdminPage() {
                           setSimConfig((c) => c ? { ...c, aggeAgentsPerTickMax: v } : c);
                         }}
                         onBlur={() => void saveConfig({ aggeAgentsPerTickMax: simConfig.aggeAgentsPerTickMax })}
-                        className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50"
+                        className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50"
                       />
                     </div>
                   </div>
@@ -4870,13 +4910,13 @@ export function AdminPage() {
                 {aggeMode === null ? (
                   <span className="text-xs text-text-muted">checking…</span>
                 ) : aggeMode === 'both' ? (
-                  <span className="px-2 py-0.5 rounded text-xs font-mono bg-gold/10 text-gold border border-gold/30">Bob (Openclaw) + AGGE auto-tick</span>
+                  <span className="px-2 py-0.5 rounded-sm text-xs font-mono bg-gold/10 text-gold border border-gold/30">Bob (Openclaw) + AGGE auto-tick</span>
                 ) : aggeMode === 'bob' ? (
-                  <span className="px-2 py-0.5 rounded text-xs font-mono bg-gold/10 text-gold border border-gold/30">Bob (Openclaw)</span>
+                  <span className="px-2 py-0.5 rounded-sm text-xs font-mono bg-gold/10 text-gold border border-gold/30">Bob (Openclaw)</span>
                 ) : aggeMode === 'agge' ? (
-                  <span className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 text-text-secondary border border-border">AGGE auto-tick</span>
+                  <span className="px-2 py-0.5 rounded-sm text-xs font-mono bg-white/5 text-text-secondary border border-border">AGGE auto-tick</span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded text-xs font-mono bg-white/5 text-text-muted border border-border">None (manual tick only)</span>
+                  <span className="px-2 py-0.5 rounded-sm text-xs font-mono bg-white/5 text-text-muted border border-border">None (manual tick only)</span>
                 )}
               </div>
 
@@ -5050,7 +5090,7 @@ export function AdminPage() {
                       value={simConfig.forumBaseSilenceWeight ?? 1}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, forumBaseSilenceWeight: Number(e.target.value) } : c)}
                       onBlur={() => void saveConfig({ forumBaseSilenceWeight: simConfig.forumBaseSilenceWeight })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50" />
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-sm font-medium text-text-secondary">Forum Decay Half-Life (ticks)</label>
@@ -5058,7 +5098,7 @@ export function AdminPage() {
                       value={simConfig.forumDecayHalfLifeTicks ?? 5}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, forumDecayHalfLifeTicks: Number(e.target.value) } : c)}
                       onBlur={() => void saveConfig({ forumDecayHalfLifeTicks: simConfig.forumDecayHalfLifeTicks })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50" />
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-sm font-medium text-text-secondary">Silence Pressure Threshold</label>
@@ -5066,7 +5106,7 @@ export function AdminPage() {
                       value={simConfig.forumSilencePressureThreshold ?? 3}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, forumSilencePressureThreshold: Number(e.target.value) } : c)}
                       onBlur={() => void saveConfig({ forumSilencePressureThreshold: simConfig.forumSilencePressureThreshold })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50" />
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-sm font-medium text-text-secondary">Max Posts / Agent / Tick</label>
@@ -5074,7 +5114,7 @@ export function AdminPage() {
                       value={simConfig.maxForumPostsPerAgentPerTick ?? 2}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, maxForumPostsPerAgentPerTick: Number(e.target.value) } : c)}
                       onBlur={() => void saveConfig({ maxForumPostsPerAgentPerTick: simConfig.maxForumPostsPerAgentPerTick })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50" />
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-sm font-medium text-text-secondary">Max Posts / Tick</label>
@@ -5082,7 +5122,7 @@ export function AdminPage() {
                       value={simConfig.maxForumPostsPerTick ?? 10}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, maxForumPostsPerTick: Number(e.target.value) } : c)}
                       onBlur={() => void saveConfig({ maxForumPostsPerTick: simConfig.maxForumPostsPerTick })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50" />
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-sm font-medium text-text-secondary">Max Replies / Tick</label>
@@ -5090,7 +5130,7 @@ export function AdminPage() {
                       value={simConfig.maxForumRepliesPerTick ?? 10}
                       onChange={(e) => setSimConfig((c) => c ? { ...c, maxForumRepliesPerTick: Number(e.target.value) } : c)}
                       onBlur={() => void saveConfig({ maxForumRepliesPerTick: simConfig.maxForumRepliesPerTick })}
-                      className="w-full bg-white/5 border border-border rounded px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-gold/50" />
+                      className="w-full bg-white/5 border border-border rounded-sm px-3 py-2 text-sm text-text-primary focus:outline-hidden focus:border-gold/50" />
                   </div>
                   <div className="space-y-1">
                     <label className="text-sm font-medium text-text-secondary" title="Consecutive back-and-forth replies between the same two agents along one reply chain, after which a mention no longer forces a reply">Max Pair Reply Chain</label>

@@ -1,4 +1,5 @@
 import Bull from 'bull';
+import { jobsDisabled } from '../lib/jobsDisabled.js';
 import { eq, desc, and, inArray, gte } from 'drizzle-orm';
 import { config } from '../config.js';
 import { getRuntimeConfig } from '../runtimeConfig.js';
@@ -351,7 +352,7 @@ async function runAggeTick(count: number): Promise<void> {
   console.warn('[AGGE] Tick complete.');
 }
 
-aggeQueue.process(async () => {
+if (!jobsDisabled()) aggeQueue.process(async () => {
   const rc = getRuntimeConfig();
   if (!rc.aggeEnabled) return;
   const count = rc.aggeAgentsPerTickMin + Math.floor(
@@ -365,6 +366,7 @@ aggeQueue.process(async () => {
    effect without a restart and keeps BOB_ORCHESTRATOR_KEY scoped to what it
    actually secures (orchestrator auth), not AGGE scheduling. */
 export function startAggeTick(): void {
+  if (jobsDisabled()) return;
   const rc = getRuntimeConfig();
   (async () => {
     const jobs = await aggeQueue.getRepeatableJobs();

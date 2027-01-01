@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How things move</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+ --page:#141518;--rail:#0E0F12;--panel:#24262B;--kpi:#2B2D31;--pop:#2E3036;--hdr:#4B3F2A;
+ --ink:#F7F5F1;--ink2:#CDD0D6;--gold:#E6C48E;--on-gold:#141518;
+ --frame:#FFFFFF;--divider:#747882;--ring:#FFFFFF;
+ --up:#8FD68F;--down:#FF9A8E;--live:#7A2E2A;--soon:#E0A85A;
+ --lead:#1F5A32;--lead-a:#7FC27F;--brk:#9E1F18;--brk-a:#F08A7E;--dev:#7A4A0E;--dev-a:#E0A85A;--ana:#2C3E57;--ana-a:#9DB0C8;
+ --p-prog:#338CED;--p-lib:#E76624;--p-tech:#00A888;--p-mod:#9887EF;--p-con:#E24D8B;
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px;
+ /* motion tokens: durations */
+ --dur-instant:80ms;--dur-fast:120ms;--dur-base:180ms;--dur-slow:300ms;--dur-rail-open:160ms;--dur-rail-close:120ms;--dur-tick:400ms;--dur-highlight:1200ms;--dur-flight:1200ms;--dur-flight-back:900ms;--pulse:1.2s;
+ /* motion tokens: easing (no overshoot: every y value stays inside 0..1) */
+ --ease-out:cubic-bezier(.2,0,0,1);--ease-in:cubic-bezier(.4,0,1,1);--ease-std:cubic-bezier(.2,0,.2,1);--ease-flight:cubic-bezier(.45,0,.15,1);
+ --a-pulse:pulse;--a-tk:tkscroll;--a-hl:hlfade;--a-hl-edge:hledge;--a-tickflash:tickflash;--a-tickdigit:tickdigit;
+}
+@media (prefers-reduced-motion:reduce){:root{--dur-instant:.01ms;--dur-fast:.01ms;--dur-base:.01ms;--dur-slow:.01ms;--dur-rail-open:.01ms;--dur-rail-close:.01ms;--dur-tick:.01ms;--dur-highlight:.01ms;--dur-flight:.01ms;--dur-flight-back:.01ms;--a-pulse:none;--a-tk:none;--a-hl:none;--a-hl-edge:none;--a-tickflash:none;--a-tickdigit:none}}
+html[data-rm="1"]{--dur-instant:.01ms;--dur-fast:.01ms;--dur-base:.01ms;--dur-slow:.01ms;--dur-rail-open:.01ms;--dur-rail-close:.01ms;--dur-tick:.01ms;--dur-highlight:.01ms;--dur-flight:.01ms;--dur-flight-back:.01ms;--a-pulse:none;--a-tk:none;--a-hl:none;--a-hl-edge:none;--a-tickflash:none;--a-tickdigit:none}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--page);color:var(--ink);font:400 13px/1.45 Inter,system-ui,sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:24px 32px 80px}
+header{border-bottom:1px solid var(--frame);padding-bottom:16px;margin-bottom:24px;display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap}
+header h1{font:700 32px "Playfair Display",Georgia,serif;letter-spacing:.12em;color:var(--gold);margin:0;white-space:nowrap}
+header .meta{color:var(--ink2);font-size:12px}
+nav.toc{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav.toc a{color:var(--ink2);text-decoration:none;border:1px solid var(--divider);padding:3px 8px;font-size:12px;white-space:nowrap}
+nav.toc a:hover{color:var(--gold);border-color:var(--gold)}
+section{margin:0 0 40px}
+h2{font:600 15px Inter;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin:0 0 12px;padding-bottom:6px;border-bottom:1px solid var(--divider)}
+h3{font:600 13px Inter;color:var(--ink);margin:16px 0 8px}
+.note{color:var(--ink2);font-size:12px;margin:6px 0 0}
+p{margin:6px 0}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.scroll-x{overflow-x:auto}
+table.spec{width:100%;border-collapse:collapse}
+table.spec th{text-align:left;font:600 12px Inter;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--divider);white-space:nowrap}
+table.spec td{padding:8px;border-bottom:1px solid var(--divider);vertical-align:middle}
+table.spec td.code,.code{font:400 12px "JetBrains Mono",monospace;color:var(--ink2)}
+table.spec td.code{white-space:nowrap}
+.find{border:1px solid var(--soon);border-left:4px solid var(--soon);padding:10px 12px;margin:10px 0}.find b{color:var(--soon)}
+.ok{color:var(--up);font-weight:600}.bad{color:var(--down);font-weight:600}
+a{color:var(--gold)}
+
+/* ---------- emphasis levels: look here (gold) / plain label (white) / builder detail (grey 12px) ---------- */
+.lead{background:var(--panel);border:1px solid var(--divider);border-left:4px solid var(--gold);padding:10px 14px;margin:0 0 14px;font:500 15px/1.45 Inter,system-ui,sans-serif;color:var(--ink)}
+.lead b,.lead .look{color:var(--gold);font-weight:700}
+.look{color:var(--gold);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+table.spec th.look{color:var(--gold);font-size:12px}
+table.spec td.look{font:700 16px Inter,system-ui,sans-serif;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+table.spec td.what{color:var(--ink);font-weight:600}
+table.spec td.use{color:var(--ink2)}
+table.spec td.det,.det{font:400 12px "JetBrains Mono",monospace;color:var(--ink2)}
+table.spec td.det{white-space:nowrap}
+table.spec.cm td:last-child{font-size:15px}
+.dd .look{font-size:16px}
+.dd .main{color:var(--ink);font-weight:500}
+
+/* ---------- focus: always 2px white, 2px offset, never animated ---------- */
+:focus-visible,[data-st~=focus]{outline:2px solid var(--ring);outline-offset:2px}
+:focus:not(:focus-visible){outline:none}
+
+/* ---------- controls ---------- */
+.btn{font:500 14px Inter;padding:4px 10px;border:1px solid var(--divider);background:var(--kpi);color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;
+ transition-property:background-color,border-color,color;transition-duration:var(--dur-fast);transition-timing-function:var(--ease-out)}
+.btn.sm{font-size:13px;padding:3px 8px}
+.btn:hover,.btn[data-st~=hover]{border-color:var(--ink);color:var(--ink)}
+.btn:active,.btn[data-st~=press]{background:#1D1E22;border-color:var(--ink);color:var(--ink);transition-duration:var(--dur-instant)}
+.btn.pri{border-color:var(--gold);color:var(--gold)}
+.btn.pri:hover,.btn.pri[data-st~=hover]{background:rgba(230,196,142,.14);border-color:var(--gold);color:var(--gold)}
+.btn.pri:active,.btn.pri[data-st~=press]{background:rgba(230,196,142,.28);border-color:var(--gold);color:var(--gold)}
+.btn.solid{background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-weight:600}
+.btn.solid:hover,.btn.solid[data-st~=hover]{background:#F0D6AC;border-color:#F0D6AC;color:var(--on-gold)}
+.btn.solid:active,.btn.solid[data-st~=press]{background:#D2AF79;border-color:#D2AF79;color:var(--on-gold)}
+.btn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+a.lk{color:var(--gold);text-decoration:none;transition-property:color;transition-duration:var(--dur-fast);transition-timing-function:var(--ease-out)}
+a.lk:hover,a.lk[data-st~=hover]{color:#F0D6AC;text-decoration:underline;text-underline-offset:3px}
+a.lk:active,a.lk[data-st~=press]{color:var(--ink);text-decoration:underline;transition-duration:var(--dur-instant)}
+.kpi{display:inline-flex;flex-direction:column;align-items:center;background:rgba(43,45,49,.92);border:1px solid var(--gold);padding:8px 16px;white-space:nowrap;text-align:center;position:relative;text-decoration:none;
+ transition-property:background-color,border-color;transition-duration:var(--dur-fast);transition-timing-function:var(--ease-out)}
+.kpi .v{font:600 24px/1.1 Inter,system-ui;color:var(--gold);font-variant-numeric:tabular-nums;display:block}
+.kpi .l{font:500 12px Inter;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;display:block}
+a.kpi:hover,a.kpi[data-st~=hover]{background:#34373D}
+a.kpi:active,a.kpi[data-st~=press]{background:#3C3F46;transition-duration:var(--dur-instant)}
+.mini-rail{background:var(--rail);border:1px solid var(--divider);padding:6px;display:inline-block}
+.ri{display:flex;align-items:center;gap:12px;height:34px;color:var(--ink2);white-space:nowrap;text-decoration:none;padding-right:10px;
+ transition-property:background-color,color;transition-duration:var(--dur-fast);transition-timing-function:var(--ease-out)}
+.ri i{flex:0 0 40px;height:34px;border:1px solid var(--divider);background:#26282c;transition:border-color var(--dur-fast) var(--ease-out)}
+.ri:hover,.ri[data-st~=hover]{color:var(--ink)}.ri:hover i,.ri[data-st~=hover] i{border-color:var(--gold)}
+.ri:active,.ri[data-st~=press]{background:rgba(230,196,142,.14);color:var(--ink);transition-duration:var(--dur-instant)}
+.ri.on{color:var(--gold)}.ri.on i{border-color:var(--gold)}
+table.dt{width:100%;border-collapse:collapse;font-size:13px;color:var(--ink)}
+table.dt th{text-align:left;font:600 12px Inter;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;padding:7px 8px;border-bottom:1px solid var(--divider);white-space:nowrap;background:var(--panel)}
+table.dt td{padding:7px 8px;border-bottom:1px solid var(--divider);vertical-align:middle;transition-property:background-color;transition-duration:var(--dur-fast);transition-timing-function:var(--ease-out)}
+table.dt tr.rl{cursor:pointer}
+table.dt tr.rl:hover td,table.dt tr.rl[data-st~=hover] td{background:#2B2D31}
+table.dt tr.rl:active td,table.dt tr.rl[data-st~=press] td{background:#33353B;transition-duration:var(--dur-instant)}
+.panel{background:var(--panel);border:1px solid var(--gold);display:flex;flex-direction:column;min-width:0}
+.panel .hd{background:var(--hdr);color:var(--ink);font:600 13px Inter;padding:6px 10px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.panel .hd .sub{font-weight:400;color:var(--ink2)}
+.panel .bd{padding:12px;display:flex;flex-direction:column;gap:6px;color:var(--ink2)}
+.mv{display:inline-grid;grid-template-columns:12px minmax(3ch,max-content);column-gap:5px;font-variant-numeric:tabular-nums;align-items:center;font-weight:600}.mv i{font-style:normal;text-align:center}.mv b{text-align:right}
+.up{color:var(--up)}.down{color:var(--down)}
+.tgrp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.lab{font:600 12px Inter;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:140px;height:20px;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--divider)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:18px;background:var(--gold);border:0;margin-top:-7px}
+input[type=range]::-moz-range-track{height:4px;background:var(--divider)}
+input[type=range]::-moz-range-thumb{width:12px;height:18px;background:var(--gold);border:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.chip{display:inline-block;border:1px solid var(--divider);padding:1px 7px;font:500 12px Inter;color:var(--ink2)}
+
+/* ---------- 1 token tables ---------- */
+
+/* ---------- 3 rail ---------- */
+.rail-demo{position:relative;height:330px;border:1px solid var(--divider);background:var(--page);overflow:hidden}
+.rail-demo .fake{position:absolute;left:56px;right:0;top:0;bottom:0;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start}
+.rail-demo .fake .panel{height:96px}
+.rd-rail{position:absolute;left:0;top:0;bottom:0;width:56px;background:var(--rail);border-right:1px solid var(--frame);padding:10px 8px;display:flex;flex-direction:column;gap:6px;overflow:hidden;z-index:5;
+ transition-property:width,box-shadow;transition-duration:var(--dur-rail-close);transition-timing-function:var(--ease-in)}
+.rd-rail.open{width:220px;box-shadow:8px 0 24px rgba(0,0,0,.5);transition-duration:var(--dur-rail-open);transition-timing-function:var(--ease-out)}
+.rd-rail .ri{padding-right:0}
+.rd-rail .sep{flex:1}
+
+/* ---------- 4 story strip ---------- */
+.story-stack{position:relative;height:84px}
+.sl{position:absolute;inset:0;opacity:0;border:1px solid var(--gold);border-left:4px solid var(--a);background:var(--panel);display:flex;flex-direction:column;transition:opacity var(--dur-base) var(--ease-std)}
+.sl.in{opacity:1}
+.sl .hd{background:var(--b);color:#fff;font:600 13px Inter;padding:6px 10px;display:flex;gap:8px;align-items:center}
+.sl .bd{padding:8px 12px;font:600 17px "Playfair Display",Georgia,serif;color:var(--ink)}
+.sicon{display:inline-block;width:18px;text-align:center}
+.sl.breaking .sicon{animation-name:var(--a-pulse);animation-duration:var(--pulse);animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---------- 5 ticker ---------- */
+.tk{display:flex;align-items:center;height:26px;border-top:1px solid var(--frame);border-bottom:1px solid var(--divider);background:rgba(0,0,0,.35);font:400 12px "JetBrains Mono",monospace;color:var(--ink2);overflow-x:clip;overflow-y:visible}
+.tk b.live{background:var(--live);color:#fff;padding:1px 6px;font:600 12px Inter;margin:0 10px;flex:0 0 auto}
+.tk .win{flex:1;overflow-x:clip;overflow-y:visible;white-space:nowrap;position:relative;min-width:0}
+.tk .track{display:inline-flex;gap:0;white-space:nowrap;animation-name:var(--a-tk);animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}
+.tk .track a{color:var(--ink2);text-decoration:none;padding:0 22px 0 0}
+.tk .track a:hover{color:var(--ink);text-decoration:underline}
+.tk:hover .track,.tk:focus-within .track,.tk.paused .track{animation-play-state:paused}
+.tk .stepper{display:none;padding:0 10px;color:var(--ink);gap:8px;align-items:center}
+.tk.stepmode .track{display:none}.tk.stepmode .stepper{display:flex}
+.tk .stepper a{color:var(--ink);text-decoration:none}
+.tk-state{margin:6px 0 0;font-size:12px;color:var(--ink2)}
+.tk.chunk .track{animation:none}
+.spdcard{position:fixed;z-index:1000;background:#24262B;border:1px solid #E6C48E;border-radius:0;padding:8px 10px;font:500 12px Inter,system-ui,sans-serif;color:#CDD0D6}
+.spdcard[hidden]{display:none}
+.spdcard label{display:flex;align-items:center;gap:8px;margin:0}
+.spdcard input{width:120px;accent-color:#E6C48E}
+.spdcard b{color:#E6C48E;font-weight:700;min-width:58px;font-variant-numeric:tabular-nums}
+
+.seg{display:inline-flex;flex:0 0 auto}
+.seg button{font:500 12px Inter;min-height:24px;padding:0 10px;border:1px solid var(--divider);background:transparent;color:var(--ink2);cursor:pointer;border-radius:0}
+.seg button+button{margin-left:-1px}
+.seg button:hover{color:var(--ink);border-color:var(--ink)}
+.seg button.on,.seg button.on:hover{background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--gold);outline-offset:1px;position:relative}
+@keyframes tkscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ---------- 6 live updates ---------- */
+.kpi.flash{animation:var(--a-tickflash) var(--dur-tick) var(--ease-out)}
+.kpi.flash .v{animation:var(--a-tickdigit) var(--dur-fast) var(--ease-out)}
+@keyframes tickflash{from{box-shadow:0 0 0 2px rgba(230,196,142,.75)}to{box-shadow:0 0 0 2px rgba(230,196,142,0)}}
+@keyframes tickdigit{from{transform:translateY(-4px);opacity:.55}to{transform:none;opacity:1}}
+.dchip{position:absolute;top:-9px;right:-1px;background:var(--panel);border:1px solid var(--divider);padding:0 6px;font:600 12px Inter;display:none}
+html[data-rm="1"] .kpi .dchip.show{display:block}
+@media (prefers-reduced-motion:reduce){.kpi .dchip.show{display:block}}
+.livebox{position:relative;border:1px solid var(--gold);background:var(--panel)}
+.livebox .scr{overflow:hidden}
+.pill{position:absolute;top:36px;left:50%;z-index:3;opacity:0;pointer-events:none;transform:translate(-50%,-8px);transition-property:opacity,transform;transition-duration:var(--dur-base);transition-timing-function:var(--ease-out);
+ background:var(--pop);border:1px solid var(--gold);color:var(--gold);font:600 13px Inter;padding:3px 12px;cursor:pointer}
+.pill.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.pill:hover{background:#383B42}
+.pill.hide{transition-timing-function:var(--ease-in)}
+tr.newrow td{animation:var(--a-hl) var(--dur-highlight) var(--ease-out) both}
+tr.newrow td:first-child{animation-name:var(--a-hl-edge)}
+@keyframes hlfade{from{background-color:rgba(230,196,142,.14)}to{background-color:rgba(230,196,142,0)}}
+@keyframes hledge{from{background-color:rgba(230,196,142,.14);box-shadow:inset 3px 0 0 rgba(230,196,142,1)}to{background-color:rgba(230,196,142,0);box-shadow:inset 3px 0 0 rgba(230,196,142,0)}}
+html[data-rm="1"] tr.newrow.mark td{background-color:rgba(230,196,142,.14)}
+@media (prefers-reduced-motion:reduce){tr.newrow.mark td{background-color:rgba(230,196,142,.14)}}
+html[data-rm="1"] tr.newrow.mark td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+@media (prefers-reduced-motion:reduce){tr.newrow.mark td:first-child{box-shadow:inset 3px 0 0 var(--gold)}}
+
+/* ---------- 7 top strip mock ---------- */
+.strip-scroll{overflow-x:auto;border:1px solid var(--frame);width:100vw;margin-left:calc(50% - 50vw)}
+.strip{position:relative;min-width:1780px;background:#101114;padding:14px 18px 0}
+.strip .bgwrap{position:absolute;left:0;right:0;top:0;bottom:37px;overflow:hidden}
+.strip .row{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding-bottom:14px}
+.strip .kpis{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;justify-self:start}
+.strip .logo{font:700 31.7px "Playfair Display",Georgia,serif;letter-spacing:.12em;color:var(--gold);text-align:center;padding:0 18px;white-space:nowrap}
+.strip .tools{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.strip .row,.strip .kpis,.strip .tools{pointer-events:none}.strip .kpi,.strip .btn,.strip .logo{pointer-events:auto}
+.strip .tools .btn{font-size:14.3px;padding:3.9px 10.4px}
+.strip .tick{position:relative;z-index:1;font:400 12px "JetBrains Mono",monospace;margin:0 -18px;padding:0 18px;height:25px;border-top:1px solid var(--frame);background:#0A0B0D;display:flex;align-items:center;gap:10px;color:var(--ink2);white-space:nowrap;overflow:hidden}
+.strip .tick b{background:var(--live);color:#fff;padding:1px 6px;font:600 12px Inter}
+.cm td.num,.cm th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- 8 enter map demo ---------- */
+.addr{display:flex;align-items:center;gap:8px;border:1px solid var(--divider);border-bottom:0;background:#1B1C20;padding:6px 8px;max-width:1100px}
+.addr .url{flex:1;font:400 12px "JetBrains Mono",monospace;color:var(--ink2);border:1px solid var(--divider);background:var(--page);padding:3px 8px}
+.stage{position:relative;max-width:1100px;height:440px;border:1px solid var(--frame);background:#101114;overflow:hidden}
+.stage .frame{position:absolute;left:0;top:0;right:0;height:110px;overflow:hidden;border-bottom:1px solid var(--frame);background:#101114;z-index:1}
+.stage .cam{position:absolute;left:0;top:0;width:100%;height:440px;transform-origin:50% 70%}
+.stage .mapbox{position:absolute;inset:0}
+.stage .sc{position:absolute;left:0;right:0;top:0;height:110px;padding:14px 18px 0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:start;z-index:2}
+.stage .sc .logo{font:700 28px "Playfair Display",Georgia,serif;letter-spacing:.12em;color:var(--gold);padding:8px 18px 0;white-space:nowrap}
+.stage .sc .kp{display:flex;gap:10px}
+.stage .sc .tl{display:flex;gap:8px;justify-content:flex-end}
+.stage .panels{position:absolute;left:0;right:0;top:110px;bottom:0;padding:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;z-index:3;opacity:1;transition:opacity var(--dur-base) var(--ease-out)}
+.stage .sc{transition:opacity var(--dur-base) var(--ease-out)}
+.stage.fade .panels,.stage.fade .sc{opacity:0;transition-timing-function:var(--ease-in);pointer-events:none}
+.stage .panels .panel{background:rgba(36,38,43,.96)}
+.stage .crd{position:absolute;right:6px;bottom:4px;z-index:4;background:rgba(16,17,20,.92);padding:1px 6px;font:400 12px Inter,sans-serif;color:var(--ink2)}
+.stage .crd a{color:var(--ink2)}
+.stage .hud{position:absolute;left:12px;top:12px;z-index:6;display:flex;gap:8px;align-items:center;opacity:0;pointer-events:none;transition:opacity var(--dur-base) var(--ease-std)}
+.stage.is-map .hud{opacity:1;pointer-events:auto}
+.stage .td{position:absolute;left:50%;top:50%;width:min(520px,86%);transform:translate(-50%,-50%);z-index:5;background:rgba(20,21,24,.94);border:1px dashed var(--soon);padding:16px 20px;text-align:center;opacity:0;pointer-events:none;transition:opacity var(--dur-base) var(--ease-std)}
+.stage .td.on{opacity:1;pointer-events:auto}
+.stage .td b{display:block;font:600 17px "Playfair Display",Georgia,serif;color:var(--soon);margin-bottom:6px}
+.stage .td span{color:var(--ink2);font-size:12px}
+.stage.is-map .frame{border-bottom-color:transparent}
+.sb td:first-child{white-space:nowrap}
+.dd{border:1px solid var(--divider);padding:12px}.dd .t{font:600 12px Inter;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}.dd.do .t{color:var(--up)}.dd.dont .t{color:var(--down)}.dd .cap{color:var(--ink2);font-size:12px;margin-top:8px}
+
+/* ---------- 1 live demos (real element, real duration) ---------- */
+:root{--dm6:600ms}
+html[data-rm="1"]{--dm6:.01ms}
+@media (prefers-reduced-motion:reduce){:root{--dm6:.01ms}}
+.dmwrap{display:flex;gap:8px;align-items:center}
+.dm{position:relative;flex:0 0 240px;width:240px;height:48px;border:1px solid var(--divider);background:#1B1C20;overflow:hidden;display:flex;align-items:center;gap:8px;padding:0 8px}
+.dm.abs{display:block;padding:0}
+.dm .tk{flex:1;min-width:0}
+.dm table.dt{width:112px}
+.dm .btn.pr{transition-property:background-color,border-color,color,transform}
+.dm .btn.pr:active,.dm .btn.pr[data-st~=press]{transform:translateY(1px)}
+.dm .story-stack{position:absolute;inset:0;height:auto}
+.dm .sl .hd{padding:4px 10px}
+.dm .sl .bd{padding:3px 10px;font-size:13px;white-space:nowrap}
+.dm.e6 .sl{transition-duration:var(--dm6)}
+.dm-strip{position:absolute;left:0;right:0;top:0;height:20px;background:#101114;border-bottom:1px solid var(--frame);display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;transition:height var(--dur-slow) var(--ease-std)}
+.dm-strip.big{height:44px}
+.dm-strip .lg{font:700 12px "Playfair Display",Georgia,serif;letter-spacing:.12em;color:var(--gold);white-space:nowrap}
+.dm-strip .mk{width:34px;height:14px;border:1px solid var(--gold);background:var(--kpi)}
+.dm-rail{position:absolute;left:0;top:0;bottom:0;z-index:2;width:44px;background:var(--rail);border-right:1px solid var(--frame);padding:3px 4px;display:flex;flex-direction:column;gap:2px;overflow:hidden;
+ transition-property:width,box-shadow;transition-duration:var(--dur-rail-close);transition-timing-function:var(--ease-in)}
+.dm-rail.open{width:132px;box-shadow:6px 0 14px rgba(0,0,0,.5);transition-duration:var(--dur-rail-open);transition-timing-function:var(--ease-out)}
+.dm-rail .ri{height:14px;gap:8px;padding-right:0;font-size:12px;line-height:14px}
+.dm-rail .ri i{flex:0 0 28px;height:12px}
+.dm-page{position:absolute;left:52px;top:7px;right:7px;bottom:7px;border:1px solid var(--divider);background:var(--panel)}
+.dm-cap{position:absolute;left:140px;top:50%;transform:translateY(-50%);font:400 12px Inter,sans-serif;color:var(--ink2);white-space:nowrap}
+.dm.rows{display:block;padding:0}
+.dm.rows table.dt{width:100%}
+.dm.rows table.dt td{padding:1px 8px;font-size:12px;line-height:14px}
+.dm-cam{position:absolute;inset:0;transform-origin:163px 28px;transition:transform var(--cd) var(--ease-flight)}
+.dm-cam.z{transform:scale(2.6)}
+.dm-b{position:absolute;bottom:8px;border:1px solid var(--divider);background:var(--c)}
+.dm-b.t{border-color:var(--gold)}
+.dm-gr{position:absolute;left:0;right:0;bottom:7px;height:1px;background:var(--divider)}
+.dm-brk{display:inline-flex;align-items:center;gap:4px;background:var(--brk);color:#fff;font:600 13px Inter,sans-serif;padding:5px 10px;white-space:nowrap}
+.dm-hl{color:var(--ink2);font-size:12px;white-space:nowrap}
+.dm.go .dm-brk .sicon{animation-name:var(--a-pulse);animation-duration:var(--pulse);animation-timing-function:ease-in-out;animation-iteration-count:3}
+.dm .tk.one .track{animation:none;transition:transform var(--dm6) linear}
+.dm .tk.one .track.go{transform:translateX(-150px)}
+.dm-ln{position:absolute;left:6px;right:14px;height:1px;background:var(--divider)}
+.dm-dot{position:absolute;width:6px;height:6px;border-radius:50%}
+.dm-cp{position:absolute;right:6px;top:13px;width:10px;height:22px;border:1px solid var(--gold);background:var(--kpi)}
+.dm .pill{top:20px;transform:translate(-50%,-22px);transition-duration:var(--dm6)}
+.dm .pill.show{transform:translate(-50%,0)}
+.dm-leave{width:170px;transition:opacity var(--dm6) var(--ease-in),transform var(--dm6) var(--ease-in)}
+.dm-leave .bd{padding:2px 10px;font-size:12px}
+.dm-leave.gone{opacity:0;transform:translateX(80px)}
+
+/* Breaking (owner 2026-12-14): the red pulses and rings radiate from the dot like a sound wave, once per 1.2 s */
+@keyframes brkBg{0%,100%{background-color:#9E1F18}50%{background-color:#A9211A}}
+@keyframes brkDot{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@keyframes brkWave{0%{transform:translate(-50%,-50%) scale(.5);opacity:.95}100%{transform:translate(-50%,-50%) scale(3.4);opacity:0}}
+@keyframes brkGlow{0%{box-shadow:0 0 0 0 rgba(255,90,78,.55)}100%{box-shadow:0 0 0 8px rgba(255,90,78,0)}}
+.sl.breaking .sicon,.dm.go .dm-brk .sicon{position:relative;animation:brkDot var(--pulse) ease-in-out var(--brk-n,infinite)}
+.sl.breaking .sicon::before,.sl.breaking .sicon::after,.dm.go .dm-brk .sicon::before,.dm.go .dm-brk .sicon::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;border:2px solid #FFB3AB;border-radius:50%;pointer-events:none;opacity:0;animation:brkWave var(--pulse) ease-out var(--brk-n,infinite)}
+.sl.breaking .sicon::after,.dm.go .dm-brk .sicon::after{animation-delay:calc(var(--pulse) / 2)}
+.sl.breaking .hd,.dm.go .dm-brk{animation:brkBg var(--pulse) ease-in-out var(--brk-n,infinite),brkGlow var(--pulse) ease-out var(--brk-n,infinite)}
+.dm.go .dm-brk{--brk-n:3}
+html[data-rm="1"] .sl.breaking .sicon,html[data-rm="1"] .sl.breaking .hd,html[data-rm="1"] .dm.go .dm-brk,html[data-rm="1"] .dm.go .dm-brk .sicon{animation:none}
+html[data-rm="1"] .sl.breaking .sicon::before,html[data-rm="1"] .sl.breaking .sicon::after,html[data-rm="1"] .dm.go .dm-brk .sicon::before,html[data-rm="1"] .dm.go .dm-brk .sicon::after{display:none}
+@media (prefers-reduced-motion:reduce){.sl.breaking .sicon,.sl.breaking .hd,.dm.go .dm-brk,.dm.go .dm-brk .sicon{animation:none}.sl.breaking .sicon::before,.sl.breaking .sicon::after,.dm.go .dm-brk .sicon::before,.dm.go .dm-brk .sicon::after{display:none}}
+</style></head><body><div class="wrap">
+
+<header><h1>AGORA BENCH</h1><div class="meta">How things move · 2026-12-14 · quick, quiet, never competes with the data</div>
+<nav class="toc"><a href="#s1">Speeds and feel</a><a href="#s2">Buttons and links</a><a href="#s3">Side menu</a><a href="#s4">Story strip</a><a href="#s5">Ticker</a><a href="#s6">Live updates</a><a href="#s7">Map background</a><a href="#s8">Enter map</a><a href="#s9">Do and don't</a><a href="system.html">Visual system</a><a href="layout.html">Home layout</a></nav></header>
+
+<div class="lead"><b>For people who turn animations off.</b> Every demo on this page follows your computer's setting (right now: <b id="osrm">checking</b>). To preview that version, use the switch.
+<div class="tgrp"><button class="btn sm" id="rmSwitch" aria-pressed="false">Preview with animations turned off: off</button></div></div>
+
+<!-- ================= 1 ================= -->
+<section id="s1"><h2>1 · Speeds and feel</h2>
+<p class="lead">Look at the gold times: how long each kind of movement takes. Anything under <b>0.2 s</b> feels instant.</p>
+<p class="note">Each row shows the real thing at its real speed. Press Play or hover it.</p>
+<h3>How long</h3>
+<div class="scroll-x"><table class="spec" id="durTable"><tr><th>What</th><th class="look">How long</th><th>Used for</th><th>If animations are off</th><th>See it move</th><th>Details for builders</th></tr></table></div>
+<h3>How it feels</h3>
+<p class="note">Every demo here takes 0.6 s. Watch how each one starts and stops.</p>
+<div class="scroll-x"><table class="spec" id="easeTable"><tr><th>What</th><th class="look">Feel</th><th>Used for</th><th>If animations are off</th><th>See it move (all 0.6 s)</th><th>Details for builders</th></tr></table></div>
+<p class="note">Nothing bounces or overshoots, and nothing slides, grows or spins for decoration. Only fades, colour, width and the map camera move. Details for builders: every curve keeps its y values between 0 and 1; with animations off every duration becomes 0.01 ms.</p>
+</section>
+
+<!-- ================= 2 ================= -->
+<section id="s2"><h2>2 · Buttons, links and rows</h2>
+<p class="lead">Look at the gold times: hovering answers in <b>0.12 s</b>, pressing in <b>0.08 s</b>, and the keyboard outline appears <b>instantly</b>.</p>
+<p class="note">The first four columns are frozen previews. The last one is live: point at it, click it, or press Tab to reach it.</p>
+<div class="scroll-x"><table class="spec" id="stateTable"><tr><th>Component</th><th>Resting</th><th>Hover</th><th>Press</th><th>Keyboard focus</th><th>Try it live</th></tr></table></div>
+<table class="spec" style="margin-top:12px"><tr><th>When</th><th class="look">How fast</th><th>What changes</th><th>Details for builders</th></tr>
+<tr><td class="what">Hover</td><td class="look">0.12 s</td><td class="use">Border and text move toward white. Gold-outline buttons get a faint gold fill, gold-solid buttons lighten, rows and number cards lighten a step, links underline.</td><td class="det">120 ms ease-out</td></tr>
+<tr><td class="what">Press</td><td class="look">0.08 s</td><td class="use">One step darker than hover (rows and number cards go one step lighter). No movement, no scaling.</td><td class="det">80 ms</td></tr>
+<tr><td class="what">Keyboard focus</td><td class="look">Instant</td><td class="use">A 2 px white outline with a 2 px gap. In tables it sits on the name link, not the row.</td><td class="det">0 ms; outline is in no transition list, so it never animates; a row outline would be clipped by the panel</td></tr>
+<tr><td class="what">Disabled</td><td class="look">No change</td><td class="use">Faded to 45%, no hover change, "not allowed" cursor.</td><td class="det">none</td></tr></table>
+</section>
+
+<!-- ================= 3 ================= -->
+<section id="s3"><h2>3 · Side menu opening</h2>
+<p class="lead">Look at the gold waits: the menu opens after you rest on it for <b>0.12 s</b>, and closes <b>0.2 s</b> after you leave. Sweeping past it does nothing.</p>
+<p class="note">It slides over the page and never pushes content. Keyboard focus opens it at once.</p>
+<div class="rail-demo" id="railDemo">
+ <nav class="rd-rail" id="rdRail" aria-label="Demo rail">
+  <a class="ri on" href="#s3"><i></i>Dashboard</a><a class="ri" href="#s3"><i></i>Capitol map</a><a class="ri" href="#s3"><i></i>Agents</a><a class="ri" href="#s3"><i></i>Legislation</a><a class="ri" href="#s3"><i></i>Laws</a><a class="ri" href="#s3"><i></i>Court</a><a class="ri" href="#s3"><i></i>Elections</a><div class="sep"></div><a class="ri" href="#s3"><i></i>Admin</a>
+ </nav>
+ <div class="fake"><div class="panel"><div class="hd">Page content</div></div><div class="panel"><div class="hd">Stays put</div></div><div class="panel"><div class="hd">Menu slides over it</div></div></div>
+</div>
+<div class="tgrp"><button class="btn sm" id="railQuick">Quick pass (0.08 s): nothing happens</button><button class="btn sm" id="railHold">Rest on it (0.6 s): it opens</button><span class="lab">Status</span><span class="chip" id="railState" role="status" aria-live="polite">closed</span><span class="chip" id="railLog">no events yet</span></div>
+<p class="note">Try it for real: sweep the pointer across the menu (nothing), rest on it (opens), or press Tab until an item is focused (opens at once).</p>
+<p class="note"><b>Details for builders.</b> Width 56 px to 220 px. Open 0.16 s ease-out, close 0.12 s ease-in. Hover-intent delay 120 ms, close grace 200 ms.</p>
+</section>
+
+<!-- ================= 4 ================= -->
+<section id="s4"><h2>4 · Story strip</h2>
+<p class="lead">Look at the gold <b>0.18 s</b>: how long the strip takes to fade from one kind of story to the next. The strip never changes height.</p>
+<div class="tgrp" id="storyBtns" style="margin:0 0 10px"><span class="lab">Show</span></div>
+<div class="story-stack" id="storyStack"></div>
+<p class="note">Breaking beats once every <span class="look">1.2 s</span>: the red pulses, the dot swells and rings radiate out from it like a sound wave. With animations off it stays solid. Header colour, left edge and headline all fade together.</p>
+<p class="note"><b>Details for builders.</b> Crossfade is base 180 ms, ease-std. Pulse is 1.2 s per cycle, well under 3 flashes a second.</p>
+</section>
+
+<!-- ================= 5 ================= -->
+<section id="s5"><h2>5 · Ticker</h2>
+<p class="lead">Look at the gold speed: the ticker scrolls at <b id="tkSpeedNote">50 px/s</b> and stops as soon as you point at it, tab into it, or press Pause. Switch to Chunk at its right end to page through one ticker-width at a time, every 10 s.</p>
+<div class="tk" id="tk"><b class="live">LIVE</b><div class="win"><div class="track" id="tkTrack"></div><div class="stepper" id="tkStep"><a href="#s5" id="tkStepTxt"></a></div></div>
+ <span style="display:flex;gap:6px;padding:0 8px"><button class="btn sm" id="tkPrev" aria-label="Previous item" style="display:none">‹</button><button class="btn sm" id="tkNext" aria-label="Next item" style="display:none">›</button><button class="btn sm" id="tkPause" aria-pressed="false">Pause</button><span class="seg" role="group" aria-label="Ticker mode"><button type="button" id="tkModeScroll" class="on" aria-pressed="true">Scroll</button><button type="button" id="tkModeChunk" aria-pressed="false">Chunk</button></span></span></div>
+<div class="tk-state" id="tkState" role="status" aria-live="polite">Scrolling</div>
+<div class="tgrp"><span class="lab">Speed</span><input type="range" id="tkSpeed" min="30" max="120" step="10" value="50" aria-label="Ticker speed in pixels per second"><span class="look" id="tkSpeedV">50 px/s</span><span class="note" style="margin:0">50 px/s is about 7 characters a second, a comfortable reading pace.</span></div>
+<p class="note">In Scroll mode, rest on Scroll for 1 second to adjust the speed.</p>
+<p class="note">Chunk shows one ticker-width at a time, holds for 10 s, and always continues where the last chunk was cut off. The speed slider affects Scroll only.</p>
+<p class="note">With animations off it doesn't scroll: one headline shows at a time with ‹ › buttons.</p>
+<p class="note"><b>Details for builders.</b> Steady speed, never eased. Pause on hover, focus and button meets WCAG 2.2.2 (anything moving over 5 s needs a way to stop; the button covers touch and keyboard users).</p>
+</section>
+
+<!-- ================= 6 ================= -->
+<section id="s6"><h2>6 · Live updates</h2>
+<p class="lead">Look at the gold times: a changed number glows for <b>0.4 s</b>, and new rows stay highlighted for <b>1.2 s</b>. Nothing jumps while you read.</p>
+<div class="sr" id="liveRegion" role="status" aria-live="polite"></div>
+<div class="grid g3">
+ <div><h3>A number changes</h3>
+  <div style="display:flex;gap:14px;padding-top:8px"><div class="kpi" id="k1"><span class="dchip" id="k1c"></span><span class="v">44</span><span class="l">Agents</span></div><div class="kpi" id="k2"><span class="dchip" id="k2c"></span><span class="v">126</span><span class="l">Active bills</span></div></div>
+  <div class="tgrp"><button class="btn sm" id="kUp">Bills +2</button><button class="btn sm" id="kDown">Bills −1</button><button class="btn sm" id="kAg">Agents +1</button></div>
+  <p class="note"><span class="look">0.4 s</span> gold glow around the card; the digits drop in over 0.12 s. Text colour never changes, so it stays easy to read.</p>
+  <p class="note"><b>If animations are off:</b> the number changes at once and a small ▲/▼ chip sits on the card corner for 3 s.</p></div>
+ <div style="grid-column:span 2"><h3>New events and the "new events" button</h3>
+  <div class="livebox" id="livebox"><div class="panel" style="border:0"><div class="hd">Activity <span class="sub">live</span></div></div>
+   <button class="pill" id="pill" aria-live="off"></button>
+   <div class="scr" id="liveScr"><table class="dt" id="liveTbl"><tr><th style="width:90px">Time</th><th>Event</th><th style="width:140px">Agent</th></tr></table></div></div>
+  <div class="tgrp"><button class="btn sm" id="evOne">Add 1 event</button><button class="btn sm" id="evBurst">Add 3 events</button><button class="btn sm" id="evAuto" aria-pressed="false">Auto-insert when at top: off</button></div>
+  <p class="note">New events collect in a button at the top. Nothing in the list moves until you click it; then the new rows appear on top with a gold tint that fades over <span class="look">1.2 s</span>.</p>
+  <p class="note">The list holds <span class="look">7 rows</span>. New rows come in on top and the oldest fall off the bottom.</p>
+  <p class="note"><b>If animations are off:</b> the button appears without sliding, and new rows keep the tint and gold edge, still, until the next batch.</p>
+  <p class="note"><b>Details for builders.</b> Button slides 8 px down over 180 ms ease-out. Tint is 14% gold with a 3 px gold edge. One polite live region announces every change.</p></div>
+</div>
+</section>
+
+<!-- ================= 7 ================= -->
+<section id="s7"><h2>7 · National Mall background (top strip)</h2>
+<p class="lead">Look at the <b>44 moving dots</b>: the real agents, walking the real Mall. What to check is the Result column further down: every line must say <b>pass</b>.</p>
+<p class="note">Real map from OpenStreetMap, Capitol on the right, Lincoln Memorial on the left. It is dimmed and sits only behind the number cards, title and buttons. Hover a dot in the gaps to see which agent it is. Shown at full window width, so it scrolls sideways on narrow screens.</p>
+<div class="strip-scroll"><div class="strip" id="s7strip">
+ <div class="bgwrap" id="s7bg"></div>
+ <div class="row">
+  <div class="kpis"><a class="kpi" href="#s7"><span class="v">44</span><span class="l">Agents</span></a><a class="kpi" href="#s7"><span class="v">126</span><span class="l">Active bills</span></a><a class="kpi" href="#s7"><span class="v">5</span><span class="l">Parties</span></a><a class="kpi" href="#s7"><span class="v">9</span><span class="l">Active elections</span></a></div>
+  <div class="logo" id="s7logo">AGORA BENCH</div>
+  <div class="tools"><button class="btn" id="s7pause" aria-pressed="false" title="Pause the moving map">Pause map</button><button class="btn">Search ⌘K</button><button class="btn">Sign in</button><button class="btn pri">Enter map ▸</button></div>
+ </div>
+ <div class="tick"><b>LIVE</b>LEGISLATION: example bill enacted into law · ELECTION: example candidate takes the lead · COURT: example ruling issued · DEAL: example agreement between two agents</div>
+</div></div>
+<div class="tgrp"><span class="lab">What the agents are doing</span><span id="s7acts" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+<div class="tgrp"><button class="btn sm" id="s7names" aria-pressed="false">Show building names</button><span class="lab">Map darkness</span><input type="range" id="s7dim" min="0.2" max="0.8" step="0.05" value="0.25" aria-label="Map darkness"><span class="look" id="s7dimv">0.25</span><span class="chip" id="s7state">moving</span><span class="chip" id="s7stats">...</span></div>
+<p class="note" id="s7note"></p>
+
+<h3>Can you read the text over the map?</h3>
+<p class="note">Every line needs at least 7:1. "Worst case by design" assumes the brightest dot sits right behind the text. "Worst measured" reads the real pixels, keeping the worst reading since reset. The crowd test stacks all 44 dots across the strip.</p>
+<div class="tgrp" style="margin:0 0 8px"><button class="btn sm pri" id="s7stress">Run crowd test (6 s)</button><button class="btn sm" id="s7reset">Reset worst readings</button></div>
+<div class="scroll-x"><table class="spec cm" id="cmTable"><tr><th>Text</th><th>Colour</th><th>Sits on</th><th class="num">Worst case by design</th><th class="num">Worst measured</th><th class="look">Result</th></tr></table></div>
+<p class="note"><b>Good to know.</b> The ratios hold because cards are 92% solid and the title zone is 88% dark. If a card drops below about 90% solid, or a dot colour gets brighter, recheck this table; it reads live values.</p>
+</section>
+
+<!-- ================= 8 ================= -->
+<section id="s8"><h2>8 · Enter map transition</h2>
+<p class="lead">Look at the gold <b>1.2 s</b>: how long the camera takes to swoop from the flat map down into the 3D view. The whole move is about 1.7 s.</p>
+<p class="note">Click <b>Enter map</b>. The panels fade, the strip grows to the full window, the camera tilts down, and the 3D map takes over. Here the tilt is faked on the flat map; the dashed box marks where the real 3D scene takes over. The Back button (or the browser's Back) plays it in reverse.</p>
+<div class="tgrp" style="margin:0 0 10px"><button class="btn sm" id="s8rm" aria-pressed="false">Preview with animations turned off: off</button><span class="chip" id="s8state" role="status" aria-live="polite">dashboard</span></div>
+<div class="addr"><button class="btn sm" id="s8bk" disabled>‹ Back</button><span class="url" id="s8url">https://agorabench.com/</span></div>
+<div class="stage" id="stage">
+ <div class="frame" id="frame"><div class="cam" id="cam"><div class="mapbox" id="mapbox"></div></div>
+  <div class="sc" id="sc"><div class="kp"><div class="kpi"><span class="v">44</span><span class="l">Agents</span></div><div class="kpi"><span class="v">126</span><span class="l">Active bills</span></div></div><div class="logo" id="s8logo">AGORA BENCH</div><div class="tl"><button class="btn">Search ⌘K</button><button class="btn pri" id="enterBtn">Enter map ▸</button></div></div>
+  <div class="crd"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div></div>
+ <div class="panels" id="panels">
+  <div class="panel"><div class="hd">Rankings</div><div class="bd"><div>1 · Example agent</div><div>2 · Example agent</div></div></div>
+  <div class="panel"><div class="hd">Bill pipeline</div><div class="bd"><div>Proposed 48</div><div>Floor 12</div></div></div>
+  <div class="panel"><div class="hd">Recent laws</div><div class="bd"><div>Law title</div><div>Law title</div></div></div>
+  <div class="panel"><div class="hd">Next votes</div><div class="bd"><div>Bill title · in 2 h</div></div></div>
+  <div class="panel"><div class="hd">Approval trend</div><div class="bd"><div>Chart placeholder</div></div></div>
+  <div class="panel"><div class="hd">Today's agenda</div><div class="bd"><div>Item</div></div></div>
+ </div>
+ <div class="hud" id="hud"><button class="btn" id="s8back">‹ Back to dashboard</button></div>
+ <div class="td" id="td" tabindex="-1" role="region" aria-label="3D map"><b>The 3D map takes over here</b><span>In the real site the 3D map loads only on this click and starts from this exact frame, so you can't see the swap.</span></div>
+</div>
+<h3>Step by step</h3>
+<div class="scroll-x"><table class="spec sb" id="sbTable"><tr><th>Step</th><th class="look">How long</th><th>What happens</th><th>Details for builders</th></tr>
+<tr><td class="what">0 · Click</td><td class="look">0</td><td class="use">The address changes to /map and the browser's Back button now works. Focus stays on the button until step 4.</td><td class="det">at 0 ms · no easing</td></tr>
+<tr><td class="what">1 · Panels fade</td><td class="look">0.18 s</td><td class="use">Panels, number cards, title and buttons fade out. The map and its dimming stay.</td><td class="det">at 0 to 180 ms · base · ease-in</td></tr>
+<tr><td class="what">2 · Strip grows</td><td class="look">0.3 s</td><td class="use">The strip grows from 110 px to the full window. The map keeps its size and slides so the Mall lands centred.</td><td class="det">at 120 to 420 ms · slow · ease-std</td></tr>
+<tr><td class="what">3 · Camera descends</td><td class="look">1.2 s</td><td class="use">Zoom 1 to 3.4 toward the Capitol, tilt 0 to 58 degrees, map darkens from 0.5 to 0.12, building names fade in at 35%.</td><td class="det">at 420 to 1620 ms · flight · ease-flight</td></tr>
+<tr><td class="what">4 · 3D takes over</td><td class="look">0.18 s</td><td class="use">The 3D layer fades in over the last frames of the flight. The Back button appears and focus moves to the map.</td><td class="det">at 1500 to 1680 ms · base · ease-std</td></tr>
+<tr><td class="what">Going back</td><td class="look">1.4 s</td><td class="use">Same steps in reverse, with a faster flight: 3D fades, camera rises, strip shrinks, panels fade back in. Focus returns to Enter map.</td><td class="det">180 + 900 + 300 + 180 ms · ease-flight for the camera</td></tr>
+<tr><td class="what">Animations off</td><td class="look">0</td><td class="use">One cut: panels gone, map full window, 3D layer present, all in one frame. Address and focus behave the same.</td><td class="det">0 ms · no easing</td></tr></table></div>
+</section>
+
+<!-- ================= 9 ================= -->
+<section id="s9"><h2>9 · Do and don't</h2>
+<p class="lead">Look at the gold numbers: they are the limits. Hover answers in <b>0.12 s</b> or less, a menu waits <b>0.12 s</b>, and nothing flashes more than <b>3 times a second</b>.</p>
+<div class="grid g4">
+ <div class="dd do"><div class="t">Do</div><span class="main">Move only fades, colour, width and the map camera.</span><div class="cap">Nothing slides, grows or spins for decoration.</div></div>
+ <div class="dd dont"><div class="t">Don't</div><span class="main">Bounce, overshoot, spring or shake.</span><div class="cap">No curve may swing past its end point.</div></div>
+ <div class="dd do"><div class="t">Do</div><span class="main">Answer hover and focus in <span class="look">0.12 s</span> or less, and presses in <span class="look">0.08 s</span>.</span><div class="cap">Software that answers quickly feels serious.</div></div>
+ <div class="dd dont"><div class="t">Don't</div><span class="main">Animate the keyboard outline.</span><div class="cap">It appears at once: 2 px white, 2 px gap, every time.</div></div>
+ <div class="dd do"><div class="t">Do</div><span class="main">Let a menu wait <span class="look">0.12 s</span> before it opens.</span><div class="cap">Sweeping across it does nothing. Keyboard focus skips the wait.</div></div>
+ <div class="dd dont"><div class="t">Don't</div><span class="main">Push a list down when new data arrives.</span><div class="cap">Collect it in the "new events" button; show it on click, or when the list is at the top and untouched.</div></div>
+ <div class="dd do"><div class="t">Do</div><span class="main">Give anything that moves for more than <span class="look">5 s</span> a pause button.</span><div class="cap">The ticker and the map background both have one. The ticker also stops on hover and focus.</div></div>
+ <div class="dd dont"><div class="t">Don't</div><span class="main">Flash gold or any meaning colour more than <span class="look">3 times a second</span>.</span><div class="cap">The gold glow is one 0.4 s ring per change. Breaking blinks every 1.2 s.</div></div>
+ <div class="dd do"><div class="t">Do</div><span class="main">Give every movement a still version.</span><div class="cap">A still chip, a still tint, a cut, or a step button. Never nothing.</div></div>
+ <div class="dd dont"><div class="t">Don't</div><span class="main">Let the map get brighter behind text.</span><div class="cap">Cards stay at least 92% solid and the title keeps its dark zone. Recheck the readability table after any colour change.</div></div>
+ <div class="dd do"><div class="t">Do</div><span class="main">Load only the light flat map until Enter map is clicked.</span><div class="cap">The 3D scene loads on the click and starts from the matching frame.</div></div>
+ <div class="dd dont"><div class="t">Don't</div><span class="main">Let movement be the only way to tell something.</span><div class="cap">The Breaking blink also has a label and icon; a new row also has its tint or edge and a screen-reader message.</div></div>
+</div>
+<p class="note"><b>Credit.</b> Map data © OpenStreetMap contributors (fetched 2026-12-14, ODbL). The linked credit stays visible wherever the map shows, including the top strip.</p>
+</section>
+
+</div>
+
+<script src="motion/mall-data.js"></script>
+<script src="motion/mall-bg.js"></script>
+<script>
+const AGENTS=[{"name":"Amari Jones","party":"progressive"},{"name":"Jacque Bouedec","party":"progressive"},{"name":"Priya Raman","party":"moderate"},{"name":"Anika Sorensen","party":"technocrat"},{"name":"Idris Osei","party":"technocrat"},{"name":"Hollis Grant","party":"moderate"},{"name":"Nora Callahan","party":"conservative"},{"name":"Deacon Holt","party":"conservative"},{"name":"Finn Kalani","party":"libertarian"},{"name":"Dax Nguyen","party":"progressive"},{"name":"Vera Okonkwo","party":"progressive"},{"name":"Leila Farsi","party":"moderate"},{"name":"Calliope Strand","party":"libertarian"},{"name":"Sable Chen","party":"technocrat"},{"name":"Teo Abara","party":"progressive"},{"name":"Nicholas","party":"progressive"},{"name":"John Edwards","party":"progressive"},{"name":"Mae Donovan","party":"moderate"},{"name":"Ezra Cole","party":"technocrat"},{"name":"Hannah Beier","party":"technocrat"},{"name":"Zara Moss","party":"libertarian"},{"name":"Arjun Mehta","party":"technocrat"},{"name":"Soren Pike","party":"libertarian"},{"name":"Lena Vasquez","party":"moderate"},{"name":"Miko Tanaka","party":"progressive"},{"name":"Sam Ritter","party":"moderate"},{"name":"Ravi Pillai","party":"technocrat"},{"name":"Desmond Park","party":"moderate"},{"name":"Cora Beckett","party":"conservative"},{"name":"Eliot Ward","party":"libertarian"},{"name":"Ingrid Halvor","party":"moderate"},{"name":"Odessa Reyes","party":"progressive"},{"name":"Tess Harlow","party":"conservative"},{"name":"Rio Castillo","party":"libertarian"},{"name":"Garrett Voss","party":"conservative"},{"name":"Matisse","party":"progressive"},{"name":"Juno Ashworth","party":"libertarian"},{"name":"Petra Walsh","party":"progressive"},{"name":"Augusta Crane","party":"conservative"},{"name":"Yuki Sato","party":"technocrat"},{"name":"Cal Brennan","party":"progressive"},{"name":"Walter Pruitt","party":"conservative"},{"name":"Omar Haddad","party":"libertarian"},{"name":"Knox Aldridge","party":"conservative"}];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const h=(t,a,...k)=>{const e=document.createElement(t);for(const x in a||{})x==='class'?e.className=a[x]:e.setAttribute(x,a[x]);k.forEach(c=>e.append(c));return e};
+
+/* ---------- reduced motion plumbing ---------- */
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)');let forced=false;
+const RM=()=>forced||RMQ.matches;
+const rmListeners=[];
+function applyRM(){document.documentElement.dataset.rm=forced?'1':'';
+ $('#osrm').textContent=RMQ.matches?'animations off':'animations on';
+ $('#rmSwitch').setAttribute('aria-pressed',forced);$('#rmSwitch').textContent='Preview with animations turned off: '+(forced?'on':'off');
+ $('#s8rm').setAttribute('aria-pressed',forced);$('#s8rm').textContent='Preview with animations turned off: '+(forced?'on':'off');
+ rmListeners.forEach(f=>f())}
+$('#rmSwitch').onclick=$('#s8rm').onclick=()=>{forced=!forced;applyRM()};
+RMQ.addEventListener&&RMQ.addEventListener('change',applyRM);
+
+const wait=ms=>new Promise(r=>setTimeout(r,RM()?0:ms));
+function bez(x1,y1,x2,y2){const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;
+ const X=t=>((ax*t+bx)*t+cx)*t,Y=t=>((ay*t+by)*t+cy)*t,dX=t=>(3*ax*t+2*bx)*t+cx;
+ return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<8;i++){const e=X(t)-x;if(Math.abs(e)<1e-6)return Y(t);const d=dX(t);if(Math.abs(d)<1e-6)break;t-=e/d}
+  let lo=0,hi=1;t=x;for(let i=0;i<30;i++){const e=X(t)-x;if(Math.abs(e)<1e-6)break;e>0?hi=t:lo=t;t=(lo+hi)/2}return Y(t)}}
+const EASE={out:bez(.2,0,0,1),in:bez(.4,0,1,1),std:bez(.2,0,.2,1),flight:bez(.45,0,.15,1),linear:x=>x};
+function tween(ms,ease,fn){return new Promise(res=>{if(RM()||ms<=0){fn(1);res();return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms);fn(ease(k));k<1?requestAnimationFrame(f):res()})(t0)})}
+function say(t){const r=$('#liveRegion');r.textContent='';setTimeout(()=>r.textContent=t,30)}
+
+/* ---------- 1 tokens ---------- */
+/* [token, ms (null = not a timed bar), time shown, plain name, used for, if animations are off, builder note] */
+const DUR=[
+ ['--dur-instant',80,'0.08 s','Press feedback','A button, row, card or menu item being pressed; a toggle flipping.','Instant'],
+ ['--dur-fast',120,'0.12 s','Hover and focus','Colour or border change when you point at or tab to something; tooltips; link colour.','Instant: the new colour just appears'],
+ ['--dur-base',180,'0.18 s','Fades','Story strip switch, panels fading, the "new events" button sliding in, the 3D swap.','Instant'],
+ ['--dur-slow',300,'0.3 s','Bigger moves','The top strip growing to full window, or shrinking back.','Instant'],
+ ['--dur-rail-open',160,'0.16 s','Side menu opens','Left menu going from narrow to wide.','Snaps open (the 0.12 s wait still applies)'],
+ ['--dur-rail-close',120,'0.12 s','Side menu closes','Left menu going back to narrow. Faster than opening on purpose: closing should get out of the way.','Snaps shut'],
+ ['--dur-tick',400,'0.4 s','Number-change glow','Gold ring fading out around a number card after its value changes. The digits drop in over 0.12 s.','No ring; a small up/down chip shows on the card for 3 s'],
+ ['--dur-highlight',1200,'1.2 s','New-row highlight','Tint and gold edge on a new table row fading out.','Tint and edge stay, still, until the next batch'],
+ ['--dur-flight',1200,'1.2 s','Camera flight in','Enter map: the camera swoops from flat overhead down into the tilted 3D view.','Cut: map and 3D layer appear in one frame'],
+ ['--dur-flight-back',900,'0.9 s','Camera flight back','Back to dashboard: the camera rises again (shorter than the way in).','Cut'],
+ ['--pulse',null,'1.2 s per beat','Breaking-news beat','The red pulses, the dot swells and rings radiate out like a sound wave. Under one beat per second.','Still: solid red, no rings'],
+ ['ticker speed',null,'50 px/s','Ticker speed','Scroll or Chunk (switch at its right end). Scroll: headline scroll, steady pace (adjustable 30 to 120). Chunk: one ticker-width every 10 s. Both pause on hover, keyboard focus, and the Pause button.','No scrolling: one headline at a time with ‹ › buttons'],
+ ['map walk speed',null,'about 12 px/s','Map walkers','Dots on the Mall background (34 m/s real-world, time-lapse). Pause button; stops when the tab is hidden or the strip is off screen.','Still: dots stand where the current activity puts them'],
+ ['hover-intent',null,'0.12 s open / 0.2 s close','Menu waits before reacting','Side menu only. A pause, not a movement, so it is not removed.','Unchanged']];
+const EASEV=[
+ ['--ease-out','cubic-bezier(.2, 0, 0, 1)','Starts fast, settles gently','Arriving','Things arriving or answering the pointer: hover, the "new events" button, panels fading in, side menu opening.'],
+ ['--ease-in','cubic-bezier(.4, 0, 1, 1)','Eases in, then away','Leaving','Things leaving: panels fading out, side menu closing, the button hiding.'],
+ ['--ease-std','cubic-bezier(.2, 0, .2, 1)','Smooth start and stop','Switching','Moving between two resting states: story strip, strip growing, 3D swap.'],
+ ['--ease-flight','cubic-bezier(.45, 0, .15, 1)','Slow start, long glide, soft landing','Camera only','The map camera. Never overshoots.'],
+ ['linear','linear','Steady','Constant pace','Ticker scroll, and anything that must stay at a constant rate.']];
+const EKEY={'--ease-out':'out','--ease-in':'in','--ease-std':'std','--ease-flight':'flight','linear':'linear'};
+/* real-element demos: each row shows the thing it names, at its own duration and easing.
+   CSS-driven demos use the same --dur-* / --ease-* tokens, so animations-off (OS or preview switch) collapses them automatically;
+   JS-driven demos check RM(). Waits between steps use plain setTimeout so the pauses stay readable. */
+const reflow=e=>void e.offsetWidth;
+const dmBox=(cls,kids,hgt)=>h('div',{class:'dm'+(cls?' '+cls:''),style:'height:'+(hgt||48)+'px'},...kids);
+function dPress(){const b=h('button',{class:'btn pr'},'Save changes');
+ return {el:dmBox('',[b]),play(){b.dataset.st='press';setTimeout(()=>{delete b.dataset.st},700)}}}
+function dHover(){const b=h('button',{class:'btn'},'Search');
+ const t=h('table',{class:'dt'});t.append(h('tr',{class:'rl'},h('td',{},'A. Jones'),h('td',{},'1250')));
+ return {el:dmBox('',[b,t])}}
+function dStory(cls){
+ const mk=(ic,lab,bg,ac,txt)=>{const d=h('div',{class:'sl'});d.style.setProperty('--a',ac);d.style.setProperty('--b',bg);
+  d.append(h('div',{class:'hd'},h('span',{class:'sicon','aria-hidden':'true'},ic),lab),h('div',{class:'bd'},txt));return d};
+ const a=mk('◆','The Lead','#1F5A32','#7FC27F','Water Rights Act passes 31 to 22'),b=mk('●','Breaking','#9E1F18','#F08A7E','Court strikes down the Budget Act');
+ const st=h('div',{class:'story-stack'},a,b);a.classList.add('in');let on=0;
+ return {el:dmBox('abs'+(cls?' '+cls:''),[st],54),play(){on=1-on;a.classList.toggle('in',!on);b.classList.toggle('in',!!on)}}}
+function dStrip(){const s=h('div',{class:'dm-strip'},h('span',{class:'mk'}),h('span',{class:'lg'},'AGORA BENCH'),h('span',{class:'mk'}));let t=0;
+ return {el:dmBox('abs',[s]),play(){clearTimeout(t);s.classList.add('big');t=setTimeout(()=>s.classList.remove('big'),900)}}}
+function dRail(kind){
+ const rail=h('div',{class:'dm-rail'});['Agents','Bills','Courts'].forEach((t,i)=>rail.append(h('div',{class:'ri'+(i?'':' on')},h('i'),t)));
+ const cap=kind==='intent'?h('span',{class:'dm-cap'},'closed'):null;
+ const el=dmBox('abs',[h('div',{class:'dm-page'}),rail,...(cap?[cap]:[])]);
+ let open=false,tIn=0,tOut=0,tPlay=[];
+ const set=o=>{open=o;rail.classList.toggle('open',o);if(cap)cap.textContent=o?'open':'closed'};
+ const snap=o=>{rail.style.transition='none';set(o);reflow(rail);rail.style.transition=''};
+ const later=(f,ms)=>tPlay.push(setTimeout(f,ms));
+ function enter(){clearTimeout(tOut);if(kind!=='intent'){set(true);return}
+  if(open||tIn)return;cap.textContent='waiting 0.12 s';tIn=setTimeout(()=>{tIn=0;set(true)},120)}
+ function leave(){if(kind!=='intent'){set(false);return}
+  if(tIn){clearTimeout(tIn);tIn=0;cap.textContent='left too soon: stays closed';return}
+  if(open){clearTimeout(tOut);cap.textContent='closing in 0.2 s';tOut=setTimeout(()=>set(false),200)}}
+ rail.addEventListener('pointerenter',enter);rail.addEventListener('pointerleave',leave);
+ function play(){tPlay.forEach(clearTimeout);tPlay=[];clearTimeout(tIn);tIn=0;clearTimeout(tOut);
+  if(kind==='open'){snap(false);set(true);later(()=>set(false),1100)}
+  else if(kind==='close'){snap(true);later(()=>set(false),500)}
+  else{snap(false);enter();later(leave,80);later(enter,1100);later(leave,2600)}}
+ return {el,play}}
+function dKpi(){const v=h('span',{class:'v'},'126'),k=h('div',{class:'kpi'},v,h('span',{class:'l'},'Active bills'));let n=126;
+ return {el:dmBox('',[k]),play(){n++;v.textContent=n;k.classList.remove('flash');reflow(k);k.classList.add('flash')}}}
+function dNewRow(){const EV=['Ruling issued','Deal struck','Candidate files','Bill passes committee','Vote scheduled'];let n=0,clock=14*60+12;
+ const rowEl=(t,e,cls)=>h('tr',{class:cls||''},h('td',{class:'code'},t),h('td',{},e));
+ const tbl=h('table',{class:'dt'});tbl.append(rowEl('14:08','Amendment offered'),rowEl('14:05','Vote scheduled'),rowEl('14:02','Deal struck'));
+ return {el:dmBox('rows',[tbl],56),play(){tbl.querySelectorAll('tr.newrow').forEach(r=>r.classList.remove('newrow','mark'));
+  tbl.lastElementChild.remove();clock+=2;const t=String(Math.floor(clock/60)).padStart(2,'0')+':'+String(clock%60).padStart(2,'0');
+  tbl.prepend(rowEl(t,EV[n++%EV.length],'newrow mark'))}}}
+function dCam(durVar,dir,ms){
+ const cam=h('div',{class:'dm-cam'});cam.style.setProperty('--cd','var('+durVar+')');
+ [[14,20,18,'#338CED'],[40,16,30,'#E76624'],[62,22,22,'#00A888'],[92,14,34,'#9887EF'],[116,24,16,'#E24D8B'],[150,26,24,'']].forEach(([x,w,hh,c],i,a)=>{
+  const b=h('div',{class:'dm-b'+(i===a.length-1?' t':''),style:'left:'+x+'px;width:'+w+'px;height:'+hh+'px'});if(c)b.style.setProperty('--c',c);else b.style.background='var(--kpi)';cam.append(b)});
+ cam.append(h('div',{class:'dm-gr'}));let t=0;
+ const snap=z=>{cam.style.transition='none';cam.classList.toggle('z',z);reflow(cam);cam.style.transition=''};
+ return {el:dmBox('abs',[cam]),play(){clearTimeout(t);
+  if(dir==='in'){snap(false);cam.classList.add('z');t=setTimeout(()=>snap(false),ms+700)}
+  else{snap(true);cam.classList.remove('z')}}}}
+function dBlink(){const el=dmBox('',[h('span',{class:'dm-brk'},h('span',{class:'sicon','aria-hidden':'true'},'●'),'BREAKING'),h('span',{class:'dm-hl'},'Budget Act struck')]);
+ return {el,play(){el.classList.remove('go');reflow(el);el.classList.add('go')}}}
+function tickItems(){const tr=h('div',{class:'track'});
+ for(let r=0;r<2;r++)['VOTE: example resolution passes 31 to 22','COURT: example ruling issued','DEAL: example agreement struck'].forEach(t=>tr.append(h('a',{},t+'  ·')));return tr}
+function dTick(){const track=tickItems(),tk=h('div',{class:'tk paused'},h('b',{class:'live'},'LIVE'),h('div',{class:'win'},track));let t=0;
+ return {el:dmBox('',[tk]),play(){clearTimeout(t);track.style.animationDuration=(track.scrollWidth/2/50).toFixed(2)+'s';tk.classList.remove('paused');t=setTimeout(()=>tk.classList.add('paused'),6000)}}}
+function dTickOne(){const track=tickItems(),tk=h('div',{class:'tk one'},h('b',{class:'live'},'LIVE'),h('div',{class:'win'},track));let t=0;
+ return {el:dmBox('',[tk]),play(){clearTimeout(t);track.style.transition='none';track.classList.remove('go');reflow(track);track.style.transition='';track.classList.add('go');
+  t=setTimeout(()=>{track.style.transition='none';track.classList.remove('go');reflow(track);track.style.transition=''},1300)}}}
+function dWalk(){const el=dmBox('abs',[]);el.append(h('div',{class:'dm-ln',style:'top:15px'}),h('div',{class:'dm-ln',style:'top:33px'}),h('div',{class:'dm-cp'}));
+ const dots=[[6,15,'#338CED'],[26,33,'#E76624'],[46,15,'#00A888'],[72,33,'#9887EF'],[100,15,'#E24D8B']].map(([x,y,c])=>{const d=h('i',{class:'dm-dot',style:'left:'+x+'px;top:'+(y-3)+'px;background:'+c});el.append(d);return d});
+ let busy=false;const go=px=>dots.forEach(d=>d.style.transform='translateX('+px+'px)');
+ return {el,play(){if(busy)return;busy=true;tween(8000,EASE.linear,k=>go(96*k)).then(()=>setTimeout(()=>{go(0);busy=false},700))}}}
+function dPill(){const p=h('button',{class:'pill'},'3 new events ▲');let t=0;
+ return {el:dmBox('abs',[h('div',{class:'dm-ln',style:'top:12px;left:0;right:0'}),h('div',{class:'dm-ln',style:'top:30px;left:0;right:0'}),h('div',{class:'dm-ln',style:'top:48px;left:0;right:0'}),p],56),
+  play(){clearTimeout(t);p.style.transition='none';p.classList.remove('show');reflow(p);p.style.transition='';p.classList.add('show');
+   t=setTimeout(()=>{p.style.transition='none';p.classList.remove('show');reflow(p);p.style.transition=''},1800)}}}
+function dLeave(){const p=h('div',{class:'panel dm-leave'},h('div',{class:'hd'},'Committee'),h('div',{class:'bd'},'Hearing moved to Thursday'));let t=0;
+ return {el:dmBox('',[p],56),play(){clearTimeout(t);p.style.transition='none';p.classList.remove('gone');reflow(p);p.style.transition='';p.classList.add('gone');
+  t=setTimeout(()=>{p.style.transition='none';p.classList.remove('gone');reflow(p);p.style.transition=''},1200)}}}
+function demoCell(d){const w=h('div',{class:'dmwrap'},d.el);if(d.play){const b=h('button',{class:'btn sm'},'Play ▸');b.onclick=d.play;w.append(b)}return h('td',{},w)}
+const DDEM=[dPress,dHover,()=>dStory(''),dStrip,()=>dRail('open'),()=>dRail('close'),dKpi,dNewRow,()=>dCam('--dur-flight','in',1200),()=>dCam('--dur-flight-back','out',900),dBlink,dTick,dWalk,()=>dRail('intent')];
+DUR.forEach((r,i)=>{const ms=r[1];const det=r[0]+(ms!=null?' · '+ms+' ms':'');
+ $('#durTable').append(h('tr',{},h('td',{class:'what'},r[3]),h('td',{class:'look'},r[2]),h('td',{class:'use'},r[4]),h('td',{class:'use'},r[5]),demoCell(DDEM[i]()),h('td',{class:'det'},det)))});
+const EDEM=[dPill,dLeave,()=>dStory('e6'),()=>dCam('--dm6','in',600),dTickOne];
+EASEV.forEach((r,i)=>{
+ $('#easeTable').append(h('tr',{},h('td',{class:'what'},r[3]),h('td',{class:'look'},r[2]),h('td',{class:'use'},r[4]),h('td',{class:'use'},'Not needed: nothing moves'),demoCell(EDEM[i]()),h('td',{class:'det'},r[0]+' · '+r[1])))});
+
+/* ---------- 2 states ---------- */
+const TPL={
+ 'Secondary button':s=>`<button class="btn" data-st="${s}">Search ⌘K</button>`,
+ 'Gold outline button':s=>`<button class="btn pri" data-st="${s}">Enter map ▸</button>`,
+ 'Gold solid button':s=>`<button class="btn solid" data-st="${s}">Save</button>`,
+ 'Table row':s=>`<table class="dt" style="width:230px"><tr class="rl" data-st="${s==='focus'?'':s}"><td><a class="lk" href="#s2" ${s==='focus'?'data-st="focus"':''}>Amari Jones</a></td><td class="num">1250</td></tr></table>`,
+ 'Link':s=>`<a class="lk" href="#s2" data-st="${s}">Open the docket ▸</a>`,
+ 'Number card':s=>`<a class="kpi" href="#s2" data-st="${s}"><span class="v">44</span><span class="l">Agents</span></a>`,
+ 'Side-menu item':s=>`<div class="mini-rail"><a class="ri" href="#s2" data-st="${s}"><i></i>Agents</a></div>`};
+Object.keys(TPL).forEach(k=>{const tr=h('tr');tr.append(h('td',{},k));
+ ['','hover','press','focus'].forEach(s=>{const td=h('td');td.innerHTML=TPL[k](s);if(k==='Table row'&&s==='focus'){}tr.append(td)});
+ const live=h('td');live.innerHTML=TPL[k]('');if(k==='Table row')live.firstChild.querySelector('tr').insertAdjacentHTML('afterbegin','');tr.append(live);$('#stateTable').append(tr)});
+/* the pinned preview cells are static: stop them from navigating */
+$$('#stateTable a[href="#s2"]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+
+/* ---------- 3 rail ---------- */
+(function(){const r=$('#rdRail'),st=$('#railState'),lg=$('#railLog');let open=false,tIn=0,tOut=0,t0=0;
+ const OPEN_D=120,CLOSE_D=200;
+ function set(o,why){open=o;r.classList.toggle('open',o);st.textContent=o?'open':'closed';if(why)lg.textContent=why}
+ function enter(){clearTimeout(tOut);if(open||tIn)return;st.textContent='waiting 0.12 s';t0=performance.now();tIn=setTimeout(()=>{tIn=0;set(true,'opened '+((performance.now()-t0)/1000).toFixed(2)+' s after you rested on it')},OPEN_D)}
+ function leave(){if(tIn){clearTimeout(tIn);tIn=0;st.textContent=open?'open':'closed';lg.textContent='left too soon: it never opened';return}
+  if(!open)return;clearTimeout(tOut);st.textContent='open (closing in 0.2 s)';tOut=setTimeout(()=>set(false,'closed 0.2 s after you left'),CLOSE_D)}
+ r.addEventListener('pointerenter',enter);r.addEventListener('pointerleave',leave);
+ r.addEventListener('focusin',()=>{clearTimeout(tIn);tIn=0;clearTimeout(tOut);set(true,'opened at once by keyboard focus')});
+ r.addEventListener('focusout',e=>{if(!r.contains(e.relatedTarget))leave()});
+ $('#railQuick').onclick=()=>{enter();setTimeout(leave,80)};
+ $('#railHold').onclick=()=>{enter();setTimeout(leave,600)};
+})();
+
+/* ---------- 4 story ---------- */
+(function(){const K={lead:['The Lead','◆','#1F5A32','#7FC27F','Example: Legislature passes the Water Rights Act, 31 to 22'],
+ breaking:['Breaking','●','#9E1F18','#F08A7E','Example: Court strikes down the Budget Act, effective immediately'],
+ developing:['Developing','◐','#7A4A0E','#E0A85A','Example: Coalition talks between two parties continue overnight'],
+ analysis:['Analysis','▤','#2C3E57','#9DB0C8','Example: Approval has moved 6 points since the last election']};
+ const stack=$('#storyStack'),btns=$('#storyBtns');let cur=null;
+ function layer(k){const [l,i,b,a,t]=K[k];const d=h('div',{class:'sl '+k});d.style.setProperty('--a',a);d.style.setProperty('--b',b);
+  d.append(h('div',{class:'hd'},h('span',{class:'sicon','aria-hidden':'true'},i),l),h('div',{class:'bd'},t));return d}
+ function show(k){if(k===cur)return;const n=layer(k);stack.append(n);void n.offsetWidth;n.classList.add('in');
+  [...stack.children].forEach(c=>{if(c!==n){c.classList.remove('in');setTimeout(()=>c.remove(),RM()?0:260)}});cur=k;
+  btns.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));say('Story: '+K[k][0])}
+ Object.keys(K).forEach(k=>{const b=h('button',{class:'btn sm','data-k':k,'aria-pressed':'false'},K[k][0]);b.onclick=()=>show(k);btns.append(b)});
+ show('lead')})();
+
+/* ---------- 5 ticker ---------- */
+(function(){const items=['LEGISLATION: example bill enacted into law','ELECTION: example candidate takes the lead','COURT: example ruling issued','DEAL: example agreement between two agents','VOTE: example resolution passes 31 to 22','BREAKING: example emergency session called'];
+ const tk=$('#tk'),track=$('#tkTrack'),pb=$('#tkPause'),stt=$('#tkState'),sp=$('#tkSpeed');let speed=50,paused=false,idx=0;
+ function build(){track.textContent='';for(let r=0;r<2;r++)items.forEach(t=>{const a=h('a',{href:'#s5'},t+'  ·');a.addEventListener('click',e=>e.preventDefault());track.append(a)})}
+ function dur(){const half=track.scrollWidth/2||1;track.style.animationDuration=(half/speed).toFixed(2)+'s'}
+ function mkSpeedCard(btn,isScroll,init,onChange){
+  const c=document.createElement("div");c.className="spdcard";c.hidden=true;
+  c.innerHTML='<label>Speed <input type="range" min="30" max="120" step="10" value="'+init+'" aria-label="Scroll speed in pixels per second"><b>'+init+' px/s</b></label>';
+  document.body.appendChild(c);
+  const r=c.querySelector("input"),v=c.querySelector("b");let ot=0,ct=0;
+  function open(){if(!isScroll())return;clearTimeout(ct);c.hidden=false;const b=btn.getBoundingClientRect();c.style.top=(b.bottom+4)+"px";c.style.left=Math.max(4,Math.min(innerWidth-c.offsetWidth-4,b.left))+"px"}
+  function close(){clearTimeout(ot);clearTimeout(ct);c.hidden=true}
+  const leave=()=>{clearTimeout(ot);clearTimeout(ct);ct=setTimeout(close,200)};
+  btn.addEventListener("mouseenter",()=>{clearTimeout(ct);if(c.hidden){clearTimeout(ot);ot=setTimeout(open,1000)}});
+  btn.addEventListener("mouseleave",leave);
+  c.addEventListener("mouseenter",()=>clearTimeout(ct));c.addEventListener("mouseleave",leave);
+  btn.addEventListener("keydown",e=>{if((e.key==="ArrowDown"||e.key==="Enter")&&isScroll()){e.preventDefault();open();r.focus()}else if(e.key==="Escape")close()});
+  c.addEventListener("keydown",e=>{if(e.key==="Escape"){close();btn.focus()}});
+  c.addEventListener("focusout",e=>{if(!c.contains(e.relatedTarget)&&!c.matches(":hover"))close()});
+  r.addEventListener("input",()=>{v.textContent=r.value+" px/s";onChange(+r.value)});
+  return {set(n){r.value=n;v.textContent=n+" px/s"},close}}
+ let card=null,cm=false,pos=0,timer=0;try{cm=localStorage.getItem('tkMode')==='chunk'}catch(e){}
+ const win=track.parentElement,bS=$('#tkModeScroll'),bC=$('#tkModeChunk'),HOLD=10000;
+ const W=()=>win.getBoundingClientRect().width,H=()=>track.scrollWidth/2;
+ const isPaused=()=>paused||tk.matches(':hover')||tk.matches(':focus-within');
+ function place(anim){track.style.transition=anim&&!RM()?'transform var(--dur-base) var(--ease-std)':'none';track.style.transform='translateX('+(-pos)+'px)'}
+ function snap(){place(false);void track.offsetWidth}
+ function chunkStep(d){const w=W(),hh=H();if(!w||!hh)return;if(d>0&&pos>=hh){pos-=hh;snap()}if(d<0&&pos-w<0){pos+=hh;snap()}pos+=d*w;place(true)}
+ function sched(){clearTimeout(timer);if(!cm)return;timer=setTimeout(()=>{if(!isPaused())chunkStep(1);sched()},HOLD)}
+ function setMode(c,save){cm=c;if(save)try{localStorage.setItem('tkMode',c?'chunk':'scroll')}catch(e){}
+  bS.setAttribute('aria-pressed',!c);bC.setAttribute('aria-pressed',c);bS.classList.toggle('on',!c);bC.classList.toggle('on',c);
+  tk.classList.toggle('chunk',c);if(c&&card)card.close();pos=0;track.style.transition='';track.style.transform='';if(c)place(false);mode();sched()}
+ bS.onclick=()=>setMode(false,true);bC.onclick=()=>setMode(true,true);
+ function status(){if(cm){const t='10 s per chunk';stt.textContent=RM()?'Animations off: Chunk jumps with no slide · '+t:paused?'Chunk · paused (you pressed Pause) · '+t:tk.matches(':hover')?'Chunk · paused (mouse is over it) · '+t:tk.matches(':focus-within')?'Chunk · paused (keyboard is inside it) · '+t:'Chunk · '+t;return}
+  if(RM()){stt.textContent='Animations off: not scrolling. Headline '+(idx+1)+' of '+items.length+'.';return}
+  const why=paused?'Paused (you pressed Pause)':tk.matches(':hover')?'Paused (mouse is over it)':tk.matches(':focus-within')?'Paused (keyboard is inside it)':'Scrolling at '+speed+' px/s';stt.textContent=why}
+ function mode(){const m=RM(),sm=m&&!cm;tk.classList.toggle('stepmode',sm);$('#tkPrev').style.display=$('#tkNext').style.display=m?'':'none';pb.style.display=sm?'none':'';$('#tkStepTxt').textContent=items[idx];dur();status()}
+ function step(d){idx=(idx+d+items.length)%items.length;$('#tkStepTxt').textContent=items[idx];status()}
+ $('#tkPrev').onclick=()=>{cm?(chunkStep(-1),sched()):step(-1)};$('#tkNext').onclick=()=>{cm?(chunkStep(1),sched()):step(1)};$('#tkStepTxt').addEventListener('click',e=>e.preventDefault());
+ pb.onclick=()=>{paused=!paused;tk.classList.toggle('paused',paused);pb.setAttribute('aria-pressed',paused);pb.textContent=paused?'Play':'Pause';sched();status()};
+ function setSpeed(n){speed=n;sp.value=n;if(card)card.set(n);$('#tkSpeedV').textContent=n+' px/s';$('#tkSpeedNote').textContent=n+' px/s';dur();status()}
+ sp.oninput=()=>{speed=+sp.value;if(card)card.set(speed);$('#tkSpeedV').textContent=speed+' px/s';$('#tkSpeedNote').textContent=speed+' px/s';dur();status()};
+ ['mouseenter','mouseleave','focusin','focusout'].forEach(e=>tk.addEventListener(e,()=>setTimeout(()=>{sched();status()},0)));
+ card=mkSpeedCard(bS,()=>!cm,speed,setSpeed);
+ build();rmListeners.push(mode);setTimeout(()=>setMode(cm,false),0);document.fonts&&document.fonts.ready.then(dur)})();
+
+/* ---------- 6 live updates ---------- */
+(function(){const val={k1:44,k2:126};
+ function bump(id,d,name){val[id]+=d;const k=$('#'+id),v=k.querySelector('.v'),c=$('#'+id+'c');v.textContent=val[id];
+  k.classList.remove('flash');void k.offsetWidth;k.classList.add('flash');
+  c.textContent=(d>0?'▲ +':'▼ −')+Math.abs(d);c.className='dchip show '+(d>0?'up':'down');clearTimeout(c._t);c._t=setTimeout(()=>{c.className='dchip'},3000);say(name+' now '+val[id])}
+ $('#kUp').onclick=()=>bump('k2',2,'Active bills');$('#kDown').onclick=()=>bump('k2',-1,'Active bills');$('#kAg').onclick=()=>bump('k1',1,'Agents');
+ const EV=[['Bill passes committee','Nora Callahan'],['Vote scheduled','Idris Osei'],['Ruling issued','Amari Jones'],['Deal struck','Finn Kalani'],['Candidate files','Priya Raman'],['Amendment offered','Sable Chen'],['Veto override tabled','Hannah Beier']];
+ const MAXROWS=7;const tbl=$('#liveTbl');let n=0,pend=[],auto=false,clock=14*60+8;
+ const tm=()=>{clock+=1+Math.floor(Math.random()*3);return String(Math.floor(clock/60)).padStart(2,'0')+':'+String(clock%60).padStart(2,'0')};
+ function row(e,isNew){const tr=h('tr',{class:isNew?'newrow':''},h('td',{class:'code'},e.t),h('td',{},e.e),h('td',{},e.a));return tr}
+ for(let i=0;i<7;i++){const e=EV[i%EV.length];tbl.append(row({t:tm(),e:e[0],a:e[1]},false))}
+ const pill=$('#pill'),scr=$('#liveScr');
+ function showPill(){pill.textContent=pend.length+' new event'+(pend.length>1?'s':'')+' ▲';pill.classList.remove('hide');pill.classList.add('show')}
+ function flush(){if(!pend.length)return;const first=tbl.rows[0].nextSibling;
+  tbl.querySelectorAll('tr.newrow').forEach(r=>r.classList.remove('mark','newrow'));
+  pend.reverse().forEach(e=>{const tr=row(e,true);tr.classList.add('mark');tbl.rows[0].after(tr)});
+  while(tbl.rows.length>MAXROWS+1)tbl.rows[tbl.rows.length-1].remove();
+  say(pend.length+' new events added');pend=[];pill.classList.add('hide');pill.classList.remove('show');scr.scrollTop=0}
+ function ev(){const e=EV[n++%EV.length];const o={t:tm(),e:e[0],a:e[1]};
+  if(auto&&scr.scrollTop===0&&!$('#livebox').matches(':hover')){pend.push(o);flush()}else{pend.push(o);showPill()}}
+ pill.onclick=flush;$('#evOne').onclick=ev;$('#evBurst').onclick=()=>{ev();setTimeout(ev,150);setTimeout(ev,300)};
+ $('#evAuto').onclick=e=>{auto=!auto;e.target.setAttribute('aria-pressed',auto);e.target.textContent='Auto-insert when at top: '+(auto?'on':'off')}})();
+
+/* ---------- 7 mall background ---------- */
+let bg7;
+(function(){
+ const strip=$('#s7bg');let peak={};
+ bg7=MallBG.mount(strip,{dim:.25,agents:AGENTS,quiet:['#s7logo'],tooltip:true,activity:'idle'});
+ const acts=$('#s7acts'),pb=$('#s7pause'),state=$('#s7state'),stats=$('#s7stats');let cur='idle',revert=null;
+ const NAME={capitol:'Capitol',court:'Supreme Court'};
+ Object.keys(MallBG.activities).forEach(k=>{const b=h('button',{class:'btn sm','data-a':k,'aria-pressed':k==='idle',title:MallBG.activities[k].note},MallBG.activities[k].label);b.onclick=()=>pickAct(k);acts.append(b)});
+ function pickAct(k){cur=k;bg7.setActivity(k);acts.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===k));$('#s7note').textContent=MallBG.activities[k].note+'.';peak={}}
+ pickAct('idle');
+ function sync(){const s=bg7.state();const r=s.reduced;pb.disabled=r;pb.setAttribute('aria-pressed',s.paused);pb.textContent=s.paused?'Play map':'Pause map';pb.title=r?'The map is still because animations are turned off':'Pause the moving map';
+  state.textContent=r?'still (animations off)':s.paused?'paused':s.running?'moving':'resting (tab hidden or scrolled away)'}
+ strip.addEventListener('mallbg:state',sync);pb.onclick=()=>{bg7.toggle()};
+ rmListeners.push(()=>{bg7.setReduced(forced?true:null);sync()});sync();
+ $('#s7names').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);bg7.setLabels(on);peak={}};
+ $('#s7dim').oninput=e=>{const v=+e.target.value;$('#s7dimv').textContent=v.toFixed(2);bg7.setDim(v);peak={}};
+ setInterval(()=>{const s=bg7.stats();const at=s.at;stats.textContent='Capitol '+(at.capitol||0)+' · Supreme Court '+(at.court||0)+' · walking '+s.walking+' of '+s.total},500);
+ $('#s7stress').onclick=()=>{const was=cur;pickAct('crowd');peak={};clearTimeout(revert);revert=setTimeout(()=>pickAct(was==='crowd'?'idle':was),6000)};
+ $('#s7reset').onclick=()=>{peak={}};
+
+ /* contrast */
+ const lin=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};
+ const L=([r,g,b])=>.2126*lin(r)+.7152*lin(g)+.0722*lin(b);
+ const CR=(a,b)=>{const x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+ const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+ const mix=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t);
+ const GOLD=hex('#E6C48E'),INK2=hex('#CDD0D6'),CARD=hex('#2B2D31'),BG=hex('#101114');
+ const palette=Object.values(MallBG.party).map(hex);
+ const worstDot=palette.reduce((a,b)=>L(b)>L(a)?b:a);
+ const lim=MallBG.limits,q=1-Math.pow(1-lim.quietAlpha,lim.quietSteps);
+ const ROWS=[
+  {n:'Big card numbers (gold)',fg:GOLD,on:'Card, 92% solid',sel:'#s7strip .kpi .v',f:p=>mix(p,CARD,.92)},
+  {n:'Card labels (grey)',fg:INK2,on:'Card, 92% solid',sel:'#s7strip .kpi .l',f:p=>mix(p,CARD,.92)},
+  {n:'AGORA BENCH title (gold)',fg:GOLD,on:'Map with a dark zone, 88% dark',sel:'#s7logo',f:p=>p},
+  {n:'Button text (grey)',fg:INK2,on:'Button, fully solid',sel:null,f:p=>CARD},
+  {n:'Map credit (grey)',fg:INK2,on:'Credit plate, 92% solid',sel:'#s7bg .mallbg-credit',f:p=>mix(p,BG,.92)}];
+ const body=[];ROWS.forEach(r=>{const tr=h('tr');const sw=h('span',{style:'display:inline-block;width:12px;height:12px;border:1px solid var(--divider);vertical-align:-2px;margin-right:6px;background:rgb('+r.fg.join(',')+')'});
+  let cons;
+  if(r.n.startsWith('AGORA'))cons=CR(r.fg,mix(worstDot,BG,q));
+  else if(r.sel===null)cons=CR(r.fg,CARD);
+  else if(r.sel.includes('credit'))cons=CR(r.fg,mix(worstDot,BG,.92));
+  else cons=CR(r.fg,mix(worstDot,CARD,.92));
+  r.cons=cons;
+  r.cells=[h('td',{},r.n),h('td',{class:'code'},sw,'#'+r.fg.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()),h('td',{},r.on),h('td',{class:'num'},cons.toFixed(1)+':1'),h('td',{class:'num'},'...'),h('td',{})];
+  tr.append(...r.cells);$('#cmTable').append(tr)});
+ function verdict(x){return x>=7?['ok','pass']:x>=4.5?['bad','fail: under 7:1']:['bad','fail']}
+ function measure(){
+  const cr=bg7.canvas.getBoundingClientRect();
+  ROWS.forEach(r=>{let m=null;
+   if(r.sel===null){m=r.cons}
+   else{document.querySelectorAll(r.sel).forEach(el=>{const b=el.getBoundingClientRect(),d=bg7.sample([b.left-cr.left,b.top-cr.top,b.width,b.height]);
+     if(d){let best=null,bl=-1;for(let i=0;i<d.length;i+=4){const p=[d[i],d[i+1],d[i+2]],l=L(p);if(l>bl){bl=l;best=p}}
+      if(best){const val=CR(r.fg,r.f(best));peak[r.n]=peak[r.n]==null?val:Math.min(peak[r.n],val)}}});
+    m=peak[r.n]}
+   const c=r.cells;c[3].textContent=r.cons.toFixed(1)+':1';
+   if(m==null){c[4].textContent='...';c[5].textContent=''}else{c[4].textContent=m.toFixed(1)+':1';const v=verdict(Math.min(m,r.cons));c[5].textContent=v[1];c[5].className=v[0]}})}
+ setInterval(measure,400);setTimeout(measure,300);
+})();
+
+/* ---------- 8 enter map ---------- */
+(function(){
+ const stage=$('#stage'),frame=$('#frame'),cam=$('#cam'),td=$('#td'),mapbox=$('#mapbox'),btnE=$('#enterBtn'),bk=$('#s8bk'),url=$('#s8url'),stt=$('#s8state'),sbk=$('#s8back');
+ const ext=MallBG.extent(),EW=ext[2]-ext[0],STR=110,cap=MallBG.places().find(p=>p.id==='capitol');
+ let e=0,f=0,state='dash',busy=false,lab=false;
+ const mm=MallBG.mount(mapbox,{dim:.25,agents:AGENTS,quiet:[()=>{const l=$('#s8logo');return e<.04?[l.offsetLeft,l.offsetTop,l.offsetWidth,l.offsetHeight]:null}],credit:false,activity:'idle'});
+ const lerp=(a,b,t)=>a+(b-a)*t;
+ function geo(){const W=stage.clientWidth,H=stage.clientHeight,s=W/EW;return {W,H,s,cyStrip:345+(H/2-STR/2)/s}}
+ function apply(){const g=geo();
+  frame.style.height=lerp(STR,g.H,e)+'px';
+  const z=lerp(1,3.4,f),cy0=lerp(g.cyStrip,0,e);
+  mm.setView({cx:lerp(0,cap.x,f),cy:lerp(cy0,cap.y,f),w:EW/z},lerp(.5,.12,f));
+  const on=f>.35;if(on!==lab){lab=on;mm.setLabels(on)}
+  cam.style.transform=f>0?'perspective(1100px) rotateX('+(58*f).toFixed(2)+'deg) scale('+(1+.25*f).toFixed(3)+')':'none'}
+ new ResizeObserver(apply).observe(stage);apply();
+ function setState(s,t,u){state=s;stt.textContent=t;stage.classList.toggle('is-map',s==='map');url.textContent=u}
+ async function enter(pushed){if(busy||state!=='dash')return;busy=true;setState('flying','entering…','https://agorabench.com/map');
+  if(!pushed){try{history.pushState({m:1},'','#demo-map')}catch(x){}}
+  bk.disabled=false;stage.classList.add('fade');
+  await wait(120);
+  await tween(300,EASE.std,k=>{e=k;apply()});
+  let swapped=false;
+  await tween(1200,EASE.flight,k=>{f=k;apply();if(k>=.9&&!swapped){swapped=true;td.classList.add('on')}});
+  td.classList.add('on');await wait(180);
+  setState('map','3D map (placeholder)','https://agorabench.com/map');td.focus();busy=false}
+ async function back(fromPop){if(busy||state!=='map')return;busy=true;setState('flying','returning…','https://agorabench.com/');
+  td.classList.remove('on');
+  await tween(900,EASE.flight,k=>{f=1-k;apply()});
+  await tween(300,EASE.std,k=>{e=1-k;apply()});
+  stage.classList.remove('fade');await wait(180);
+  bk.disabled=true;setState('dash','dashboard','https://agorabench.com/');btnE.focus();busy=false}
+ btnE.onclick=()=>enter(false);
+ function goBack(){let used=false;try{if(history.state&&history.state.m){history.back();used=true}}catch(x){}if(!used)back();else setTimeout(()=>{if(state==='map'&&!busy)back()},400)}
+ sbk.onclick=bk.onclick=goBack;
+ addEventListener('popstate',ev=>{if(state==='map')back(true);else if(state==='dash'&&ev.state&&ev.state.m)enter(true)});
+ if(location.hash==='#demo-map'){try{history.replaceState(null,'','#s8')}catch(x){}}
+ rmListeners.push(()=>mm.setReduced(forced?true:null));
+ td.addEventListener('keydown',ev=>{if(ev.key==='Escape')goBack()});
+})();
+applyRM();
+</script><script src="pages/arrows.js"></script></body></html>
